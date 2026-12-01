@@ -8,12 +8,13 @@
   "compatibility_date": "2026-10-22",
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
+    "STELLAR_NETWORK": "testnet",
     "TELEGRAM_COMMUNITY_CHAT_ID": "-1001625368092",
     "TELEGRAM_FEED_CHAT_ID": "-1003912502880",
     "TELEGRAM_FOLDER_URL": "https://t.me/addlist/dyMTkV2uU6hmYzE0",
     "TELEGRAM_MAIN_APP_ENABLED": "true",
     "TELEGRAM_MINI_APP_SHORT_NAME": "app",
-    "ASTROWALLET_API_BASE_URL": "https://astrowallet-soroban.pages.dev"
+    "ASTROWALLET_API_BASE_URL": "https://astro-wallet.pages.dev"
   },
   "kv_namespaces": [
     {
@@ -24,7 +25,7 @@
   "services": [
     {
       "binding": "ASTROWALLET",
-      "service": "astrowallet-server-mainnet"
+      "service": "astro-wallet-server"
     }
   ],
   "ai": {
@@ -40,5 +41,46 @@
     "directory": "./dist",
     "not_found_handling": "single-page-application",
     "binding": "ASSETS"
+  },
+  "env": {
+    "mainnet": {
+      "name": "astrogate-stellar-mainnet",
+      "vars": {
+        "STELLAR_NETWORK": "mainnet",
+        "TELEGRAM_COMMUNITY_CHAT_ID": "-1001625368092",
+        "TELEGRAM_FEED_CHAT_ID": "-1003912502880",
+        "TELEGRAM_FOLDER_URL": "https://t.me/addlist/dyMTkV2uU6hmYzE0",
+        "TELEGRAM_MAIN_APP_ENABLED": "true",
+        "TELEGRAM_MINI_APP_SHORT_NAME": "app",
+        "ASTROWALLET_API_BASE_URL": "https://astro-wallet.pages.dev"
+      },
+      // TODO(mainnet-cutover): provision a dedicated Mainnet KV namespace via
+      // `wrangler kv namespace create ASTRO_KV --env mainnet` before enabling
+      // Mainnet crons so unprefixed `last_polled_ledger` / `last_feed_digest_ts`
+      // keys cannot collide with Testnet.
+      "kv_namespaces": [
+        {
+          "binding": "ASTRO_KV",
+          "id": "4e9766f1e476477bb1191f07f9a3c25f"
+        }
+      ],
+      "services": [
+        {
+          "binding": "ASTROWALLET",
+          "service": "astro-wallet-server-mainnet"
+        }
+      ],
+      "ai": {
+        "binding": "AI"
+      },
+      "triggers": {
+        "crons": []
+      },
+      "assets": {
+        "directory": "./dist",
+        "not_found_handling": "single-page-application",
+        "binding": "ASSETS"
+      }
+    }
   }
 }
