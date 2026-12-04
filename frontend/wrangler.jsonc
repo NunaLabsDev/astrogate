@@ -54,14 +54,10 @@
         "TELEGRAM_MINI_APP_SHORT_NAME": "app",
         "ASTROWALLET_API_BASE_URL": "https://astro-wallet.pages.dev"
       },
-      // TODO(mainnet-cutover): provision a dedicated Mainnet KV namespace via
-      // `wrangler kv namespace create ASTRO_KV --env mainnet` before enabling
-      // Mainnet crons so unprefixed `last_polled_ledger` / `last_feed_digest_ts`
-      // keys cannot collide with Testnet.
       "kv_namespaces": [
         {
           "binding": "ASTRO_KV",
-          "id": "4e9766f1e476477bb1191f07f9a3c25f"
+          "id": "ca8b049fffe34e84882b4bea199b8783"
         }
       ],
       "services": [

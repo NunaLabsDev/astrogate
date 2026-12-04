@@ -89,14 +89,17 @@ body {
    ============================================================================ */
 
 :root {
-  --glass-bg-base: rgba(15, 23, 42, 0.52);
-  --glass-bg-elevated: rgba(30, 41, 59, 0.48);
-  --glass-bg-pill: rgba(255, 255, 255, 0.06);
-  --glass-border-light: rgba(255, 255, 255, 0.12);
-  --glass-border-highlight: rgba(255, 255, 255, 0.22);
+  --glass-bg-base: var(--astro-glass-bg, rgba(15, 23, 42, 0.52));
+  --glass-bg-elevated: var(--astro-glass-bg-elevated, rgba(30, 41, 59, 0.48));
+  --glass-bg-pill: var(--astro-glass-bg-pill, rgba(255, 255, 255, 0.06));
+  --glass-border-light: var(--astro-glass-border, rgba(255, 255, 255, 0.12));
+  --glass-border-highlight: var(--astro-glass-border-strong, rgba(255, 255, 255, 0.22));
   --glass-shadow-ambient: 0 20px 50px -12px rgba(2, 6, 23, 0.75);
-  --glass-shadow-specular: inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.06);
+  --glass-shadow-specular: var(
+    --astro-glass-specular,
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.06)
+  );
 }
 
 /* Primary macOS Liquid Glass Window / Card */

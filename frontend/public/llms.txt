@@ -1,7 +1,7 @@
 # AstroGate Protocol (`llms.txt`)
 > Decentralized Fair-Flywheel Token Launchpad, Soroswap AMM Interface, Sorobits SEP-50 NFTs & Telegram Mini App on Stellar / Soroban.
 
-AstroGate operates with zero custodial backend: client-encrypted native wallet signatures (`PBKDF2-SHA256` + `AES-GCM-256` vault, optional `BiometricManager` / WebAuthn PRF quick-unlock, linked to Telegram `@username` via Ed25519 proofs with `AGVAULT1:` cross-device sync and exportable `S...` seeds) authorize all writes directly against Stellar Soroban RPC & Horizon.
+AstroGate operates with zero custodial backend: authentication and transaction signing delegate exclusively to AstroWallet (`AstroID` 0-click Telegram SSO + `@astrowallet/connect` v1.0.0 Clear-Sign over `ASTROWALLET` Service Binding, with desktop `StellarWalletsKit` fallback and disposable Testnet `Demo` accounts only) directly against Stellar Soroban RPC & Horizon.
 
 ## Fair-Flywheel v4.5 Tokenomics
 - Standard Supply: `10,000,000` tokens (`7` decimals, `1 XLM = 10,000,000` stroops), hard-capped via OpenZeppelin `Capped`, ownership renounced atomically on launch.
@@ -45,9 +45,9 @@ AstroGate operates with zero custodial backend: client-encrypted native wallet s
   - `/contracts/launchpad/src/contract.rs` (Bonding Curve, Graduation, Anti-MEV Buyback, Vesting, Burn-to-Chat, Admin Governance)
   - `/contracts/token/src/contract.rs` (SEP-41 Capped Burnable Token + Curve Transfer Lock + TTL extension)
   - `/contracts/sorobits/src/contract.rs` & `/contracts/sorobits/src/engine.rs` (SEP-50 RLE Pixel Art + 256-bit Genomes)
-- Frontend & Crypto Vault:
+- Frontend & AstroConnect Signer:
   - `/frontend/src/lib/network.ts` (`NETWORK_PRESETS`, multi-RPC failover)
-  - `/frontend/src/lib/hot-wallet/` & `/frontend/src/lib/wallet-directory.ts` (PBKDF2-SHA256 210k + AES-GCM-256 with publicKey AAD, Primary `@username` Ed25519 link, `AGVAULT1:` sync, RAM zeroing)
+  - `/frontend/src/lib/signer.ts`, `/frontend/src/store/wallet.ts` & `/frontend/src/lib/wallet-directory.ts` (`@astrowallet/connect` v1.0.0 `signTransaction` + `signAuthEntry` Clear-Sign, `AstroID` SSO, public `@username` resolution)
   - `/frontend/src/lib/tokenomics.ts`, `/frontend/src/lib/token.ts`, `/frontend/src/lib/soroswap.ts`
 - Cloudflare Pages Functions & Worker (`https://astrogate.pages.dev`):
   - `/frontend/functions/` (Service Binding `ASTROW` -> `astrogate-stellar` Worker for `/telegram/webhook`, `/api/*`, `/mcp`, `/openapi.json`, `/health`)

@@ -20,7 +20,7 @@ const inputClass =
 const AMOUNT_PERCENTS = [25, 50, 75, 100] as const
 
 export function BurnCard({ token }: { token: LaunchpadToken }) {
-  const { publicKey, mode, requireSignerOrPrompt } = useWallet()
+  const { publicKey, requireSignerOrPrompt } = useWallet()
   const queryClient = useQueryClient()
   const balance = useTokenBalance(publicKey, token.id)
   const info = useTokenInfo(token.id)
@@ -44,7 +44,7 @@ export function BurnCard({ token }: { token: LaunchpadToken }) {
     }
     const signer = requireSignerOrPrompt()
     if (!signer) {
-      if (mode !== 'hot') setError(UNSUPPORTED_SIGNER_MESSAGE)
+      setError(UNSUPPORTED_SIGNER_MESSAGE)
       return
     }
 

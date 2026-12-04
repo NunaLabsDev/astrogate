@@ -157,4 +157,62 @@ describe('ecosystem helpers (AstroWallet SSO & AstroDex)', () => {
       globalThis.fetch = originalFetch
     }
   })
+
+  it('delegates astroWalletConnectSigner.signAuthEntry through @astrowallet/connect v1.0.0', async () => {
+    const pub = Keypair.random().publicKey()
+    let capturedAction: string | undefined
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = vi.fn(async (input, init) => {
+      const url = String(input)
+      if (url.endsWith('/api/v1/wallet/connect/requests') && init?.method === 'POST') {
+        const parsed = JSON.parse(String(init.body)) as { action?: string }
+        capturedAction = parsed.action
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            requestId: 'ac_gate_auth_01',
+            network: 'testnet',
+            action: 'sign_auth_entry',
+            trustTier: 'official',
+            sig: 'b'.repeat(32),
+            resultToken: 'rt_gate_auth_01',
+            expiresAt: Math.floor(Date.now() / 1000) + 300,
+            deepLink: 'https://t.me/AstroWalletAppBot/wallet?startapp=c-ac_gate_auth_01-bbbb',
+          }),
+          { status: 201, headers: { 'Content-Type': 'application/json' } },
+        )
+      }
+      if (url.endsWith('/api/v1/wallet/connect/requests/ac_gate_auth_01')) {
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            requestId: 'ac_gate_auth_01',
+            network: 'testnet',
+            action: 'sign_auth_entry',
+            status: 'approved',
+            trustTier: 'official',
+            expiresAt: Math.floor(Date.now() / 1000) + 300,
+            result: {
+              status: 'approved',
+              address: pub,
+              signedAuthEntry: 'SIGNED_AUTH_ENTRY_BASE64',
+              completedAt: Math.floor(Date.now() / 1000),
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        )
+      }
+      return new Response('not found', { status: 404 })
+    }) as typeof fetch
+
+    try {
+      const signer = astroWalletConnectSigner(pub)
+      const res = await signer.signAuthEntry!('AUTH_ENTRY_XDR_BASE64', {})
+      expect(capturedAction).toBe('sign_auth_entry')
+      expect(res.signedAuthEntry).toBe('SIGNED_AUTH_ENTRY_BASE64')
+      expect(res.signerAddress).toBe(pub)
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
 })

@@ -83,9 +83,7 @@ export function TokenHypeBar({
     }
     const signer = requireSignerOrPrompt()
     if (!signer) {
-      if (useWallet.getState().mode !== 'hot') {
-        setError(UNSUPPORTED_SIGNER_MESSAGE)
-      }
+      setError(UNSUPPORTED_SIGNER_MESSAGE)
       return
     }
 

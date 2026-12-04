@@ -6,7 +6,7 @@ React 19 + TypeScript + Vite SPA, Cloudflare Worker (`@AstroGateSorobanBot`, RES
 
 ## Directory Layout
 
-- `src/`: React 19 UI, wallet kit & client-side AES-GCM Hot Wallet (`src/lib/hot-wallet/`), 1:1 Fair-Flywheel curve math (`src/lib/curve-math.ts`, `src/lib/tokenomics.ts`), Soroswap & Sorobits RPC clients, and `@astrogate/sdk` (`src/sdk/index.ts`).
+- `src/`: React 19 UI, AstroWallet SSO & `AstroConnect v1` signer (`src/lib/signer.ts`, `src/store/wallet.ts`), 1:1 Fair-Flywheel curve math (`src/lib/curve-math.ts`, `src/lib/tokenomics.ts`), Soroswap & Sorobits RPC clients, and `@astrogate/sdk` (`src/sdk/index.ts`).
 - `functions/`: Cloudflare Pages Functions routing `/telegram/webhook`, `/api/*`, `/mcp`, `/openapi.json`, and `/health` on `https://astrogate.pages.dev` to the `astrogate-stellar` Worker via `ASTROW` Service Binding.
 - `worker/`: Cloudflare Worker runtime (`index.ts`), public read-only REST API (`api.ts`), JSON-RPC MCP endpoint (`mcp.ts`), protocol/audit engine (`protocol.ts`), Soroban RPC & event polling (`rpc.ts`, `events.ts`), Sorobits quest verification (`quests.ts`), and Telegram command views (`views.ts`).
 - `scripts/`: Local stdio MCP server (`mcp-server.mjs`), SSR smoke render (`smoke-render.mjs`), PWA & CSP parity checks (`verify-pwa.mjs`, `check-csp.mjs`), npm audit ratchet (`npm-audit-ratchet.mjs`), Soroban contract bindings generator, and live Testnet verification scripts.

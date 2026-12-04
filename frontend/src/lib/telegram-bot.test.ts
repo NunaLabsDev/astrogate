@@ -14,9 +14,11 @@ import {
   answerProtocolQuestion,
   detectScamOrPhishing,
 } from '../../worker/ai'
-import { buildTelegramLinkMessage } from './hot-wallet/vault'
 import { computePilotPerks, computeQuestSummary } from '../../worker/quests'
-import { resolveWalletIdentity } from '../../worker/wallet'
+import {
+  buildCanonicalTelegramLinkMessage as buildTelegramLinkMessage,
+  resolveWalletIdentity,
+} from '../../worker/wallet'
 import { MAINNET_XLM_SAC, resolveWorkerNetwork } from '../../worker/rpc'
 import {
   buildAccountInspectorView,

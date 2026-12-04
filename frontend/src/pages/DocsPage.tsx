@@ -91,10 +91,10 @@ const AUDITED_CONTROLS = [
       'Both Launchpad and Sorobits enforce a 48-hour schedule/execute upgrade timelock; stalled curves can enter CurveClosed and refund contributor principal after 30 days alongside CEI + ReentrancyLock guards.',
   },
   {
-    badge: 'CRITICAL · CRYPTO VAULT',
-    title: 'Biometric Unlock, WebAuthn PRF & Ed25519 Link (C-03)',
+    badge: 'CRITICAL · ASTROCONNECT V1',
+    title: 'Zero-Custody Signing via AstroWallet SSO (C-03)',
     detail:
-      'Client-side PBKDF2-SHA256 (210k) + AES-GCM-256 vault binds publicKey as AAD, supports BiometricManager / WebAuthn PRF unlock, verifies Telegram initData HMAC on /api/v1/wallet/link (C-03), and protects @username routing via Ed25519 proofs.',
+      'AstroGate never stores user private keys or prompts for vault PINs. All signing delegates via @astrowallet/connect v1.0.0 over the ASTROWALLET Cloudflare Service Binding with independent Clear-Sign Scan & Shield verification, while /api/v1/wallet/resolve cascades AstroID directory lookups cleanly.',
   },
   {
     badge: 'MEDIUM · SEP-50 NFTS',

@@ -25,7 +25,7 @@ const LP_DECIMALS = 7
  * User's liquidity position in the selected token pair.
  */
 export function LiquidityPosition({ token }: { token: LaunchpadToken }) {
-  const { publicKey, mode, requireSignerOrPrompt } = useWallet()
+  const { publicKey, requireSignerOrPrompt } = useWallet()
   const queryClient = useQueryClient()
   const position = useLpPosition(token.id, publicKey)
   const xlmBalance = useXlmBalance(publicKey)
@@ -63,7 +63,7 @@ export function LiquidityPosition({ token }: { token: LaunchpadToken }) {
     }
     const signer = requireSignerOrPrompt()
     if (!signer) {
-      if (mode !== 'hot') setError(UNSUPPORTED_SIGNER_MESSAGE)
+      setError(UNSUPPORTED_SIGNER_MESSAGE)
       return
     }
 

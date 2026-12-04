@@ -260,9 +260,7 @@ export function TokenPage() {
     }
     const signer = requireSignerOrPrompt()
     if (!signer) {
-      if (useWallet.getState().mode !== 'hot') {
-        toast.error('Active wallet does not support signing')
-      }
+      toast.error('Active wallet does not support signing')
       return
     }
     setExtendingTtl(true)
@@ -288,9 +286,7 @@ export function TokenPage() {
     }
     const signer = requireSignerOrPrompt()
     if (!signer) {
-      if (useWallet.getState().mode !== 'hot') {
-        toast.error('Active wallet does not support signing')
-      }
+      toast.error('Active wallet does not support signing')
       return
     }
     setBusyFlywheel('milestone')
@@ -326,9 +322,7 @@ export function TokenPage() {
     }
     const signer = requireSignerOrPrompt()
     if (!signer) {
-      if (useWallet.getState().mode !== 'hot') {
-        toast.error('Active wallet does not support signing')
-      }
+      toast.error('Active wallet does not support signing')
       return
     }
     setBusyFlywheel('vesting')
@@ -364,9 +358,7 @@ export function TokenPage() {
     }
     const signer = requireSignerOrPrompt()
     if (!signer) {
-      if (useWallet.getState().mode !== 'hot') {
-        toast.error('Active wallet does not support signing')
-      }
+      toast.error('Active wallet does not support signing')
       return
     }
     setBusyFlywheel('buyback')
@@ -404,9 +396,7 @@ export function TokenPage() {
     }
     const signer = requireSignerOrPrompt()
     if (!signer) {
-      if (useWallet.getState().mode !== 'hot') {
-        toast.error('Active wallet does not support signing')
-      }
+      toast.error('Active wallet does not support signing')
       return
     }
     setBusyFlywheel('jackpot')
@@ -447,9 +437,7 @@ export function TokenPage() {
     setConfirmRefund(false)
     const signer = requireSignerOrPrompt()
     if (!signer) {
-      if (useWallet.getState().mode !== 'hot') {
-        toast.error('Active wallet does not support signing')
-      }
+      toast.error('Active wallet does not support signing')
       return
     }
     setBusyFlywheel('refund')

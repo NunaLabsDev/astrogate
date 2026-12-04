@@ -38,7 +38,7 @@ export function LiquidityForm({
   token: LaunchpadToken
   onAdded?: () => void
 }) {
-  const { publicKey, mode, requireSignerOrPrompt } = useWallet()
+  const { publicKey, requireSignerOrPrompt } = useWallet()
   const queryClient = useQueryClient()
   const balance = useTokenBalance(publicKey, token.id)
   const pool = useSoroswapPool(token.id)
@@ -113,7 +113,7 @@ export function LiquidityForm({
     }
     const signer = requireSignerOrPrompt()
     if (!signer) {
-      if (mode !== 'hot') setError(UNSUPPORTED_SIGNER_MESSAGE)
+      setError(UNSUPPORTED_SIGNER_MESSAGE)
       return
     }
     const tokenDesired = parseAmount(amountToken, token.decimals)

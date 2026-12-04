@@ -3,7 +3,7 @@
 Launchpad + AMM + Sorobits SEP-50 collectibles on **Stellar / Soroban Testnet**.
 - **Brand**: **AstroGate** — single source `frontend/src/lib/brand.ts` (example token `$ASTRO` stays unchanged).
 - **Stack**: Rust + Soroban SDK `28.0.0` + OpenZeppelin Stellar `0.8.0` · Soroswap AMM · Vite + React 19 + TypeScript · Cloudflare Pages (`https://astrogate.pages.dev`) + Worker `astrogate-stellar` (`ASTROW` Service Binding).
-- **Wallet**: Exclusive **AstroWallet** (`@AstroID` SSO + `@astrowallet/connect` v0.2.0 via `ASTROWALLET` Service Binding; disposable Testnet `Demo` accounts only; zero local mnemonic/PIN custody).
+- **Wallet**: Exclusive **AstroWallet** (`@AstroID` SSO + `@astrowallet/connect` v1.0.0 via `ASTROWALLET` Service Binding, full `signTransaction` + `signAuthEntry` Clear-Sign; disposable Testnet `Demo` accounts only; zero local mnemonic/PIN custody).
 - **GitHub Origin**: `https://github.com/NunaLabsDev/astrogate.git` (`NunaLabsDev` org / `KawsayRuraq`). Public exports must run via `./scripts/prepare-opensource-export.sh` (never push to legacy `ruwaq/astro-launchpad`).
 
 ## Non-Negotiable Invariants

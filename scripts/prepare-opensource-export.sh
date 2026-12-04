@@ -78,7 +78,7 @@ cat <<'EOF' > "${STAGE_DIR}/AGENTS.md"
 | `contracts/token/` | SEP-41 `Capped` + `FungibleBurnable` + `Ownable` token with `lock_until_graduated` transfer lock |
 | `contracts/sorobits/` | SEP-50 NFT contract with commit-reveal capsule/forge RNG, `TokenBaseXp` anti-wash-trading, 48h upgrade timelock, on-chain RLE `32x32` SVG renderer, 256-bit genomes, and epigenetic progression |
 | `frontend/src/lib/curve-math.ts` | Runtime-agnostic bonding curve integer math (1:1 parity with `contracts/launchpad/src/contract.rs`) |
-| `frontend/src/lib/hot-wallet/` | Client-side `PBKDF2-SHA256` (210k) + `AES-GCM-256` vault (`publicKey` AAD, `BiometricManager` / WebAuthn PRF quick-unlock, RAM zeroing, 15m idle lock) |
+| `frontend/src/lib/signer.ts` | Zero-custody `@astrowallet/connect@1.0.0` delegator (`signTransaction` + `signAuthEntry` over `ASTROWALLET` Service Binding) + `StellarWalletsKit` browser fallback |
 | `frontend/src/lib/network.ts` | Testnet/Mainnet presets, contract IDs, multi-RPC failover (`executeWithRpcFailover`), network-scoped storage keys |
 | `frontend/worker/` | Telegram bot (`@AstroGateSorobanBot`), KV event dedupe, `/api/v1/*` REST API, and `/mcp` JSON-RPC server |
 | `frontend/public/` | `llms.txt`, `llms-full.txt`, `_headers` (CSP & cache policy), `sw.js`, `.well-known/stellar.toml` |

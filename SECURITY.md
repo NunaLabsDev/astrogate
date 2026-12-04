@@ -16,7 +16,7 @@ AstroGate is a decentralized token launchpad and AMM studio built **exclusively 
 - There is no user backend, JWT auth, server database, or server-side secret in the user flow.
 - The user's wallet signs all state-changing operations.
 - Demo Mode stores disposable **testnet** secret keys in browser `localStorage`; they are accessible to anyone with access to that browser profile and must never be reused for real funds.
-- In-app Native Wallet Vault (`frontend/src/lib/hot-wallet/`) encrypts secret keys client-side with `PBKDF2-SHA256` (`210,000` iterations) + `AES-GCM-256` (binding `publicKey` as AAD) under the user's PIN before saving to device storage, `Telegram.WebApp.CloudStorage`, or portable `AGVAULT1:` encrypted sync bundles, with optional opt-in quick-unlock via `Telegram.WebApp.BiometricManager` or WebAuthn PRF; unlocked `Keypair` instances stay strictly in volatile RAM with brute-force PIN cooldown protection and exportable `S...` keys.
+- Wallet custody and transaction signing delegate exclusively to **AstroWallet** (`@AstroID` 0-click Telegram SSO + `@astrowallet/connect@1.0.0` `signTransaction` / `signAuthEntry` over the `ASTROWALLET` Service Binding, with desktop `StellarWalletsKit` fallback); `AstroGate` never stores user private keys or prompts for vault PINs.
 - Telegram `@username ↔ Wallet` Directory (`frontend/worker/wallet.ts`): stores only public `G...` addresses, verified `@username`/`tgUserId` pointers, and optional client-encrypted `AGVAULT1:` blobs; secret seeds (`S...`) and PINs never leave the client device.
 - Soroswap contracts and public Soroban RPC / Horizon endpoints are external dependencies outside this repository's control.
 

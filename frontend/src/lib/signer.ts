@@ -54,6 +54,20 @@ function signerAddress(expected: string, provided?: string): string {
   return expected
 }
 
+function createGateConnectClient() {
+  const origin = typeof window !== 'undefined' ? window.location.origin : ''
+  return createAstroConnectClient({
+    apiBaseUrl: origin,
+    requestsPathPrefix: '/api/v1/wallet/connect/requests',
+    app: {
+      name: BRAND.name,
+      botUsername: getAstroGateBotUsername(),
+      ...(origin ? { origin } : {}),
+    },
+    openLinkFn: openTelegramDeepLink,
+  })
+}
+
 /**
  * Universal Clear-Sign delegator backed by AstroWallet (Pillar 1 AstroConnect v1).
  * Routes signing requests via AstroGate Worker proxy -> ASTROWALLET binding -> Clear-Sign sheet.
@@ -68,17 +82,7 @@ export function astroWalletConnectSigner(address: string): Signer {
     signTransaction: async (xdr, opts) => {
       assertNetworkPassphrase(opts?.networkPassphrase)
       signerAddress(address, opts?.address)
-      const origin = typeof window !== 'undefined' ? window.location.origin : ''
-      const client = createAstroConnectClient({
-        apiBaseUrl: origin,
-        requestsPathPrefix: '/api/v1/wallet/connect/requests',
-        app: {
-          name: BRAND.name,
-          botUsername: getAstroGateBotUsername(),
-          ...(origin ? { origin } : {}),
-        },
-        openLinkFn: openTelegramDeepLink,
-      })
+      const client = createGateConnectClient()
       const result = await client.signTransaction(xdr, {
         submit: false,
         sourceAddress: address,
@@ -93,10 +97,19 @@ export function astroWalletConnectSigner(address: string): Signer {
         signerAddress: result.address ?? address,
       }
     },
-    signAuthEntry: () => {
-      throw new Error(
-        'Direct auth-entry signing is handled inside full Clear-Sign transactions in AstroWallet.',
-      )
+    signAuthEntry: async (authEntry, opts) => {
+      assertNetworkPassphrase(opts?.networkPassphrase)
+      signerAddress(address, opts?.address)
+      const client = createGateConnectClient()
+      const result = await client.signAuthEntry(authEntry, {
+        sourceAddress: address,
+        humanSummary: `Authorize ${BRAND.name} Soroban entry`,
+        timeoutMs: 180_000,
+      })
+      return {
+        signedAuthEntry: result.signedAuthEntry,
+        signerAddress: result.address ?? address,
+      }
     },
   }
 }

@@ -14,7 +14,7 @@ This guide provides the exact file map, core security invariants, threat model, 
 | :--- | :--- | :--- |
 | **Critical** | Launchpad Curve, Graduation, MEV & Locks | `contracts/launchpad/src/contract.rs`, `contracts/launchpad/src/test.rs` |
 | **Critical** | SEP-41 Token Cap, Burn & Transfer Lock | `contracts/token/src/contract.rs`, `contracts/token/src/test.rs` |
-| **High** | Client Hot Wallet Crypto & Auto-Lock | `frontend/src/lib/hot-wallet/{crypto.ts,vault.ts,storage.ts,telegram-sync.ts}`, `frontend/src/store/wallet.ts`, `frontend/src/lib/signer.ts` |
+| **High** | AstroConnect v1 Signer & Network Isolation | `frontend/src/store/wallet.ts`, `frontend/src/lib/signer.ts`, `frontend/src/lib/wallet-directory.ts` |
 | **High** | Bonding Curve Parity & Soroswap AMM Math | `frontend/src/lib/tokenomics.ts`, `frontend/src/lib/soroswap.ts`, `frontend/src/lib/token.ts`, `frontend/src/lib/xlm.ts` |
 | **Medium** | Telegram Worker, Pages Functions & Anti-Spoof Quests | `frontend/functions/*.ts`, `frontend/worker/{index.ts,api.ts,events.ts,rpc.ts,quests.ts,views.ts,wallet.ts,telegram-auth.ts,ai.ts}` |
 | **Medium** | Sorobits SEP-50 RLE Budget & Genomes | `contracts/sorobits/src/{contract.rs,engine.rs,assets.rs,test.rs}` |
@@ -46,14 +46,14 @@ This guide provides the exact file map, core security invariants, threat model, 
    - `mint_capsule` and `forge_ascend` enforce two-ledger commit-reveal entropy (`commit_capsule`/`reveal_capsule`, `commit_forge`/`reveal_forge`).
    - `TokenBaseXp` prevents artificial XP inflation on transfer/forge; `register_layer` enforces `validate_rle_render_budget` (`<= 720` runs and `<= 12,800` SVG bytes); season layer/palette counts resolve dynamically for Season 2+.
 
-### B. Client Cryptography & Transaction Safety (`frontend/src/`)
-1. **AES-GCM Integrity & Biometric Quick-Unlock**:
-   - `hot-wallet/crypto.ts` derives 256-bit AES-GCM keys via `PBKDF2-SHA256` (`210,000` iterations), binds `meta.publicKey` in `additionalData` (AAD), zeroes transient key material buffers, and checks `Keypair.fromSecret(secret).publicKey() === meta.publicKey` after decryption; `hot-wallet/biometrics.ts` supports opt-in quick-unlock via `Telegram.WebApp.BiometricManager` or WebAuthn PRF.
+### B. Client Signing & Transaction Safety (`frontend/src/`)
+1. **Zero-Custody Delegation (`AstroConnect v1`)**:
+   - `signer.ts` delegates both `signTransaction` and `signAuthEntry` to Pillar 1 (`AstroWallet`) via `@astrowallet/connect@1.0.0` over the `ASTROWALLET` Cloudflare Service Binding, enforcing strict `NETWORK_PASSPHRASE` and expected signer address checks before handoff.
 2. **Session & Mainnet Isolation**:
-   - `wallet.ts` clears volatile in-memory keypairs after `HOT_IDLE_AUTO_LOCK_MS` (`15m`), blocks `selectDemo` on Mainnet, checks `NETWORK_PASSPHRASE` before signing (`signer.ts`), and namespaces all `localStorage` / `IndexedDB` keys by active network.
+   - `wallet.ts` blocks `startDemo` / `selectDemo` on Mainnet, resolves public `AstroID` handles read-only via `/api/v1/wallet/resolve`, and namespaces all `localStorage` keys by active network.
 3. **Stellar Minimum Reserve & Signing Confirmation**:
    - Every transaction form (`SwapCard`, `CreateTokenForm`, `LiquidityForm`, `LiquidityPosition`, `BurnCard`, `MintCard`, `TransferCard`, `TokenHypeBar`, `TokenPage`, `SorobitsPage`) calls `requireSignerOrPrompt()` and `validateXlmReserve(..., publicKey)` (plus synchronous `submittingRef` / `anyBusy` locks).
-   - Irreversible destructive operations (`BurnCard`, high-tier `TokenHypeBar`, `MintCard` renounce, `SorobitsPage` forge, `TokenPage` stalled refund, `HotWalletModal` vault reset/delete) enforce inline 2-step UI confirmation.
+   - Irreversible destructive operations (`BurnCard`, high-tier `TokenHypeBar`, `MintCard` renounce, `SorobitsPage` forge, `TokenPage` stalled refund) enforce inline 2-step UI confirmation.
 
 ### C. Cloudflare Worker & Telegram Bot (`frontend/worker/`)
 1. **Auth, CORS & Replay Protection (`C-03`)**:
@@ -69,7 +69,7 @@ This guide provides the exact file map, core security invariants, threat model, 
 
 ## 3. Threat Model & Out-of-Scope Dependencies
 
-- **In Scope**: Contract accounting/locks/auth, frontend swap/curve/slippage math parity, Hot Wallet encryption & lock lifecycle, XSS/CSP, Worker authentication, Telegram secret handling.
+- **In Scope**: Contract accounting/locks/auth, frontend swap/curve/slippage math parity, AstroConnect v1 signing & network isolation, XSS/CSP, Worker authentication, Telegram secret handling.
 - **External / Upstream Dependencies**:
   - Soroswap Testnet Factory (`CDP3...`) and Router (`CCJU...`) contracts.
   - Stellar public Soroban RPC & Horizon rate limits / retention windows (`getEvents` window).
@@ -105,5 +105,5 @@ npm run verify:demo
 
 If you are auditing this repository with an LLM / coding agent, feed it:
 1. `AUDIT_GUIDE.md` + `ARCHITECTURE.md` + `SECURITY.md`
-2. Target contract file (`contracts/launchpad/src/contract.rs`) or client module (`frontend/src/lib/hot-wallet/` or `frontend/worker/`)
+2. Target contract file (`contracts/launchpad/src/contract.rs`) or client module (`frontend/src/lib/signer.ts`, `frontend/src/store/wallet.ts`, or `frontend/worker/`)
 3. Ask the agent to verify each invariant in Section 2 line-by-line, search for integer truncation/overflow, missing auth/signer checks, cross-contract reentrancy, replay vectors, and mismatch between TypeScript local quotes (`tokenomics.ts`) and Rust (`contract.rs`).

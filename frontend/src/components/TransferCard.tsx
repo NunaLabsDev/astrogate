@@ -27,7 +27,7 @@ const inputClass =
 const AMOUNT_PERCENTS = [25, 50, 75, 100] as const
 
 export function TransferCard({ token }: { token: LaunchpadToken }) {
-  const { publicKey, mode, demoAccounts, requireSignerOrPrompt } = useWallet()
+  const { publicKey, demoAccounts, requireSignerOrPrompt } = useWallet()
   const queryClient = useQueryClient()
   const balance = useTokenBalance(publicKey, token.id)
   const xlmBalance = useXlmBalance(publicKey)
@@ -102,7 +102,7 @@ export function TransferCard({ token }: { token: LaunchpadToken }) {
     }
     const signer = requireSignerOrPrompt()
     if (!signer) {
-      if (mode !== 'hot') setError(UNSUPPORTED_SIGNER_MESSAGE)
+      setError(UNSUPPORTED_SIGNER_MESSAGE)
       return
     }
 

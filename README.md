@@ -2,7 +2,7 @@
 
 AstroGate is a decentralized, zero-backend Fair-Launchpad, AMM interface, and on-chain collectible platform built natively on **Stellar / Soroban**.
 
-- **Zero Custodial Backend (`AstroWallet` SSO)**: Identity & signing run exclusively through **AstroWallet** (`@AstroID` 0-click Telegram SSO + `@astrowallet/connect` v0.2.0 via `ASTROWALLET` Service Binding, with disposable Testnet `Demo` accounts only). State & pricing come directly from Stellar Horizon + Soroban RPC.
+- **Zero Custodial Backend (`AstroWallet` SSO)**: Identity & signing run exclusively through **AstroWallet** (`@AstroID` 0-click Telegram SSO + `@astrowallet/connect` v1.0.0 via `ASTROWALLET` Service Binding, with disposable Testnet `Demo` accounts only). State & pricing come directly from Stellar Horizon + Soroban RPC.
 - **Fair-Flywheel v4.5 Launchpad** (`7 XLM` protocol fee + `>= 2 XLM` initial creator curve buy):
   - Fixed `10,000,000` supply (`7` decimals, aligned with `1 XLM = 10^7` stroops) and **immediate `renounce_ownership()`** on launch.
   - **66.0% (`6,600,000`)** Virtual Bonding Curve (`1,000 vXLM -> 1,000 real XLM` graduation target, `4.00x` curve range): softened 3-stage buy fees (`0.30%` `<250 XLM`, `0.50%` `250–500 XLM`, `0.25%` sprint `500–1,000 XLM`), gentle sell fees (`1.20% -> 1.80% -> 1.50%`), and P2P transfers locked until graduation.
