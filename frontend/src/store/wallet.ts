@@ -1,9 +1,11 @@
 import { create } from 'zustand'
+import { createAstroConnectClient } from '@astrowallet/connect'
 import { Networks, StellarWalletsKit } from '@creit.tech/stellar-wallets-kit'
 import { defaultModules } from '@creit.tech/stellar-wallets-kit/modules/utils'
 import type { Signer } from '@stellar/stellar-sdk/contract'
 import { BRAND } from '../lib/brand'
 import { isValidStellarAddress } from '../lib/address'
+import { getAstroGateBotUsername } from '../lib/ecosystem'
 import { NETWORK_NAME, networkStorageKey } from '../lib/network'
 import { astroWalletConnectSigner, walletSigner } from '../lib/signer'
 import { readStorageString, removeStorageKey, writeStorageString } from '../lib/storage'
@@ -42,67 +44,50 @@ function walletModules() {
 }
 
 async function connectViaAstroWalletSso(): Promise<
-  | { kind: 'connected'; address: string; username?: string | null }
+  | { kind: 'connected'; address: string; wallets: string[]; username?: string | null }
   | { kind: 'unavailable' }
 > {
   const initData = getTelegramWebApp()?.initData?.trim()
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-  if (initData) headers['X-Telegram-Init-Data'] = initData
+  const fetchWithTelegramAuth: typeof fetch = (input, init) => {
+    const headers = new Headers(init?.headers)
+    if (initData) headers.set('X-Telegram-Init-Data', initData)
+    return fetch(input, { ...init, headers })
+  }
 
-  const createRes = await fetch('/api/v1/wallet/connect/requests', {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      action: 'auth',
-      app: {
-        name: BRAND.name,
-        origin: appOrigin(),
-      },
-      payload: {
-        humanSummary: `Sign in to ${BRAND.name} via AstroWallet`,
-      },
-    }),
+  const client = createAstroConnectClient({
+    apiBaseUrl: appOrigin(),
+    requestsPathPrefix: '/api/v1/wallet/connect/requests',
+    app: {
+      name: BRAND.name,
+      botUsername: getAstroGateBotUsername(),
+      origin: appOrigin(),
+    },
+    fetchFn: fetchWithTelegramAuth,
+    openLinkFn: openTelegramDeepLink,
   })
 
-  if (createRes.status === 503 || createRes.status === 404) {
-    return { kind: 'unavailable' }
-  }
-  const created = (await createRes.json().catch(() => ({}))) as {
-    requestId?: string
-    resultToken?: string
-    deepLink?: string
-    error?: string
-  }
-  if (!createRes.ok || !created.requestId || !created.resultToken) {
-    throw new Error(created.error ?? 'Failed to initialize AstroWallet SSO session.')
-  }
-  if (created.deepLink) {
-    openTelegramDeepLink(created.deepLink)
-  }
-
-  const deadline = Date.now() + 180_000
-  while (Date.now() < deadline) {
-    await new Promise((resolve) => setTimeout(resolve, 1500))
-    const pollRes = await fetch(`/api/v1/wallet/connect/requests/${created.requestId}`, {
-      headers: { 'X-Connect-Token': created.resultToken },
-    })
-    if (!pollRes.ok) continue
-    const poll = (await pollRes.json().catch(() => ({}))) as {
-      status?: string
-      result?: { address?: string; reason?: string }
+  try {
+    const res = await client.login({ timeoutMs: 180_000 })
+    if (!isValidStellarAddress(res.address)) {
+      throw new Error('AstroWallet returned an invalid Stellar address.')
     }
-    if (
-      poll.status === 'approved' &&
-      poll.result?.address &&
-      isValidStellarAddress(poll.result.address)
-    ) {
-      return { kind: 'connected', address: poll.result.address }
+    const extraWallets = (res.accounts ?? [])
+      .map((a) => a.address)
+      .filter((addr) => isValidStellarAddress(addr))
+    const wallets = Array.from(new Set([res.address, ...extraWallets]))
+    return {
+      kind: 'connected',
+      address: res.address,
+      wallets,
+      username: res.username ?? null,
     }
-    if (poll.status === 'rejected' || poll.status === 'expired') {
-      throw new Error(poll.result?.reason ?? `AstroWallet login ${poll.status}.`)
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : ''
+    if (/\b(503|404)\b|not configured/i.test(msg)) {
+      return { kind: 'unavailable' }
     }
+    throw err
   }
-  throw new Error('Timed out waiting for AstroWallet SSO confirmation.')
 }
 
 let kit: typeof StellarWalletsKit | null = null
@@ -265,10 +250,22 @@ export const useWallet = create<WalletState>((set, get) => ({
       const sso = await connectViaAstroWalletSso()
       if (sso.kind === 'connected') {
         saveDemoMode(false)
+        saveLinkedWallets(sso.wallets)
         set({
           publicKey: sso.address,
+          linkedWallets: sso.wallets,
           mode: 'wallet',
           walletProvider: 'astro',
+          ...(sso.username
+            ? {
+                telegramLink: {
+                  username: sso.username,
+                  primaryPublicKey: sso.address,
+                  verifiedTelegram: true,
+                  linkedAt: Date.now(),
+                },
+              }
+            : {}),
         })
         return
       }
