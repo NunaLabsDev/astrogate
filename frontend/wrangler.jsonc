@@ -14,7 +14,7 @@
     "TELEGRAM_FOLDER_URL": "https://t.me/addlist/dyMTkV2uU6hmYzE0",
     "TELEGRAM_MAIN_APP_ENABLED": "true",
     "TELEGRAM_MINI_APP_SHORT_NAME": "app",
-    "ASTROWALLET_API_BASE_URL": "https://astro-wallet.pages.dev"
+    "ASTROWALLET_API_BASE_URL": "https://wallet.astronuna.com"
   },
   "kv_namespaces": [
     {
@@ -52,7 +52,7 @@
         "TELEGRAM_FOLDER_URL": "https://t.me/addlist/dyMTkV2uU6hmYzE0",
         "TELEGRAM_MAIN_APP_ENABLED": "true",
         "TELEGRAM_MINI_APP_SHORT_NAME": "app",
-        "ASTROWALLET_API_BASE_URL": "https://astro-wallet.pages.dev"
+        "ASTROWALLET_API_BASE_URL": "https://wallet.astronuna.com"
       },
       "kv_namespaces": [
         {

@@ -389,7 +389,7 @@ export function renderLaunchpadEventTelegramView(
             { text: `🎓 Trade $${meta.symbol.slice(0, 10)}`, url: tokenDeepLink },
             {
               text: '📊 AstroDex',
-              url: `https://t.me/AstroDexBot/dex?startapp=${encodeURIComponent(`token_${ev.tokenId}`)}`,
+              url: `https://t.me/AstroNunaDexBot/dex?startapp=${encodeURIComponent(`token_${ev.tokenId}`)}`,
             },
           ],
         ],
@@ -508,7 +508,7 @@ export function renderLaunchpadEventTelegramView(
           },
           {
             text: '📊 AstroDex',
-            url: `https://t.me/AstroDexBot/dex?startapp=${encodeURIComponent(`token_${ev.tokenId}`)}`,
+            url: `https://t.me/AstroNunaDexBot/dex?startapp=${encodeURIComponent(`token_${ev.tokenId}`)}`,
           },
         ],
       ],

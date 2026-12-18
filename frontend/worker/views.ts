@@ -250,7 +250,7 @@ export function buildWelcomeView(
     ],
     [
       cbBtn('🔥 Live Curves', 'nav:mkt:e'),
-      { text: '🛡️ AstroWallet', url: 'https://t.me/AstroWalletAppBot/wallet' },
+      { text: '🛡️ AstroWallet', url: 'https://t.me/AstroNunaWalletBot/wallet' },
     ],
   ]
 
@@ -498,7 +498,7 @@ export function buildWalletResolveView(
         `Open AstroWallet to create your self-custodial wallet and link your <code>@username</code>.`,
       ].join('\n')
 
-  const astroDexUrl = `https://t.me/AstroDexBot/dex?startapp=${encodeURIComponent(
+  const astroDexUrl = `https://t.me/AstroNunaDexBot/dex?startapp=${encodeURIComponent(
     resolved ? `scan_${resolved.primaryPublicKey}` : 'home',
   )}`
 
@@ -518,7 +518,7 @@ export function buildWalletResolveView(
           ),
         ],
         [
-          { text: '🛡️ AstroWallet', url: 'https://t.me/AstroWalletAppBot/wallet' },
+          { text: '🛡️ AstroWallet', url: 'https://t.me/AstroNunaWalletBot/wallet' },
           { text: '⚡ AstroDex', url: astroDexUrl },
         ],
         [
@@ -540,7 +540,7 @@ export function buildWalletView(
   const text = [
     `🛡️ <b>AstroID SSO · Powered by AstroWallet</b>`,
     ``,
-    `Custody &amp; Clear-Sign live exclusively in <b>AstroWallet</b> (<code>@AstroWalletAppBot</code>), linked 0-click to your Telegram <code>@username</code>.`,
+    `Custody &amp; Clear-Sign live exclusively in <b>AstroWallet</b> (<code>@AstroNunaWalletBot</code>), linked 0-click to your Telegram <code>@username</code>.`,
     ``,
     `💡 <i>Run <code>/wallet @username</code> to look up a linked AstroID, or paste any <code>GA…</code> address for live balance.</i>`,
   ].join('\n')
@@ -551,7 +551,7 @@ export function buildWalletView(
     reply_markup: {
       inline_keyboard: [
         [
-          { text: '🛡️ Open AstroWallet', url: 'https://t.me/AstroWalletAppBot/wallet' },
+          { text: '🛡️ Open AstroWallet', url: 'https://t.me/AstroNunaWalletBot/wallet' },
         ],
         [
           miniAppBtn(
@@ -795,7 +795,7 @@ export function buildTokenInspectorView(
           cbBtn('🔄 Refresh', `t:${tokenId}:e`),
           {
             text: '📊 AstroDex X-Ray',
-            url: `https://t.me/AstroDexBot/dex?startapp=${encodeURIComponent(`token_${tokenId}`)}`,
+            url: `https://t.me/AstroNunaDexBot/dex?startapp=${encodeURIComponent(`token_${tokenId}`)}`,
           },
           { text: '🔗 Explorer', url: explorerUrl },
         ],
@@ -855,7 +855,7 @@ export function buildAccountInspectorView(
           ),
         ],
         [
-          { text: '🛡️ AstroWallet', url: 'https://t.me/AstroWalletAppBot/wallet' },
+          { text: '🛡️ AstroWallet', url: 'https://t.me/AstroNunaWalletBot/wallet' },
           { text: '🔗 Stellar Expert', url: explorerUrl },
           cbBtn('🔄 Refresh', `a:${accountId}:e`),
         ],
@@ -923,7 +923,7 @@ export function buildModerationWarningView(
       `🛡️ <b>AstroGate Anti-Scam Guard</b>`,
       ``,
       `${detail} ${deletedInGroup ? 'Message auto-removed.' : 'Please treat this message with caution.'}`,
-      `Official Astro surfaces are strictly <b>@${botUsername}</b>, <b>@AstroSoroban</b>, <b>@AstroWalletAppBot</b>, <b>@AstroDexBot</b>, and <b>@AstroGateFeed</b>.`,
+      `Official Astro surfaces are strictly <b>@${botUsername}</b>, <b>@AstroSoroban</b>, <b>@AstroNunaWalletBot</b>, <b>@AstroNunaDexBot</b>, and <b>@AstroGateFeed</b>.`,
     ].join('\n'),
     reply_markup: {
       inline_keyboard: [
@@ -1386,11 +1386,11 @@ export function buildGroupWelcomeView(
     [
       {
         text: '🛡️ AstroWallet',
-        url: 'https://t.me/AstroWalletAppBot/wallet',
+        url: 'https://t.me/AstroNunaWalletBot/wallet',
       },
       {
         text: '⚡ AstroDex',
-        url: 'https://t.me/AstroDexBot/dex',
+        url: 'https://t.me/AstroNunaDexBot/dex',
       },
     ],
     [

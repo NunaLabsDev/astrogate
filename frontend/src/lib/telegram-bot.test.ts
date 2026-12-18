@@ -2172,7 +2172,7 @@ describe('Telegram bot views & parsers', () => {
     const resolveView = buildWalletResolveView('@nunalabs', byUsername, undefined, true)
     expect(resolveView.text).toContain('Linked AstroID Wallet')
     const allButtons = resolveView.reply_markup.inline_keyboard.flat()
-    expect(allButtons.some((b) => b.text.includes('AstroWallet') && b.url === 'https://t.me/AstroWalletAppBot/wallet')).toBe(true)
+    expect(allButtons.some((b) => b.text.includes('AstroWallet') && b.url === 'https://t.me/AstroNunaWalletBot/wallet')).toBe(true)
     expect(allButtons.some((b) => b.text.includes('AstroDex') && b.url?.includes(`scan_${SAMPLE_ACCOUNT}`))).toBe(true)
   })
 })
