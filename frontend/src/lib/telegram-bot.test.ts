@@ -2175,4 +2175,45 @@ describe('Telegram bot views & parsers', () => {
     expect(allButtons.some((b) => b.text.includes('AstroWallet') && b.url === 'https://t.me/AstroNunaWalletBot/wallet')).toBe(true)
     expect(allButtons.some((b) => b.text.includes('AstroDex') && b.url?.includes(`scan_${SAMPLE_ACCOUNT}`))).toBe(true)
   })
+
+  it('hardens Cache-Control on errors and CORS on public vs connect routes', async () => {
+    const env = { ASSETS: { fetch: async () => new Response('ok') } }
+
+    const notFoundRes = await handleWorkerRequest(
+      new Request('https://astrogate.pages.dev/api/v1/nonexistent'),
+      env,
+    )
+    expect(notFoundRes.status).toBe(404)
+    expect(notFoundRes.headers.get('Cache-Control')).toBe('no-store')
+
+    const badQuoteRes = await handleWorkerRequest(
+      new Request(`https://astrogate.pages.dev/api/v1/tokens/${SAMPLE_CONTRACT}/quote?amountIn=abc&direction=buy`),
+      env,
+    )
+    expect(badQuoteRes.status).toBe(400)
+    expect(badQuoteRes.headers.get('Cache-Control')).toBe('no-store')
+
+    const connectPreflight = await handleWorkerRequest(
+      new Request('https://astrogate.pages.dev/api/v1/wallet/connect/requests', {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://astrogate.pages.dev' },
+      }),
+      env,
+    )
+    expect(connectPreflight.status).toBe(204)
+    expect(connectPreflight.headers.get('Vary')).toBe('Origin')
+    expect(connectPreflight.headers.get('Cache-Control')).toBe('no-store')
+    expect(connectPreflight.headers.get('Access-Control-Allow-Origin')).toBe('https://astrogate.pages.dev')
+    expect(connectPreflight.headers.get('Access-Control-Allow-Headers')).toContain('X-Connect-Token')
+
+    const publicPreflight = await handleWorkerRequest(
+      new Request('https://astrogate.pages.dev/api/v1/tokens', {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://example.com' },
+      }),
+      env,
+    )
+    expect(publicPreflight.status).toBe(204)
+    expect(publicPreflight.headers.get('Access-Control-Allow-Headers')).not.toContain('X-Telegram-Init-Data')
+  })
 })

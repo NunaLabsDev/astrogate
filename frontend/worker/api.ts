@@ -37,7 +37,7 @@ const PUBLIC_API_HEADERS: Record<string, string> = {
   ...SECURITY_RESPONSE_HEADERS,
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, X-Logo-Sha256, X-Telegram-Init-Data',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Logo-Sha256',
   'Cache-Control': 'public, max-age=10',
 }
 
@@ -99,7 +99,9 @@ function jsonError(message: string, status = 400, extraHeaders?: Record<string, 
     { ok: false, error: message },
     {
       status,
-      headers: extraHeaders ? { ...PUBLIC_API_HEADERS, ...extraHeaders } : PUBLIC_API_HEADERS,
+      headers: extraHeaders
+        ? { ...PUBLIC_API_HEADERS, 'Cache-Control': 'no-store', ...extraHeaders }
+        : { ...PUBLIC_API_HEADERS, 'Cache-Control': 'no-store' },
     },
   )
 }
@@ -292,7 +294,10 @@ export async function handlePublicApiRequest(
   }
 
   const isRestrictedWalletRoute =
-    path === '/api/v1/wallet/link' || path === '/api/v1/wallet/vault'
+    path === '/api/v1/wallet/link' ||
+    path === '/api/v1/wallet/vault' ||
+    path === '/api/v1/wallet/connect/requests' ||
+    path.startsWith('/api/v1/wallet/connect/requests/')
 
   if (request.method === 'OPTIONS') {
     return new Response(null, {
@@ -524,7 +529,8 @@ export async function handlePublicApiRequest(
     const logoGetMatch = /^\/api\/v1\/logos\/([0-9a-f]{64})\.(webp|png|jpg|gif)$/.exec(path)
     if (logoGetMatch?.[1]) {
       const sha256 = logoGetMatch[1]
-      const cached = await readDefaultEdgeCache(request)
+      const canonicalCacheReq = new Request(`${url.origin}${path}`, { method: 'GET' })
+      const cached = await readDefaultEdgeCache(canonicalCacheReq)
       if (cached) return cached
 
       let entry = logoMemoryStore.get(sha256)
@@ -554,7 +560,7 @@ export async function handlePublicApiRequest(
           'X-Content-Type-Options': 'nosniff',
         },
       })
-      await writeDefaultEdgeCache(request, res)
+      await writeDefaultEdgeCache(canonicalCacheReq, res)
       return res
     }
 
@@ -565,17 +571,19 @@ export async function handlePublicApiRequest(
       return jsonOk({ ok: true, ...buildProtocolOverview(env) })
     }
     if (path === '/api/v1/tokens') {
-      const cached = await readDefaultEdgeCache(request)
+      const canonicalCacheReq = new Request(`${url.origin}${path}`, { method: 'GET' })
+      const cached = await readDefaultEdgeCache(canonicalCacheReq)
       if (cached) return cached
       const data = await listMarketTokensApi(env)
       const res = jsonOk(data, 200, {
         'Cache-Control': 'public, max-age=10, stale-while-revalidate=30',
       })
-      if (data.ok) await writeDefaultEdgeCache(request, res)
+      if (data.ok) await writeDefaultEdgeCache(canonicalCacheReq, res)
       return res
     }
     if (path === '/api/v1/sorobits') {
-      const cached = await readDefaultEdgeCache(request)
+      const canonicalCacheReq = new Request(`${url.origin}${path}`, { method: 'GET' })
+      const cached = await readDefaultEdgeCache(canonicalCacheReq)
       if (cached) return cached
       const data = await getSorobitsApi(env)
       const res = jsonOk(
@@ -583,7 +591,7 @@ export async function handlePublicApiRequest(
         200,
         { 'Cache-Control': 'public, max-age=10, stale-while-revalidate=30' },
       )
-      await writeDefaultEdgeCache(request, res)
+      await writeDefaultEdgeCache(canonicalCacheReq, res)
       return res
     }
 
