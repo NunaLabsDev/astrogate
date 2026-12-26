@@ -8,7 +8,8 @@
 
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contracttype, panic_with_error,
-    symbol_short, token, Address, Bytes, BytesN, ContractExecutable, Env, String, Symbol, Vec,
+    symbol_short, token, xdr::ToXdr, Address, Bytes, BytesN, ContractExecutable, Env, String,
+    Symbol, Vec,
 };
 use stellar_access::access_control::{self, AccessControl};
 use stellar_macros::{only_admin, only_role};
@@ -45,6 +46,10 @@ pub const CAPSULE_MINT_FEE_STROOPS: i128 = 70_000_000;
 pub const BASE_CAPSULE_QUOTA: u32 = 2;
 /// Mínimo de volumen acumulado (100 XLM) exigido por AGQ06 Whale Tracker.
 pub const WHALE_MIN_VOLUME_STROOPS: i128 = 100 * 10_000_000;
+/// Mínimo de volumen acumulado (10 XLM) exigido por AGQ05 cuando solo hay trades.
+pub const AGQ05_MIN_VOLUME_STROOPS: i128 = 10 * 10_000_000;
+/// Ventana máxima (~10 min) para revelar un commit antes de habilitar recuperación determinística.
+pub const MAX_REVEAL_WINDOW_LEDGERS: u32 = 120;
 /// Timelock mínimo de gobernanza (48h) y máximo (30d) para `propose_upgrade` -> `execute_upgrade`.
 pub const MIN_UPGRADE_TIMELOCK_SECONDS: u64 = 48 * 3_600;
 pub const MAX_UPGRADE_TIMELOCK_SECONDS: u64 = 30 * 86_400;
@@ -97,7 +102,7 @@ pub trait LaunchpadPilotInterface {
 
 #[contracttype]
 #[derive(Clone)]
-enum DataKey {
+pub(crate) enum DataKey {
     GenesisCapPerArchetype,
     GenesisMinted(u32),
     Sorobit(u32),
@@ -118,6 +123,8 @@ enum DataKey {
     UpgradeDelay,
     PendingCapsuleCommit(Address),
     PendingForgeCommit(Address),
+    CapsuleCommitSeed(Address),
+    ForgeCommitSeed(Address),
 }
 
 #[contracterror]
@@ -148,6 +155,8 @@ pub enum SorobitsError {
     CommitNotReady = 321,
     CommitMismatch = 322,
     DirectMintDisabled = 323,
+    CommitExpired = 324,
+    CommitNotExpired = 325,
 }
 
 #[contractevent]
@@ -401,6 +410,12 @@ impl Sorobits {
         Self::bump_persistent(e, &cap_key);
 
         let commit_ledger = e.ledger().sequence();
+        let seed_bytes: [u8; 32] = e.prng().gen();
+        let seed = BytesN::from_array(e, &seed_bytes);
+        let seed_key = DataKey::CapsuleCommitSeed(user.clone());
+        e.storage().persistent().set(&seed_key, &seed);
+        Self::bump_persistent(e, &seed_key);
+
         e.storage().persistent().set(
             &commit_key,
             &CapsuleCommit {
@@ -418,8 +433,8 @@ impl Sorobits {
         .publish(e);
     }
 
-    /// Paso 2 (Reveal): En un ledger posterior al commit (`ledger > commit_ledger`), verifica la
-    /// preimagen `user_entropy` y acuña la Cápsula Generativa con entropía imposible de predecir o re-rollear.
+    /// Paso 2 (Reveal): Dentro de `(commit_ledger, commit_ledger + MAX_REVEAL_WINDOW_LEDGERS]`,
+    /// verifica `user_entropy` y acuña la Cápsula Generativa con DNA fijado al commit (0 ventaja de re-roll).
     pub fn reveal_capsule(e: &Env, user: Address, user_entropy: Bytes) -> u32 {
         user.require_auth();
         if user_entropy.is_empty() || user_entropy.len() > 64 {
@@ -431,24 +446,78 @@ impl Sorobits {
             .persistent()
             .get(&commit_key)
             .unwrap_or_else(|| panic_with_error!(e, SorobitsError::CommitMissing));
-        if e.ledger().sequence() <= commit.commit_ledger {
+        let now_ledger = e.ledger().sequence();
+        if now_ledger <= commit.commit_ledger {
             panic_with_error!(e, SorobitsError::CommitNotReady);
+        }
+        if now_ledger
+            > commit
+                .commit_ledger
+                .saturating_add(MAX_REVEAL_WINDOW_LEDGERS)
+        {
+            panic_with_error!(e, SorobitsError::CommitExpired);
         }
         let actual_hash: BytesN<32> = e.crypto().sha256(&user_entropy).into();
         if actual_hash != commit.commit_hash {
             panic_with_error!(e, SorobitsError::CommitMismatch);
         }
+        let seed_key = DataKey::CapsuleCommitSeed(user.clone());
+        let seed: BytesN<32> = e
+            .storage()
+            .persistent()
+            .get(&seed_key)
+            .unwrap_or_else(|| panic_with_error!(e, SorobitsError::CommitMissing));
         e.storage().persistent().remove(&commit_key);
+        e.storage().persistent().remove(&seed_key);
 
-        Self::mint_generative_with_seed(
+        Self::mint_generative_from_commit(
             e,
             &user,
-            &user_entropy,
+            &seed,
+            &commit.commit_hash,
+            commit.commit_ledger,
             0,
             0,
             100,
             false,
+        )
+    }
+
+    /// Recuperación tras expirar la ventana de reveal: acuña exactamente el mismo DNA fijado al commit.
+    pub fn finalize_expired_capsule(e: &Env, user: Address) -> u32 {
+        user.require_auth();
+        let commit_key = DataKey::PendingCapsuleCommit(user.clone());
+        let commit: CapsuleCommit = e
+            .storage()
+            .persistent()
+            .get(&commit_key)
+            .unwrap_or_else(|| panic_with_error!(e, SorobitsError::CommitMissing));
+        if e.ledger().sequence()
+            <= commit
+                .commit_ledger
+                .saturating_add(MAX_REVEAL_WINDOW_LEDGERS)
+        {
+            panic_with_error!(e, SorobitsError::CommitNotExpired);
+        }
+        let seed_key = DataKey::CapsuleCommitSeed(user.clone());
+        let seed: BytesN<32> = e
+            .storage()
+            .persistent()
+            .get(&seed_key)
+            .unwrap_or_else(|| panic_with_error!(e, SorobitsError::CommitMissing));
+        e.storage().persistent().remove(&commit_key);
+        e.storage().persistent().remove(&seed_key);
+
+        Self::mint_generative_from_commit(
+            e,
+            &user,
+            &seed,
+            &commit.commit_hash,
             commit.commit_ledger,
+            0,
+            0,
+            100,
+            false,
         )
     }
 
@@ -493,7 +562,11 @@ impl Sorobits {
                         2 => pilot.launches > 0,
                         3 => pilot.shouts > 0,
                         4 => pilot.graduations > 0,
-                        5 => pilot.trades > 0 || pilot.launches > 0 || pilot.shouts > 0,
+                        5 => {
+                            pilot.volume_xlm_stroops >= AGQ05_MIN_VOLUME_STROOPS
+                                || pilot.launches > 0
+                                || pilot.shouts > 0
+                        }
                         6 => pilot.volume_xlm_stroops >= WHALE_MIN_VOLUME_STROOPS,
                         7 => pilot.king_shouts > 0 || pilot.burns_triggered >= 3,
                         8 => {
@@ -517,15 +590,9 @@ impl Sorobits {
                         .persistent()
                         .get(&DataKey::CapsulesMinted(user.clone()))
                         .unwrap_or(0);
-                    let mut claimed_count = 0u32;
-                    for id in 1..=7u32 {
-                        if Self::has_claimed(e, user.clone(), id) {
-                            claimed_count += 1;
-                        }
-                    }
                     match archetype_id {
-                        5 => capsules > 0 || claimed_count >= 1,
-                        8 => claimed_count >= 4 || Self::balance(e, user.clone()) >= 3,
+                        5 => capsules >= 1,
+                        8 => capsules >= 3,
                         _ => false,
                     }
                 }
@@ -614,6 +681,11 @@ impl Sorobits {
         let next_base_xp = base_a.saturating_add(base_b).saturating_add(500);
         let next_tier = Self::tier_from_xp(next_base_xp, next_gen);
         let commit_ledger = e.ledger().sequence();
+        let seed_bytes: [u8; 32] = e.prng().gen();
+        let seed = BytesN::from_array(e, &seed_bytes);
+        let seed_key = DataKey::ForgeCommitSeed(owner.clone());
+        e.storage().persistent().set(&seed_key, &seed);
+        Self::bump_persistent(e, &seed_key);
 
         e.storage().persistent().set(
             &commit_key,
@@ -637,8 +709,8 @@ impl Sorobits {
         .publish(e);
     }
 
-    /// Paso 2 (Reveal): En un ledger posterior al `commit_forge`, verifica `user_entropy`
-    /// y acuña el Sorobit ascendido `Gen + 1`.
+    /// Paso 2 (Reveal): Dentro de la ventana acotada, verifica `user_entropy` y acuña el Sorobit
+    /// ascendido `Gen + 1` con DNA fijado al commit.
     pub fn reveal_forge(e: &Env, owner: Address, user_entropy: Bytes) -> u32 {
         owner.require_auth();
         if user_entropy.is_empty() || user_entropy.len() > 64 {
@@ -650,24 +722,78 @@ impl Sorobits {
             .persistent()
             .get(&commit_key)
             .unwrap_or_else(|| panic_with_error!(e, SorobitsError::CommitMissing));
-        if e.ledger().sequence() <= commit.commit_ledger {
+        let now_ledger = e.ledger().sequence();
+        if now_ledger <= commit.commit_ledger {
             panic_with_error!(e, SorobitsError::CommitNotReady);
+        }
+        if now_ledger
+            > commit
+                .commit_ledger
+                .saturating_add(MAX_REVEAL_WINDOW_LEDGERS)
+        {
+            panic_with_error!(e, SorobitsError::CommitExpired);
         }
         let actual_hash: BytesN<32> = e.crypto().sha256(&user_entropy).into();
         if actual_hash != commit.commit_hash {
             panic_with_error!(e, SorobitsError::CommitMismatch);
         }
+        let seed_key = DataKey::ForgeCommitSeed(owner.clone());
+        let seed: BytesN<32> = e
+            .storage()
+            .persistent()
+            .get(&seed_key)
+            .unwrap_or_else(|| panic_with_error!(e, SorobitsError::CommitMissing));
         e.storage().persistent().remove(&commit_key);
+        e.storage().persistent().remove(&seed_key);
 
-        Self::mint_generative_with_seed(
+        Self::mint_generative_from_commit(
             e,
             &owner,
-            &user_entropy,
+            &seed,
+            &commit.commit_hash,
+            commit.commit_ledger,
             commit.next_gen,
             commit.next_tier,
             commit.next_base_xp,
             false,
+        )
+    }
+
+    /// Recuperación tras expirar la ventana de reveal de Forja: mismo DNA fijado al commit.
+    pub fn finalize_expired_forge(e: &Env, owner: Address) -> u32 {
+        owner.require_auth();
+        let commit_key = DataKey::PendingForgeCommit(owner.clone());
+        let commit: ForgeCommit = e
+            .storage()
+            .persistent()
+            .get(&commit_key)
+            .unwrap_or_else(|| panic_with_error!(e, SorobitsError::CommitMissing));
+        if e.ledger().sequence()
+            <= commit
+                .commit_ledger
+                .saturating_add(MAX_REVEAL_WINDOW_LEDGERS)
+        {
+            panic_with_error!(e, SorobitsError::CommitNotExpired);
+        }
+        let seed_key = DataKey::ForgeCommitSeed(owner.clone());
+        let seed: BytesN<32> = e
+            .storage()
+            .persistent()
+            .get(&seed_key)
+            .unwrap_or_else(|| panic_with_error!(e, SorobitsError::CommitMissing));
+        e.storage().persistent().remove(&commit_key);
+        e.storage().persistent().remove(&seed_key);
+
+        Self::mint_generative_from_commit(
+            e,
+            &owner,
+            &seed,
+            &commit.commit_hash,
             commit.commit_ledger,
+            commit.next_gen,
+            commit.next_tier,
+            commit.next_base_xp,
+            false,
         )
     }
 
@@ -958,9 +1084,9 @@ impl Sorobits {
         Self::load_record(e, token_id)
     }
 
-    /// Devuelve los IDs minteados para una cuenta (usando `Enumerable` on-chain sin base de datos).
+    /// Acotado a máx 50 IDs (obsoleto: preferir `tokens_of_page` para cuentas grandes).
     pub fn tokens_of(e: &Env, owner: Address) -> Vec<u32> {
-        let count = <Self as NonFungibleToken>::ContractType::balance(e, &owner);
+        let count = <Self as NonFungibleToken>::ContractType::balance(e, &owner).min(50);
         let mut out = Vec::new(e);
         for idx in 0..count {
             out.push_back(Enumerable::get_owner_token_id(e, &owner, idx));
@@ -1190,6 +1316,35 @@ impl Sorobits {
     }
 
     #[allow(clippy::too_many_arguments)]
+    fn mint_generative_from_commit(
+        e: &Env,
+        to: &Address,
+        seed: &BytesN<32>,
+        commit_hash: &BytesN<32>,
+        commit_ledger: u32,
+        generation: u32,
+        rank_tier: u32,
+        base_xp: u32,
+        soulbound: bool,
+    ) -> u32 {
+        let mut preimage = Bytes::new(e);
+        preimage.extend_from_slice(&seed.to_array());
+        preimage.extend_from_slice(&commit_hash.to_array());
+        preimage.extend_from_slice(&commit_ledger.to_le_bytes());
+        preimage.append(&to.to_xdr(e));
+        let hash: BytesN<32> = e.crypto().sha256(&preimage).into();
+        Self::finalize_generative_mint(
+            e,
+            to,
+            hash.to_array(),
+            generation,
+            rank_tier,
+            base_xp,
+            soulbound,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
     fn mint_generative_with_seed(
         e: &Env,
         to: &Address,
@@ -1203,23 +1358,41 @@ impl Sorobits {
         if user_entropy.is_empty() || user_entropy.len() > 64 {
             panic_with_error!(e, SorobitsError::EntropyEmpty);
         }
+        let prng_bytes: [u8; 32] = e.prng().gen();
+        let mut preimage = Bytes::new(e);
+        preimage.extend_from_slice(&e.ledger().sequence().to_le_bytes());
+        preimage.extend_from_slice(&e.ledger().timestamp().to_le_bytes());
+        preimage.extend_from_slice(&commit_ledger.to_le_bytes());
+        preimage.extend_from_slice(&prng_bytes);
+        preimage.append(user_entropy);
+        let hash: BytesN<32> = e.crypto().sha256(&preimage).into();
+        Self::finalize_generative_mint(
+            e,
+            to,
+            hash.to_array(),
+            generation,
+            rank_tier,
+            base_xp,
+            soulbound,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn finalize_generative_mint(
+        e: &Env,
+        to: &Address,
+        mut dna_bytes: [u8; 32],
+        generation: u32,
+        rank_tier: u32,
+        base_xp: u32,
+        soulbound: bool,
+    ) -> u32 {
         let token_id = <Self as NonFungibleToken>::ContractType::mint(e, to);
         let season: u32 = e
             .storage()
             .instance()
             .get(&DataKey::SeasonActive)
             .unwrap_or(1);
-
-        let prng_bytes: [u8; 32] = e.prng().gen();
-        let mut preimage = Bytes::new(e);
-        preimage.extend_from_slice(&e.ledger().sequence().to_le_bytes());
-        preimage.extend_from_slice(&e.ledger().timestamp().to_le_bytes());
-        preimage.extend_from_slice(&commit_ledger.to_le_bytes());
-        preimage.extend_from_slice(&token_id.to_le_bytes());
-        preimage.extend_from_slice(&prng_bytes);
-        preimage.append(user_entropy);
-        let hash: BytesN<32> = e.crypto().sha256(&preimage).into();
-        let mut dna_bytes = hash.to_array();
 
         let faction = dna_bytes[1] % Self::season_palette_count(e, season);
         let suit = dna_bytes[2]

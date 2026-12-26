@@ -3,12 +3,16 @@ extern crate std;
 use soroban_sdk::{
     contract, contractimpl,
     testutils::{Address as _, Ledger},
-    token, Address, Bytes, BytesN, Env, Map, String,
+    token,
+    xdr::ToXdr,
+    Address, Bytes, BytesN, Env, Map, String,
 };
 
 use crate::{
     assets::{FACTION_PALETTES, RELIC_4_ORBITALHALO},
-    contract::{LaunchpadPilotRecord, Sorobits, SorobitsClient},
+    contract::{
+        DataKey, LaunchpadPilotRecord, Sorobits, SorobitsClient, MAX_REVEAL_WINDOW_LEDGERS,
+    },
     engine::LayerCategory,
 };
 
@@ -649,8 +653,21 @@ fn test_sorobits_standalone_mode_decouples_from_launchpad() {
     client.set_launchpad_optional(&None);
     assert_eq!(client.get_launchpad(), None);
 
-    // Claiming Pioneer badge (1) unlocks archetype 5 via standalone progress
+    // Free Pioneer badge (1) does NOT unlock AGQ05 in standalone mode (Sybil guard)
     client.claim_quest_badge(&collector, &1);
+    assert!(client.try_claim_quest_badge(&collector, &5).is_err());
+
+    // Minting 1 paid capsule DOES unlock AGQ05
+    let admin = Address::generate(&e);
+    let xlm_sac = e.register_stellar_asset_contract_v2(admin).address();
+    token::StellarAssetClient::new(&e, &xlm_sac).mint(&collector, &100_000_000);
+    client.set_xlm_sac(&xlm_sac);
+    let entropy = Bytes::from_slice(&e, b"standalone-cap-1");
+    let commit_hash: BytesN<32> = e.crypto().sha256(&entropy).into();
+    client.commit_capsule(&collector, &commit_hash);
+    e.ledger().set_sequence_number(e.ledger().sequence() + 1);
+    client.reveal_capsule(&collector, &entropy);
+
     let trader_id = client.claim_quest_badge(&collector, &5);
     assert_eq!(client.owner_of(&trader_id), collector);
     // Launchpad-only quest (e.g. 2: Deployer) still rejects without Launchpad
@@ -688,4 +705,144 @@ fn test_soulbound_rejects_burn_and_burn_from_while_tradeable_burns() {
     assert!(!client.get_sorobit(&cap_id).soulbound);
     client.burn(&collector, &cap_id);
     assert!(client.try_owner_of(&cap_id).is_err());
+}
+
+#[test]
+fn test_standalone_pioneer_cannot_unlock_agq05_or_agq08_via_transferred_balance() {
+    let (e, admin, _treasury, sybil, client) = setup(20);
+    let whale = Address::generate(&e);
+    client.set_launchpad_optional(&None);
+
+    // Free AGQ01 Pioneer does NOT unlock AGQ05
+    client.claim_quest_badge(&sybil, &1);
+    assert!(client.try_claim_quest_badge(&sybil, &5).is_err());
+
+    // Transferring 3 tradeable NFTs into sybil does NOT unlock AGQ08 (must mint 3 capsules)
+    for arch in [2u32, 3u32, 4u32] {
+        let tid = client.mint_genesis(&admin, &whale, &arch, &false);
+        client.transfer(&whale, &sybil, &tid);
+    }
+    assert!(client.balance(&sybil) >= 3);
+    assert!(client.try_claim_quest_badge(&sybil, &8).is_err());
+}
+
+#[test]
+fn test_1_stroop_trade_cannot_sybil_farm_forgeable_agq05() {
+    let (e, _admin, _treasury, sybil, client) = setup(20);
+    let mock_lp = e.register(MockPilotLaunchpad, ());
+    let lp_client = MockPilotLaunchpadClient::new(&e, &mock_lp);
+    client.set_launchpad(&mock_lp);
+
+    // 1-stroop trade -> rejected for AGQ05
+    lp_client.set_pilot(
+        &sybil,
+        &LaunchpadPilotRecord {
+            launches: 0,
+            graduations: 0,
+            trades: 1,
+            volume_xlm_stroops: 1,
+            shouts: 0,
+            king_shouts: 0,
+            burns_triggered: 0,
+        },
+    );
+    assert!(client.try_claim_quest_badge(&sybil, &5).is_err());
+
+    // >= 10 XLM volume -> unlocks AGQ05
+    lp_client.set_pilot(
+        &sybil,
+        &LaunchpadPilotRecord {
+            launches: 0,
+            graduations: 0,
+            trades: 1,
+            volume_xlm_stroops: 10 * 10_000_000,
+            shouts: 0,
+            king_shouts: 0,
+            burns_triggered: 0,
+        },
+    );
+    client.claim_quest_badge(&sybil, &5);
+    assert!(client.has_claimed(&sybil, &5));
+}
+
+#[test]
+fn test_commit_reveal_dna_invariant_across_ledgers_and_expired_recovery_matches_exact_dna() {
+    let (e, admin, _treasury, user, client) = setup(20);
+    let xlm_sac = e.register_stellar_asset_contract_v2(admin).address();
+    token::StellarAssetClient::new(&e, &xlm_sac).mint(&user, &500_000_000);
+    client.set_xlm_sac(&xlm_sac);
+    let contract_id = client.address.clone();
+
+    let entropy = Bytes::from_slice(&e, b"fixed-commit-entropy");
+    let commit_hash: BytesN<32> = e.crypto().sha256(&entropy).into();
+    let base_seq = e.ledger().sequence();
+
+    // Commit and pin expected DNA from private seed stored at commit time
+    client.commit_capsule(&user, &commit_hash);
+    let seed: BytesN<32> = e.as_contract(&contract_id, || {
+        e.storage()
+            .persistent()
+            .get(&DataKey::CapsuleCommitSeed(user.clone()))
+            .unwrap()
+    });
+    let mut preimage = Bytes::new(&e);
+    preimage.extend_from_slice(&seed.to_array());
+    preimage.extend_from_slice(&commit_hash.to_array());
+    preimage.extend_from_slice(&base_seq.to_le_bytes());
+    preimage.append(&user.clone().to_xdr(&e));
+    let expected_hash: BytesN<32> = e.crypto().sha256(&preimage).into();
+    let expected_prefix = expected_hash.to_array()[1] % 7; // deterministic faction byte
+
+    // Cannot finalize before window expires (L+120)
+    e.ledger()
+        .set_sequence_number(base_seq + MAX_REVEAL_WINDOW_LEDGERS);
+    assert!(client.try_finalize_expired_capsule(&user).is_err());
+
+    // Advance past window (L+121): reveal_capsule fails with CommitExpired, finalize_expired_capsule recovers!
+    e.ledger()
+        .set_sequence_number(base_seq + MAX_REVEAL_WINDOW_LEDGERS + 1);
+    assert!(client.try_reveal_capsule(&user, &entropy).is_err());
+    let recovered_id = client.finalize_expired_capsule(&user);
+    assert_eq!(
+        client.get_sorobit(&recovered_id).dna.to_array()[1],
+        expected_prefix
+    );
+
+    // Second commit with same seed forced at same ledger yields exact same DNA bytes at L+50!
+    e.ledger().set_sequence_number(base_seq);
+    client.commit_capsule(&user, &commit_hash);
+    e.as_contract(&contract_id, || {
+        e.storage()
+            .persistent()
+            .set(&DataKey::CapsuleCommitSeed(user.clone()), &seed);
+    });
+    e.ledger().set_sequence_number(base_seq + 50);
+    let revealed_id = client.reveal_capsule(&user, &entropy);
+    assert_eq!(
+        client.get_sorobit(&revealed_id).dna,
+        client.get_sorobit(&recovered_id).dna
+    );
+}
+
+#[test]
+fn test_commit_forge_expired_recovery_succeeds_after_window() {
+    let (e, admin, _treasury, owner, client) = setup(20);
+    let tok_a = client.mint_genesis(&admin, &owner, &2, &false);
+    let tok_b = client.mint_genesis(&admin, &owner, &3, &false);
+
+    let entropy = Bytes::from_slice(&e, b"lost-forge-preimage");
+    let commit_hash: BytesN<32> = e.crypto().sha256(&entropy).into();
+    let base_seq = e.ledger().sequence();
+
+    client.commit_forge(&owner, &tok_a, &tok_b, &commit_hash);
+    e.ledger()
+        .set_sequence_number(base_seq + MAX_REVEAL_WINDOW_LEDGERS);
+    assert!(client.try_finalize_expired_forge(&owner).is_err());
+
+    e.ledger()
+        .set_sequence_number(base_seq + MAX_REVEAL_WINDOW_LEDGERS + 1);
+    assert!(client.try_reveal_forge(&owner, &entropy).is_err());
+    let forged_id = client.finalize_expired_forge(&owner);
+    assert_eq!(client.owner_of(&forged_id), owner);
+    assert_eq!(client.get_sorobit(&forged_id).generation, 1);
 }

@@ -55,6 +55,13 @@ pub struct PendingUpgrade {
 
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PendingAdminTransfer {
+    pub new_admin: Address,
+    pub expires_at: u64,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct LaunchResult {
     pub token: Address,
     pub pair: Option<Address>,
@@ -322,6 +329,16 @@ pub struct JackpotClaimedEvent {
 
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
+pub struct JackpotForfeitedEvent {
+    #[topic]
+    pub token: Address,
+    #[topic]
+    pub seller: Address,
+    pub amount: i128,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct TreasuryUpdatedEvent {
     pub new_treasury: Address,
 }
@@ -350,6 +367,7 @@ enum DataKey {
     CurveClosed(Address),
     PendingJackpot(Address, Address),
     PendingJackpotTotal(Address),
+    ForfeitedJackpot(Address),
     PendingUpgrade,
     UpgradeDelay,
 }
@@ -392,6 +410,12 @@ pub trait SupplyTokenInterface {
     fn total_supply(e: &Env) -> i128;
 }
 
+#[allow(dead_code)]
+#[soroban_sdk::contractclient(name = "TokenTtlClient")]
+pub trait TokenTtlInterface {
+    fn extend_ttl(e: &Env);
+}
+
 /// 1 day ≈ 17,280 ledgers (~5s per ledger on Stellar).
 const DAY_IN_LEDGERS: u32 = 17_280;
 /// Unified 90-day TTL across instance and persistent registry entries.
@@ -407,6 +431,14 @@ const MAX_INITIAL_SUPPLY: i128 = 10_000_000_000_000_000_000;
 const MIN_LP_ALLOCATION_BPS: i128 = 9_950;
 /// Minimum 2 XLM (`20_000_000` stroops) initial buy / seed.
 const MIN_XLM_LP_STROOPS: i128 = 20_000_000;
+/// Minimum 0.01 XLM (`100_000` stroops) bonding curve buy to prevent 1-stroop dust griefing.
+const MIN_BUY_XLM_STROOPS: i128 = 100_000;
+/// Minimum 10 XLM (`100_000_000` stroops) qualifying buy for checkpoint / graduation jackpots.
+const MIN_JACKPOT_BUY_STROOPS: i128 = 10 * STROOPS_PER_UNIT;
+/// 24-hour post-graduation lock before escrowed jackpots can be claimed.
+const JACKPOT_CLAIM_LOCK_SECONDS: u64 = 86_400;
+/// Explicit 7-day acceptance window for 2-step admin transfers.
+const ADMIN_TRANSFER_WINDOW_SECONDS: u64 = 7 * 86_400;
 /// Fixed protocol creation fee (`7 XLM`) transferred directly to treasury on `launch_fair`.
 const CREATION_FEE_STROOPS: i128 = 7 * STROOPS_PER_UNIT;
 
@@ -556,35 +588,61 @@ impl Launchpad {
         Ok(())
     }
 
-    /// Starts a 2-step admin transfer to `new_admin` (7-day acceptance window for multisigs).
+    /// Starts a 2-step admin transfer to `new_admin` with an explicit 7-day timestamp expiry.
     pub fn transfer_admin(e: &Env, new_admin: Address) -> Result<(), LaunchpadError> {
         Self::require_admin_auth(e)?;
-        let key = DataKey::PendingAdmin;
-        e.storage().temporary().set(&key, &new_admin);
-        e.storage()
-            .temporary()
-            .extend_ttl(&key, 7 * DAY_IN_LEDGERS, 7 * DAY_IN_LEDGERS);
+        let pending = PendingAdminTransfer {
+            new_admin,
+            expires_at: e
+                .ledger()
+                .timestamp()
+                .saturating_add(ADMIN_TRANSFER_WINDOW_SECONDS),
+        };
+        e.storage().instance().set(&DataKey::PendingAdmin, &pending);
         Self::extend_ttl(e);
         Ok(())
     }
 
-    /// Completes a pending 2-step admin transfer.
+    /// Cancels an active pending 2-step admin transfer (admin only).
+    pub fn cancel_admin_transfer(e: &Env) -> Result<(), LaunchpadError> {
+        Self::require_admin_auth(e)?;
+        if !e.storage().instance().has(&DataKey::PendingAdmin) {
+            return Err(LaunchpadError::Unauthorized);
+        }
+        e.storage().instance().remove(&DataKey::PendingAdmin);
+        Self::extend_ttl(e);
+        Ok(())
+    }
+
+    /// Completes a pending 2-step admin transfer before its explicit timestamp expiry.
     pub fn accept_admin(e: &Env) -> Result<(), LaunchpadError> {
-        let pending: Address = e
+        let pending: PendingAdminTransfer = e
             .storage()
-            .temporary()
+            .instance()
             .get(&DataKey::PendingAdmin)
             .ok_or(LaunchpadError::Unauthorized)?;
-        pending.require_auth();
-        e.storage().instance().set(&DataKey::Admin, &pending);
-        e.storage().temporary().remove(&DataKey::PendingAdmin);
+        if e.ledger().timestamp() > pending.expires_at {
+            e.storage().instance().remove(&DataKey::PendingAdmin);
+            Self::extend_ttl(e);
+            return Err(LaunchpadError::Unauthorized);
+        }
+        pending.new_admin.require_auth();
+        e.storage()
+            .instance()
+            .set(&DataKey::Admin, &pending.new_admin);
+        e.storage().instance().remove(&DataKey::PendingAdmin);
+        e.storage().instance().remove(&DataKey::PendingUpgrade);
         Self::extend_ttl(e);
         Ok(())
     }
 
-    /// Configures the governance upgrade timelock delay (`48h..=30d`, admin only).
+    /// Configures the governance upgrade timelock delay (`48h..=30d`, admin only);
+    /// blocked while a pending upgrade is active.
     pub fn set_upgrade_delay(e: &Env, delay_seconds: u64) -> Result<(), LaunchpadError> {
         Self::require_admin_auth(e)?;
+        if e.storage().instance().has(&DataKey::PendingUpgrade) {
+            return Err(LaunchpadError::InvalidCurveState);
+        }
         if !(MIN_UPGRADE_TIMELOCK_SECONDS..=MAX_UPGRADE_TIMELOCK_SECONDS).contains(&delay_seconds) {
             return Err(LaunchpadError::InvalidAmount);
         }
@@ -839,7 +897,7 @@ impl Launchpad {
         min_tokens_out: i128,
     ) -> Result<TradeResult, LaunchpadError> {
         buyer.require_auth();
-        if max_xlm_in <= 0 || min_tokens_out < 0 {
+        if max_xlm_in < MIN_BUY_XLM_STROOPS || min_tokens_out < 0 {
             return Err(LaunchpadError::InvalidAmount);
         }
         Self::extend_ttl(e);
@@ -898,6 +956,39 @@ impl Launchpad {
         curve.real_xlm_vault -= vault_outflow;
         e.storage().persistent().set(&curve_key, &curve);
         Self::bump_persistent(e, &curve_key);
+
+        // Selling pre-graduation forfeits any pending checkpoint jackpot held by `seller`.
+        let jp_key = DataKey::PendingJackpot(token.clone(), seller.clone());
+        let forfeited: i128 = e.storage().persistent().get(&jp_key).unwrap_or(0);
+        if forfeited > 0 {
+            e.storage().persistent().remove(&jp_key);
+            let total_key = DataKey::PendingJackpotTotal(token.clone());
+            let total_escrowed: i128 = e
+                .storage()
+                .persistent()
+                .get(&total_key)
+                .unwrap_or(forfeited);
+            let rem = total_escrowed.saturating_sub(forfeited);
+            if rem > 0 {
+                e.storage().persistent().set(&total_key, &rem);
+                Self::bump_persistent(e, &total_key);
+            } else {
+                e.storage().persistent().remove(&total_key);
+            }
+            let forfeited_key = DataKey::ForfeitedJackpot(token.clone());
+            let prev_forfeited: i128 = e.storage().persistent().get(&forfeited_key).unwrap_or(0);
+            e.storage()
+                .persistent()
+                .set(&forfeited_key, &(prev_forfeited + forfeited));
+            Self::bump_persistent(e, &forfeited_key);
+
+            JackpotForfeitedEvent {
+                token: token.clone(),
+                seller: seller.clone(),
+                amount: forfeited,
+            }
+            .publish(e);
+        }
 
         // Interactions
         let this = e.current_contract_address();
@@ -1062,7 +1153,7 @@ impl Launchpad {
         let treasury = Self::require_treasury(e)?;
         let xlm_client = token::Client::new(e, &xlm_sac);
 
-        if curve.creator_seed_locked > 0 && curve.tokens_sold == curve.creator_seed_locked {
+        if curve.creator_seed_locked > 0 && Self::external_tokens_unsellable(&curve) {
             let launched_at = Self::get_launch(e, token.clone())
                 .map(|r| r.timestamp)
                 .unwrap_or(u64::MAX);
@@ -1086,6 +1177,9 @@ impl Launchpad {
             e.storage()
                 .persistent()
                 .remove(&DataKey::PendingJackpotTotal(token.clone()));
+            e.storage()
+                .persistent()
+                .remove(&DataKey::ForfeitedJackpot(token.clone()));
 
             if creator_principal > 0 {
                 xlm_client.transfer(&this, &creator, &creator_principal);
@@ -1219,7 +1313,7 @@ impl Launchpad {
         if curve.graduated
             || curve.creator != creator
             || curve.creator_seed_locked <= 0
-            || curve.tokens_sold != curve.creator_seed_locked
+            || !Self::external_tokens_unsellable(&curve)
             || curve.real_xlm_vault <= 0
         {
             return Err(LaunchpadError::InvalidCurveState);
@@ -1247,6 +1341,9 @@ impl Launchpad {
         e.storage()
             .persistent()
             .remove(&DataKey::PendingJackpotTotal(token.clone()));
+        e.storage()
+            .persistent()
+            .remove(&DataKey::ForfeitedJackpot(token.clone()));
 
         let this = e.current_contract_address();
         let xlm_sac = Self::require_xlm_sac(e)?;
@@ -1276,6 +1373,13 @@ impl Launchpad {
             .ok_or(LaunchpadError::CurveNotFound)?;
         if !curve.graduated {
             return Err(LaunchpadError::InvalidCurveState);
+        }
+        if e.ledger().timestamp()
+            < curve
+                .graduated_at
+                .saturating_add(JACKPOT_CLAIM_LOCK_SECONDS)
+        {
+            return Err(LaunchpadError::MilestoneNotReached);
         }
 
         let jp_key = DataKey::PendingJackpot(token.clone(), user.clone());
@@ -1407,9 +1511,14 @@ impl Launchpad {
         Self::extend_ttl(e);
         let this = e.current_contract_address();
         let xlm_sac = Self::require_xlm_sac(e)?;
+        let treasury = Self::require_treasury(e)?;
         let wasm_hash = Self::require_token_wasm_hash(e)?;
         let burn_address = Self::require_burn_address(e)?;
 
+        let creation_fee = Self::get_creation_fee(e);
+        if creation_fee > 0 {
+            token::Client::new(e, &xlm_sac).transfer(&params.creator, &treasury, &creation_fee);
+        }
         token::Client::new(e, &xlm_sac).transfer(&params.creator, &this, &params.xlm_lp_amount);
 
         let token_addr = Self::deploy_capped_token(
@@ -1459,9 +1568,6 @@ impl Launchpad {
             timestamp: e.ledger().timestamp(),
         };
         Self::save_launch_record(e, index, &token_addr, &record);
-        Self::update_pilot(e, &params.creator, |p| {
-            p.launches = p.launches.saturating_add(1);
-        });
 
         TokenLaunchedEvent {
             creator: params.creator,
@@ -1497,11 +1603,7 @@ impl Launchpad {
         if message.is_empty() || message.len() > MAX_SHOUT_BYTES {
             return Err(LaunchpadError::InvalidMetadata);
         }
-        if !e
-            .storage()
-            .persistent()
-            .has(&DataKey::TokenIndex(token.clone()))
-        {
+        if !e.storage().persistent().has(&DataKey::Curve(token.clone())) {
             return Err(LaunchpadError::CurveNotFound);
         }
 
@@ -1685,11 +1787,19 @@ impl Launchpad {
     /// and persistent token balances held by the Launchpad and Soroswap pair.
     pub fn extend_launch_ttl(e: &Env, token: Address) {
         Self::extend_ttl(e);
+        if !e
+            .storage()
+            .persistent()
+            .has(&DataKey::TokenIndex(token.clone()))
+        {
+            return;
+        }
         Self::bump_launch_record_ttl(e, &token);
 
         let this = e.current_contract_address();
         let tok_client = token::Client::new(e, &token);
         let _ = tok_client.balance(&this);
+        TokenTtlClient::new(e, &token).extend_ttl();
 
         let curve_key = DataKey::Curve(token.clone());
         if let Some(curve) = e
@@ -1700,6 +1810,7 @@ impl Launchpad {
             Self::bump_persistent(e, &curve_key);
             if let Some(pair_addr) = curve.pair {
                 let _ = tok_client.balance(&pair_addr);
+                let _ = token::Client::new(e, &pair_addr).balance(&this);
             }
         }
         let shout_key = DataKey::TokenShouts(token.clone());
@@ -1717,6 +1828,10 @@ impl Launchpad {
         let jp_total_key = DataKey::PendingJackpotTotal(token.clone());
         if e.storage().persistent().has(&jp_total_key) {
             Self::bump_persistent(e, &jp_total_key);
+        }
+        let forfeited_key = DataKey::ForfeitedJackpot(token.clone());
+        if e.storage().persistent().has(&forfeited_key) {
+            Self::bump_persistent(e, &forfeited_key);
         }
         let buyback_ts_key = DataKey::BuybackLastTs(token);
         if e.storage().persistent().has(&buyback_ts_key) {
@@ -2024,22 +2139,36 @@ impl Launchpad {
         curve.tokens_sold += quote.tokens_out;
 
         // One-time 3-Checkpoint Jackpot Ladder (+5K Spark at 250 XLM, +10K Crown at 500 XLM,
-        // +25K Graduation Jackpot at 1,000 XLM). Spark/Crown are escrowed in-contract until
-        // graduation so checkpoint breakers cannot dump bonus tokens back into `sell_curve`.
+        // +25K Graduation Jackpot at 1,000 XLM). Requires >= 10 XLM buy; all awards stay
+        // escrowed until 24h post-graduation and are forfeited if the winner sells pre-graduation.
         let mut escrow_bonus: i128 = 0;
         let mut grad_bonus: i128 = 0;
+        let mut unclaimed_jp: i128 = 0;
+        let qualifies_for_jackpot = quote.total_xlm_charged >= MIN_JACKPOT_BUY_STROOPS;
         if curve.burn_vault_remaining == 0 {
             if curve.curve_xlm_net >= STAGE_1_XLM && curve.burn_milestone_stage < 1 {
-                curve.burn_milestone_stage = 1;
-                escrow_bonus += SPARK_JACKPOT_ALLOC;
+                if qualifies_for_jackpot {
+                    curve.burn_milestone_stage = 1;
+                    escrow_bonus += SPARK_JACKPOT_ALLOC;
+                } else if quote.will_graduate {
+                    unclaimed_jp += SPARK_JACKPOT_ALLOC;
+                }
             }
             if curve.curve_xlm_net >= STAGE_2_XLM && curve.burn_milestone_stage < 2 {
-                curve.burn_milestone_stage = 2;
-                escrow_bonus += CROWN_JACKPOT_ALLOC;
+                if qualifies_for_jackpot {
+                    curve.burn_milestone_stage = 2;
+                    escrow_bonus += CROWN_JACKPOT_ALLOC;
+                } else if quote.will_graduate {
+                    unclaimed_jp += CROWN_JACKPOT_ALLOC;
+                }
             }
             if quote.will_graduate {
                 curve.burn_milestone_stage = 2;
-                grad_bonus += GRADUATION_JACKPOT_ALLOC;
+                if qualifies_for_jackpot {
+                    grad_bonus += GRADUATION_JACKPOT_ALLOC;
+                } else {
+                    unclaimed_jp += GRADUATION_JACKPOT_ALLOC;
+                }
             }
         }
 
@@ -2124,36 +2253,40 @@ impl Launchpad {
                 xlm_to_dex,
             )?;
 
-            // Release any previously escrowed Spark/Crown bonus won by `buyer` + Graduation Jackpot.
-            let jp_key = DataKey::PendingJackpot(token_addr.clone(), buyer.clone());
-            let buyer_prev_pending: i128 = e.storage().persistent().get(&jp_key).unwrap_or(0);
-            if buyer_prev_pending > 0 {
-                e.storage().persistent().remove(&jp_key);
-                let total_key = DataKey::PendingJackpotTotal(token_addr.clone());
-                let total_escrowed: i128 = e
-                    .storage()
+            // Escrow any graduation-turn bonuses (Spark/Crown/Graduation) under the 24h post-graduation lock.
+            let total_grad_award = escrow_bonus + grad_bonus;
+            if total_grad_award > 0 {
+                let jp_key = DataKey::PendingJackpot(token_addr.clone(), buyer.clone());
+                let prev_jp: i128 = e.storage().persistent().get(&jp_key).unwrap_or(0);
+                e.storage()
                     .persistent()
-                    .get(&total_key)
-                    .unwrap_or(buyer_prev_pending);
-                let rem = total_escrowed.saturating_sub(buyer_prev_pending);
-                if rem > 0 {
-                    e.storage().persistent().set(&total_key, &rem);
-                    Self::bump_persistent(e, &total_key);
-                } else {
-                    e.storage().persistent().remove(&total_key);
-                }
-            }
-            let total_grad_jackpot = escrow_bonus + grad_bonus + buyer_prev_pending;
-            if total_grad_jackpot > 0 {
-                tok_client.transfer(&this, buyer, &total_grad_jackpot);
+                    .set(&jp_key, &(prev_jp + total_grad_award));
+                Self::bump_persistent(e, &jp_key);
+
+                let total_key = DataKey::PendingJackpotTotal(token_addr.clone());
+                let prev_total: i128 = e.storage().persistent().get(&total_key).unwrap_or(0);
+                e.storage()
+                    .persistent()
+                    .set(&total_key, &(prev_total + total_grad_award));
+                Self::bump_persistent(e, &total_key);
+
                 JackpotAwardedEvent {
                     token: token_addr.clone(),
                     winner: buyer.clone(),
                     checkpoint_stage: 3,
-                    amount: total_grad_jackpot,
-                    escrowed: false,
+                    amount: total_grad_award,
+                    escrowed: true,
                 }
                 .publish(e);
+            }
+            let forfeited_key = DataKey::ForfeitedJackpot(token_addr.clone());
+            let forfeited_jp: i128 = e.storage().persistent().get(&forfeited_key).unwrap_or(0);
+            if forfeited_jp > 0 {
+                e.storage().persistent().remove(&forfeited_key);
+            }
+            let burn_jp = unclaimed_jp + forfeited_jp;
+            if burn_jp > 0 {
+                tok_client.burn(&this, &burn_jp);
             }
 
             // Release the 0.30% Developer / Protocol Ecosystem allocation directly to treasury on graduation.
@@ -2288,6 +2421,17 @@ impl Launchpad {
         }
     }
 
+    fn external_tokens_unsellable(curve: &CurveState) -> bool {
+        if curve.tokens_sold == curve.creator_seed_locked {
+            return true;
+        }
+        if curve.tokens_sold < curve.creator_seed_locked {
+            return false;
+        }
+        let external_rem = curve.tokens_sold - curve.creator_seed_locked;
+        Self::compute_sell_quote(curve, external_rem).is_err()
+    }
+
     fn split_fee(
         gross: i128,
         treasury_bps: i128,
@@ -2295,14 +2439,20 @@ impl Launchpad {
     ) -> Result<(i128, i128), LaunchpadError> {
         let g = u128::try_from(gross).map_err(|_| LaunchpadError::InvalidAmount)?;
         let denom = BPS_DENOMINATOR as u128;
-        let treasury_fee = g
-            .checked_mul(treasury_bps as u128)
-            .ok_or(LaunchpadError::InvalidAmount)?
-            / denom;
-        let floor_bonus = g
-            .checked_mul(floor_bps as u128)
-            .ok_or(LaunchpadError::InvalidAmount)?
-            / denom;
+        let treasury_fee = if treasury_bps > 0 && g > 0 {
+            g.checked_mul(treasury_bps as u128)
+                .ok_or(LaunchpadError::InvalidAmount)?
+                .div_ceil(denom)
+        } else {
+            0
+        };
+        let floor_bonus = if floor_bps > 0 && g > 0 {
+            g.checked_mul(floor_bps as u128)
+                .ok_or(LaunchpadError::InvalidAmount)?
+                .div_ceil(denom)
+        } else {
+            0
+        };
         Ok((treasury_fee as i128, floor_bonus as i128))
     }
 

@@ -356,18 +356,16 @@ fn test_fair_flywheel_v42_flat_buys_asymmetric_sells_and_seed_lock() {
     assert_eq!(q_mid_sell.total_fee_bps, 180);
     assert_eq!(
         q_mid_sell.floor_bonus,
-        (q_mid_sell.gross_xlm_out * 140) / 10_000
+        ((q_mid_sell.gross_xlm_out as u128) * 140).div_ceil(10_000) as i128
     );
 
-    // Anti-farming guard: selling back below 250 XLM and re-crossing must NOT award +5,000 again!
+    // Anti-farming guard: selling forfeits pending Spark jackpot and re-crossing must NOT award +5,000 again!
     client.sell_curve(&buyer_10x, &res.token, &b3.tokens, &1);
+    assert_eq!(client.get_pending_jackpot(&res.token, &buyer_10x), 0);
     let tok_before_recross = tok.balance(&buyer_10x);
     let b4 = client.buy_curve(&buyer_10x, &res.token, &(200 * STROOPS), &1);
     assert_eq!(tok.balance(&buyer_10x), tok_before_recross + b4.tokens);
-    assert_eq!(
-        client.get_pending_jackpot(&res.token, &buyer_10x),
-        5_000 * STROOPS
-    );
+    assert_eq!(client.get_pending_jackpot(&res.token, &buyer_10x), 0);
 
     // Vault solvency check: real contract XLM matches curve.real_xlm_vault exact!
     let curve_after = client.get_curve(&res.token).unwrap();
@@ -506,7 +504,8 @@ fn test_graduation_unlocks_transfers_buyback_burn_and_vesting_15d() {
     client.sell_curve(&whale, &launch.token, &(200_000 * STROOPS), &1);
     assert!(whale_buy.tokens > 200_000 * STROOPS);
 
-    // Closer completes graduation cleanly at Stage 3 0.25% sprint fee + wins 25,000 token Graduation Jackpot!
+    // Closer completes graduation cleanly at Stage 3 0.25% sprint fee + wins 25,000 token Graduation Jackpot
+    // (escrowed under the 24h post-graduation lock, cannot be dumped in block 0).
     let closer_bal_before = xlm_tok.balance(&closer);
     let grad_quote = client.quote_buy(&launch.token, &(400 * STROOPS));
     assert!(grad_quote.will_graduate);
@@ -535,18 +534,24 @@ fn test_graduation_unlocks_transfers_buyback_burn_and_vesting_15d() {
     assert_eq!(curve_grad.burn_milestone_stage, 2);
     assert_eq!(curve_grad.burn_vault_remaining, 0);
 
-    // Graduation unlocked SEP-41 P2P transfers & awarded +25,000 token Graduation Jackpot to closer!
+    // Graduation unlocked SEP-41 P2P transfers & escrowed +25,000 token Graduation Jackpot for closer!
     let tok = AstroTokenClient::new(&e, &launch.token);
+    assert_eq!(tok.balance(&closer), grad_quote.tokens_out);
     assert_eq!(
-        tok.balance(&closer),
-        grad_quote.tokens_out + (25_000 * STROOPS)
+        client.get_pending_jackpot(&launch.token, &closer),
+        25_000 * STROOPS
+    );
+    // Jackpot claims are locked for 24h post-graduation
+    assert_eq!(
+        client.try_claim_jackpot(&closer, &launch.token),
+        Err(Ok(LaunchpadError::MilestoneNotReached))
     );
     assert!(tok.is_transfers_unlocked());
     tok.transfer(&closer, &stranger, &1_000);
     assert_eq!(tok.balance(&stranger), 1_000);
 
     // Soroswap pair received 3,300,000 tokens + >=1,000 XLM, LP locked in Launchpad for 7 years!
-    // Developer / protocol treasury received 0.30% = 30,000 tokens at graduation (with 40,000 paid across checkpoints).
+    // Developer / protocol treasury received 0.30% = 30,000 tokens at graduation.
     assert_eq!(tok.balance(&s.pair), 3_300_000 * STROOPS);
     assert_eq!(tok.balance(&s.treasury), 30_000 * STROOPS);
     assert!(xlm_tok.balance(&s.pair) >= 1_000 * STROOPS);
@@ -560,8 +565,9 @@ fn test_graduation_unlocks_transfers_buyback_burn_and_vesting_15d() {
     pair_mock.set_tokens(&s.xlm_sac, &launch.token);
     pair_mock.set_reserves(&(xlm_tok.balance(&s.pair), tok.balance(&s.pair)));
 
-    // Zero artificial burn vault -> full 10M supply intact before organic Buyback & Burn
-    assert_eq!(tok.total_supply(), 10_000_000 * STROOPS);
+    // Whale sold pre-graduation so their 15K Spark+Crown jackpot was forfeited & burned at graduation!
+    assert_eq!(client.get_pending_jackpot(&launch.token, &whale), 0);
+    assert_eq!(tok.total_supply(), (10_000_000 - 15_000) * STROOPS);
 
     // Permissionless buyback-and-burn swaps buyback_xlm_reserve on Soroswap DEX in anti-MEV chunks
     // (<= 0.80 XLM & <= 0.25% of pool XLM per 300s window) & burns real tokens!
@@ -583,16 +589,21 @@ fn test_graduation_unlocks_transfers_buyback_burn_and_vesting_15d() {
         0
     );
 
-    // Whale claims escrowed Spark (+5K) + Crown (+10K) = +15K jackpots unlocked by graduation!
+    // After 24h post-graduation lock, closer claims the +25,000 Graduation Jackpot cleanly!
+    e.ledger().set_timestamp(curve_grad.graduated_at + 86_400);
+    let closer_bal_before_jp = tok.balance(&closer);
+    let claimed_jp = client.claim_jackpot(&closer, &launch.token);
+    assert_eq!(claimed_jp, 25_000 * STROOPS);
     assert_eq!(
-        client.get_pending_jackpot(&launch.token, &whale),
-        15_000 * STROOPS
+        tok.balance(&closer),
+        closer_bal_before_jp + 25_000 * STROOPS
     );
-    let whale_bal_before_jp = tok.balance(&whale);
-    let claimed_jp = client.claim_jackpot(&whale, &launch.token);
-    assert_eq!(claimed_jp, 15_000 * STROOPS);
-    assert_eq!(tok.balance(&whale), whale_bal_before_jp + 15_000 * STROOPS);
-    assert_eq!(client.get_pending_jackpot(&launch.token, &whale), 0);
+    assert_eq!(client.get_pending_jackpot(&launch.token, &closer), 0);
+    assert_eq!(
+        client.try_claim_jackpot(&closer, &launch.token),
+        Err(Ok(LaunchpadError::NothingToClaim))
+    );
+    // Whale forfeited jackpot pre-graduation -> NothingToClaim
     assert_eq!(
         client.try_claim_jackpot(&whale, &launch.token),
         Err(Ok(LaunchpadError::NothingToClaim))
@@ -1610,8 +1621,10 @@ fn test_checkpoint_jackpots_escrowed_until_graduation_prevents_sniper_drain() {
         .try_sell_curve(&sniper, &res.token, &(sniper_buy_1.tokens + 1), &1)
         .is_err());
     client.sell_curve(&sniper, &res.token, &sniper_buy_1.tokens, &1);
+    // Selling pre-graduation immediately forfeits sniper's pending jackpot!
+    assert_eq!(client.get_pending_jackpot(&res.token, &sniper), 0);
 
-    // Honest buyer crosses 500 XLM -> honest exits 100% -> creator still matches tokens_sold
+    // Honest buyer crosses 500 XLM -> honest exits 100% -> pending jackpot forfeited & creator matches tokens_sold
     let b2 = client.buy_curve(&honest, &res.token, &(280 * STROOPS), &1);
     assert_eq!(
         client.get_pending_jackpot(&res.token, &honest),
@@ -1619,6 +1632,7 @@ fn test_checkpoint_jackpots_escrowed_until_graduation_prevents_sniper_drain() {
     );
     let bal_honest = tok.balance(&honest);
     client.sell_curve(&honest, &res.token, &bal_honest, &1);
+    assert_eq!(client.get_pending_jackpot(&res.token, &honest), 0);
     let _ = b2;
     let st_after = client.get_curve(&res.token).unwrap();
     assert_eq!(st_after.tokens_sold, st_after.creator_seed_locked);
@@ -1709,4 +1723,208 @@ fn test_closed_curve_cannot_reopen_after_refund_or_burned_sweep() {
         client.try_refund_stalled_launch(&creator, &res.token),
         Err(Ok(LaunchpadError::InvalidCurveState))
     );
+}
+
+#[test]
+fn test_legacy_launch_token_charges_creation_fee_and_blocks_burn_shout_xp_farming() {
+    let e = create_env();
+    let s = setup_launchpad(&e, true, (0, 0));
+    let client = LaunchpadClient::new(&e, &s.launchpad);
+    let xlm_sac = token::StellarAssetClient::new(&e, &s.xlm_sac);
+    let xlm_tok = token::Client::new(&e, &s.xlm_sac);
+    let creator = Address::generate(&e);
+    xlm_sac.mint(&creator, &(500 * STROOPS));
+
+    let treasury_before = xlm_tok.balance(&s.treasury);
+    let legacy = client.launch_token(&LaunchParams {
+        creator: creator.clone(),
+        name: String::from_str(&e, "Legacy"),
+        symbol: String::from_str(&e, "LGC"),
+        decimals: 18,
+        initial_supply: 1_000_000_000_000,
+        token_lp_amount: 995_000_000_000,
+        xlm_lp_amount: 50_000_000,
+        salt: BytesN::from_array(&e, &[190u8; 32]),
+    });
+
+    // Creation fee (7 XLM) charged to treasury
+    assert_eq!(xlm_tok.balance(&s.treasury) - treasury_before, 7 * STROOPS);
+    // PilotRecord NOT credited for legacy non-curve launches
+    assert_eq!(client.get_pilot(&creator).launches, 0);
+    // burn_shout rejects non-curve legacy tokens (prevents 18-decimal XP farming)
+    assert_eq!(
+        client.try_burn_shout(
+            &creator,
+            &legacy.token,
+            &(50 * STROOPS),
+            &String::from_str(&e, "exploit")
+        ),
+        Err(Ok(LaunchpadError::CurveNotFound))
+    );
+}
+
+#[test]
+fn test_jackpot_requires_10_xlm_buy_forfeits_on_sell_and_locks_24h_post_grad() {
+    let e = create_env();
+    let s = setup_launchpad(&e, false, (0, 0));
+    let client = LaunchpadClient::new(&e, &s.launchpad);
+    let xlm_sac = token::StellarAssetClient::new(&e, &s.xlm_sac);
+
+    let creator = Address::generate(&e);
+    let whale = Address::generate(&e);
+    let sniper = Address::generate(&e);
+    let diamond = Address::generate(&e);
+    xlm_sac.mint(&creator, &(30 * STROOPS));
+    xlm_sac.mint(&whale, &(1_000 * STROOPS));
+    xlm_sac.mint(&sniper, &(100 * STROOPS));
+    xlm_sac.mint(&diamond, &(1_000 * STROOPS));
+
+    let launch = client.launch_fair(&FairLaunchParams {
+        creator: creator.clone(),
+        name: String::from_str(&e, "FairJP"),
+        symbol: String::from_str(&e, "FJP"),
+        xlm_lp_amount: 10 * STROOPS,
+        meta: String::from_str(&e, ""),
+        salt: BytesN::from_array(&e, &[191u8; 32]),
+    });
+
+    // Bring curve right below 250 XLM Spark checkpoint
+    client.buy_curve(&whale, &launch.token, &(239 * STROOPS), &1);
+    // Dust sniper buy (2 XLM < 10 XLM min jackpot buy) crosses 250 XLM -> wins ZERO and does NOT steal Spark!
+    client.buy_curve(&sniper, &launch.token, &(2 * STROOPS), &1);
+    assert_eq!(client.get_pending_jackpot(&launch.token, &sniper), 0);
+    assert_eq!(
+        client
+            .get_curve(&launch.token)
+            .unwrap()
+            .burn_milestone_stage,
+        0
+    );
+
+    // Next qualifying >= 10 XLM buy from diamond wins Spark (+5K) cleanly!
+    client.buy_curve(&diamond, &launch.token, &(20 * STROOPS), &1);
+    assert_eq!(
+        client.get_pending_jackpot(&launch.token, &diamond),
+        5_000 * STROOPS
+    );
+
+    // Bring near 1,000 XLM and graduate with a 10+ XLM buy -> closer also holds escrow for 24h
+    client.buy_curve(&diamond, &launch.token, &(800 * STROOPS), &1);
+    let grad_curve = client.get_curve(&launch.token).unwrap();
+    assert!(grad_curve.graduated);
+    assert_eq!(
+        client.get_pending_jackpot(&launch.token, &diamond),
+        40_000 * STROOPS
+    );
+    assert_eq!(
+        client.try_claim_jackpot(&diamond, &launch.token),
+        Err(Ok(LaunchpadError::MilestoneNotReached))
+    );
+    e.ledger().set_timestamp(grad_curve.graduated_at + 86_400);
+    assert_eq!(
+        client.claim_jackpot(&diamond, &launch.token),
+        40_000 * STROOPS
+    );
+}
+
+#[test]
+fn test_min_buy_and_unsellable_dust_does_not_block_stalled_refund() {
+    let e = create_env();
+    let s = setup_launchpad(&e, false, (0, 0));
+    let client = LaunchpadClient::new(&e, &s.launchpad);
+    let xlm_sac = token::StellarAssetClient::new(&e, &s.xlm_sac);
+    let creator = Address::generate(&e);
+    let buyer = Address::generate(&e);
+    xlm_sac.mint(&creator, &(30 * STROOPS));
+    xlm_sac.mint(&buyer, &(10 * STROOPS));
+
+    let launch = client.launch_fair(&FairLaunchParams {
+        creator: creator.clone(),
+        name: String::from_str(&e, "DustTest"),
+        symbol: String::from_str(&e, "DUST"),
+        xlm_lp_amount: 10 * STROOPS,
+        meta: String::from_str(&e, ""),
+        salt: BytesN::from_array(&e, &[192u8; 32]),
+    });
+
+    // 1-stroop and sub-0.01 XLM buys are strictly rejected
+    assert_eq!(
+        client.try_buy_curve(&buyer, &launch.token, &1, &0),
+        Err(Ok(LaunchpadError::InvalidAmount))
+    );
+    assert_eq!(
+        client.try_buy_curve(&buyer, &launch.token, &99_999, &0),
+        Err(Ok(LaunchpadError::InvalidAmount))
+    );
+
+    // 0.01 XLM buy succeeds, then buyer exits leaving 0 unsellable tokens -> refund succeeds after 7d
+    let tr = client.buy_curve(&buyer, &launch.token, &100_000, &1);
+    client.sell_curve(&buyer, &launch.token, &tr.tokens, &1);
+    e.ledger()
+        .set_timestamp(e.ledger().timestamp() + 7 * 86_400 + 1);
+    assert!(client.refund_stalled_launch(&creator, &launch.token) > 0);
+}
+
+#[test]
+fn test_transfer_admin_timestamp_expiry_and_cancel_admin_transfer() {
+    let e = create_env();
+    let s = setup_launchpad(&e, false, (0, 0));
+    let client = LaunchpadClient::new(&e, &s.launchpad);
+    let new_admin = Address::generate(&e);
+
+    // Cancel pending transfer
+    client.transfer_admin(&new_admin);
+    client.cancel_admin_transfer();
+    assert_eq!(
+        client.try_accept_admin(),
+        Err(Ok(LaunchpadError::Unauthorized))
+    );
+
+    // Expired transfer rejected by explicit timestamp even without temporary TTL expiry
+    let pending_hash = BytesN::from_array(&e, &[0xABu8; 32]);
+    client.propose_upgrade(&pending_hash);
+    assert_eq!(
+        client.try_set_upgrade_delay(&(72 * 3_600)),
+        Err(Ok(LaunchpadError::InvalidCurveState))
+    );
+    client.transfer_admin(&new_admin);
+    e.ledger()
+        .set_timestamp(e.ledger().timestamp() + 7 * 86_400 + 1);
+    assert_eq!(
+        client.try_accept_admin(),
+        Err(Ok(LaunchpadError::Unauthorized))
+    );
+
+    // Valid transfer clears any stale PendingUpgrade
+    client.transfer_admin(&new_admin);
+    client.accept_admin();
+    assert_eq!(client.get_pending_upgrade(), None);
+}
+
+#[test]
+fn test_split_fee_rounds_up_on_micro_trades_and_extend_launch_ttl_guards_unknown_token() {
+    let e = create_env();
+    let s = setup_launchpad(&e, false, (0, 0));
+    let client = LaunchpadClient::new(&e, &s.launchpad);
+    let xlm_sac = token::StellarAssetClient::new(&e, &s.xlm_sac);
+    let creator = Address::generate(&e);
+    xlm_sac.mint(&creator, &(30 * STROOPS));
+
+    // Unknown token must return cleanly without panicking on token::Client::balance
+    let unknown = Address::generate(&e);
+    client.extend_launch_ttl(&unknown);
+
+    // Micro quote has non-zero ceiling fees
+    let launch = client.launch_fair(&FairLaunchParams {
+        creator: creator.clone(),
+        name: String::from_str(&e, "FeeCeil"),
+        symbol: String::from_str(&e, "FEEC"),
+        xlm_lp_amount: 10 * STROOPS,
+        meta: String::from_str(&e, ""),
+        salt: BytesN::from_array(&e, &[193u8; 32]),
+    });
+    let q = client.quote_buy(&launch.token, &100);
+    assert!(q.treasury_fee >= 1);
+    assert!(q.floor_bonus >= 1);
+    client.extend_launch_ttl(&launch.token);
 }

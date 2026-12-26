@@ -2905,7 +2905,7 @@
                       "symbol": "dna"
                     },
                     "val": {
-                      "bytes": "01060100000702b73b00a5fa12b4d82945c7968be0ea3811bfaf83600d3e582b"
+                      "bytes": "01030400040300755dc2468a1ae5959507cd51cb6909e115ad26d08e9a542981"
                     }
                   },
                   {
@@ -2989,7 +2989,7 @@
                       "symbol": "dna"
                     },
                     "val": {
-                      "bytes": "01030401000402d30ff195687b91c6c7ded6963424fd9902f4d6578f3716e3d5"
+                      "bytes": "010301000302020581171e2f4e9095234de68339a1fd4c69366ae2b7bf21520a"
                     }
                   },
                   {
@@ -3073,7 +3073,7 @@
                       "symbol": "dna"
                     },
                     "val": {
-                      "bytes": "0102010101050040207d1dfca7966e174e87b8aa2c928f8a3bbdb6e9d0fa7037"
+                      "bytes": "01030103030700f6a0f6b4da894b177c8407ef089aaf91742015e08f8f46a5b4"
                     }
                   },
                   {
@@ -3157,7 +3157,7 @@
                       "symbol": "dna"
                     },
                     "val": {
-                      "bytes": "01020300000401a0c19373aca33a0940b324a807cb8a9c4c0ba2f878ac109267"
+                      "bytes": "010604030407004f1cd290881b39f01c6460c4f61fa995b111b3020a762bb218"
                     }
                   },
                   {
@@ -3241,7 +3241,7 @@
                       "symbol": "dna"
                     },
                     "val": {
-                      "bytes": "01020002030300bb29d02488c8c8be23ccc0d41a6bfce643a918ba855e42fb7d"
+                      "bytes": "01060002020402c7a7d1443618db80d0e14ff510a7d240829c941e1ba8e9fe01"
                     }
                   },
                   {
@@ -3325,7 +3325,7 @@
                       "symbol": "dna"
                     },
                     "val": {
-                      "bytes": "010502030407006841bb79ef2109e553e2fb78e8fb45caa250644e8c778de30d"
+                      "bytes": "01000400010000e397f78b6fba1c2c18d9343886a589810386d493e03f433340"
                     }
                   },
                   {
@@ -3409,7 +3409,7 @@
                       "symbol": "dna"
                     },
                     "val": {
-                      "bytes": "010400020405018214d4343e421c8f629c9160bd2b200b52108859c3a4f459a9"
+                      "bytes": "01010002040002fa87a4e7009ad9e7e9f153875c00e86508ee5c635ce5bb2356"
                     }
                   },
                   {
@@ -3493,7 +3493,7 @@
                       "symbol": "dna"
                     },
                     "val": {
-                      "bytes": "010001020401012cedf1278c606ad01142c0bd0784186062c3ffab24943e183c"
+                      "bytes": "010302010002022843bb97262da0db66d85322f9dded53175a1b12ae17f33299"
                     }
                   },
                   {
@@ -3577,7 +3577,7 @@
                       "symbol": "dna"
                     },
                     "val": {
-                      "bytes": "0100010303070058afa2386fe434dbb51e467ddc97b69c737045203540cdb84e"
+                      "bytes": "0100020001060061274f8d732040fc6bbfc67ecbc3c99015680d4ccd8e5447ff"
                     }
                   },
                   {
@@ -3661,7 +3661,7 @@
                       "symbol": "dna"
                     },
                     "val": {
-                      "bytes": "01050103000702d4b0170d3c0acfac610a8dfcfcfe6679fecf173d7d07df6c1c"
+                      "bytes": "01060302000001cc2feb2de293a168a0f7bde6b6a4c3100290c6a051e9fba6ae"
                     }
                   },
                   {
@@ -3745,7 +3745,7 @@
                       "symbol": "dna"
                     },
                     "val": {
-                      "bytes": "01010203010701ae048f37eeb90b4a9dd3bcefc87279a8b37c0aaf1095c5a2f4"
+                      "bytes": "0105030003050298cb76496cb701cef6326b08a7ec078a2dc8d635891caba5d4"
                     }
                   },
                   {
@@ -3829,7 +3829,7 @@
                       "symbol": "dna"
                     },
                     "val": {
-                      "bytes": "0101040102070090f5b7966bc0bbf7e9bfdd2afee7ddc69384ec8b786281dfb6"
+                      "bytes": "010400030105011a48da00f7a65983dc817b0cad16bb20549978683b2b28ba25"
                     }
                   },
                   {
