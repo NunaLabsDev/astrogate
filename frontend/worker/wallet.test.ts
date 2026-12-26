@@ -25,6 +25,7 @@ describe('AstroGate Worker resolveWalletIdentity AstroWallet precedence', () => 
 
     const env = {
       STELLAR_NETWORK: 'testnet',
+      ECOSYSTEM_SHARED_INTENT_SECRET: 'test-eco-secret-32-chars-minimum!!',
       ASTRO_KV: {
         get: async (key: string) => kvStore.get(key) ?? null,
         put: async () => undefined,
@@ -34,6 +35,8 @@ describe('AstroGate Worker resolveWalletIdentity AstroWallet precedence', () => 
         fetch: async (input: RequestInfo | URL) => {
           const url = typeof input === 'string' ? input : input instanceof Request ? input.url : input.toString()
           expect(url).toContain('/v1/identity/resolve?q=777888')
+          const ecoHeader = input instanceof Request ? input.headers.get('X-Ecosystem-Secret') : null
+          expect(ecoHeader).toBe('test-eco-secret-32-chars-minimum!!')
           return new Response(
             JSON.stringify({
               ok: true,

@@ -411,19 +411,24 @@ async function resolveFromAstroWalletDirectory(
         ? AbortSignal.timeout(3_500)
         : undefined
     const path = `/v1/identity/resolve?q=${encodeURIComponent(cleanQuery)}`
+    const ecoSecret = env.ECOSYSTEM_SHARED_INTENT_SECRET?.trim()
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      ...(ecoSecret ? { 'X-Ecosystem-Secret': ecoSecret } : {}),
+    }
     let res: Response
     if (env.ASTROWALLET) {
       res = await env.ASTROWALLET.fetch(
         new Request(`https://astrowallet.internal${path}`, {
           method: 'GET',
-          headers: { Accept: 'application/json' },
+          headers,
           ...(signal ? { signal } : {}),
         }),
       )
     } else {
       res = await fetch(`${astroWalletBase}${path}`, {
         method: 'GET',
-        headers: { Accept: 'application/json' },
+        headers,
         ...(signal ? { signal } : {}),
       })
     }
