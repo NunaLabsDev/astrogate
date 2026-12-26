@@ -923,7 +923,7 @@ export function buildModerationWarningView(
       `🛡️ <b>AstroGate Anti-Scam Guard</b>`,
       ``,
       `${detail} ${deletedInGroup ? 'Message auto-removed.' : 'Please treat this message with caution.'}`,
-      `Official Astro surfaces are strictly <b>@${botUsername}</b>, <b>@AstroSoroban</b>, <b>@AstroNunaWalletBot</b>, <b>@AstroNunaDexBot</b>, and <b>@AstroGateFeed</b>.`,
+      `Official Astro surfaces are strictly <b>@${botUsername}</b>, <b>@AstroNunaCommunity</b>, <b>@AstroNunaNews</b>, <b>@AstroNunaWalletBot</b>, <b>@AstroNunaDexBot</b>, and <b>@AstroGateFeed</b>.`,
     ].join('\n'),
     reply_markup: {
       inline_keyboard: [
@@ -1454,7 +1454,7 @@ export function buildCommunityDigestView(
 
   lines.push(
     ``,
-    `<i>Use <code>/market</code> or <code>/token TICKER</code> in @AstroSoroban.</i>`,
+    `<i>Use <code>/market</code> or <code>/token TICKER</code> in @AstroNunaCommunity.</i>`,
   )
 
   const keyboard: InlineKeyboardButton[][] = [
@@ -1464,7 +1464,7 @@ export function buildCommunityDigestView(
         url: miniAppStartUrl(botUsername, 'market', hasMainApp),
       },
       ...(folderUrl && folderUrl.startsWith('https://t.me/')
-        ? [{ text: '💬 Community', url: 'https://t.me/AstroSoroban' }]
+        ? [{ text: '💬 Community', url: 'https://t.me/AstroNunaCommunity' }]
         : [
             {
               text: '🚀 Launch Token',
@@ -1474,7 +1474,7 @@ export function buildCommunityDigestView(
     ],
     ...(folderUrl && folderUrl.startsWith('https://t.me/')
       ? [[{ text: '🚀 Launch Token', url: miniAppStartUrl(botUsername, 'create', hasMainApp) }]]
-      : [[{ text: '💬 Community', url: 'https://t.me/AstroSoroban' }]]),
+      : [[{ text: '💬 Community', url: 'https://t.me/AstroNunaCommunity' }]]),
   ]
 
   return {

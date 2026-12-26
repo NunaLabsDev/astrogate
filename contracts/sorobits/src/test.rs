@@ -656,3 +656,36 @@ fn test_sorobits_standalone_mode_decouples_from_launchpad() {
     // Launchpad-only quest (e.g. 2: Deployer) still rejects without Launchpad
     assert!(client.try_claim_quest_badge(&collector, &2).is_err());
 }
+
+#[test]
+fn test_soulbound_rejects_burn_and_burn_from_while_tradeable_burns() {
+    let (e, _admin, _treasury, collector, client) = setup(10);
+    let spender = Address::generate(&e);
+
+    // Quest badge (archetype 1) is soulbound
+    let sb_id = client.claim_quest_badge(&collector, &1);
+    assert!(client.try_burn(&collector, &sb_id).is_err());
+    assert!(client.try_burn_from(&spender, &collector, &sb_id).is_err());
+    assert_eq!(client.owner_of(&sb_id), collector);
+
+    // Tradeable capsule mint (commit-reveal) can be burned cleanly
+    let (xlm_id, xlm_admin) = {
+        let admin = Address::generate(&e);
+        let c = e.register_stellar_asset_contract_v2(admin);
+        (
+            c.address(),
+            soroban_sdk::token::StellarAssetClient::new(&e, &c.address()),
+        )
+    };
+    client.set_xlm_sac(&xlm_id);
+    client.set_capsule_fee(&70_000_000i128);
+    xlm_admin.mint(&collector, &100_000_000i128);
+    let entropy = Bytes::from_slice(&e, b"burn-test-entropy");
+    let commit_hash: BytesN<32> = e.crypto().sha256(&entropy).into();
+    client.commit_capsule(&collector, &commit_hash);
+    e.ledger().set_sequence_number(e.ledger().sequence() + 1);
+    let cap_id = client.reveal_capsule(&collector, &entropy);
+    assert!(!client.get_sorobit(&cap_id).soulbound);
+    client.burn(&collector, &cap_id);
+    assert!(client.try_owner_of(&cap_id).is_err());
+}

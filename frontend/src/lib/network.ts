@@ -64,15 +64,16 @@ const NETWORK_PRESETS: Record<
   },
   mainnet: {
     passphrase: 'Public Global Stellar Network ; September 2015',
-    rpcUrl: 'https://soroban-rpc.mainnet.stellar.org',
-    fallbackRpcUrl: 'https://mainnet.sorobanrpc.com',
+    rpcUrl: 'https://mainnet.sorobanrpc.com',
+    fallbackRpcUrl: 'https://rpc.lightsail.network',
     horizonUrl: 'https://horizon.stellar.org',
-    // Mainnet Soroswap / AstroGate contract IDs must be supplied via VITE_* env vars at build time.
+    // Canonical Mainnet Soroswap IDs (overrideable via VITE_*); AstroGate contracts stay fail-closed until deploy.
     soroswapFactory:
       (import.meta.env.VITE_SOROSWAP_FACTORY as string | undefined)?.trim() ||
-      '',
+      'CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2',
     soroswapRouter:
-      (import.meta.env.VITE_SOROSWAP_ROUTER as string | undefined)?.trim() || '',
+      (import.meta.env.VITE_SOROSWAP_ROUTER as string | undefined)?.trim() ||
+      'CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH',
     xlmSac:
       (import.meta.env.VITE_XLM_SAC as string | undefined)?.trim() ||
       'CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA',

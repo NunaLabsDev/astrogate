@@ -875,7 +875,7 @@ describe('Telegram bot views & parsers', () => {
     })
     expect(mainnetCfg.xlmSac).toBe(MAINNET_XLM_SAC)
     expect(mainnetCfg.launchpadContractId).toBe('')
-    expect(mainnetCfg.soroswapRouter).toBe('')
+    expect(mainnetCfg.soroswapRouter).toBe('CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH')
 
     // Mainnet dynamic stellar.toml
     const tomlRes = await handleWorkerRequest(
@@ -1117,7 +1117,7 @@ describe('Telegram bot views & parsers', () => {
       )
       expect(unauth.status).toBe(401)
 
-      // 2. New member joins @AstroSoroban -> welcome sent once, deduped on repeat
+      // 2. New member joins @AstroNunaCommunity -> welcome sent once, deduped on repeat
       const joinUpdate = {
         update_id: 10,
         chat_member: {
@@ -1850,7 +1850,7 @@ describe('Telegram bot views & parsers', () => {
     expect(qualifyingPilot.unlocked.whale).toBe(true)
     expect(qualifyingPilot.unlocked.phoenix).toBe(true)
 
-    // 9. Scheduled cron (events + periodic Feed Digest) NEVER posts to @AstroSoroban
+    // 9. Scheduled cron (events + periodic Feed Digest) NEVER posts to @AstroNunaCommunity
     const scheduledChatIds: string[] = []
     const origFetch = globalThis.fetch
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {

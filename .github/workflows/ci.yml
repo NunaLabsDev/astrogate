@@ -51,9 +51,8 @@ jobs:
         run: npm ci
 
       - name: Escaneo de dependencias (ratchet)
-        # Gate fail-closed con baseline=29 y AUDIT_MAX_HIGH=11 (vulnerabilidades
-        # transitivas upstream de @creit.tech/stellar-wallets-kit). Si una
-        # dependencia nueva o el registro añade riesgos por encima del límite, falla.
+        # Gate fail-closed: baseline=5 y MAX_HIGH=0 (solo 5 low transitivas
+        # upstream de elliptic en @creit.tech/stellar-wallets-kit sin parche).
         run: node scripts/npm-audit-ratchet.mjs
 
       - name: Worker typecheck, build, lint, tests y smoke

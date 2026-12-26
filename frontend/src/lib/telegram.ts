@@ -4,7 +4,7 @@
  */
 
 export const TELEGRAM_BOT_USERNAME = 'AstroGateSorobanBot'
-export const TELEGRAM_COMMUNITY_URL = 'https://t.me/AstroSoroban'
+export const TELEGRAM_COMMUNITY_URL = 'https://t.me/AstroNunaCommunity'
 export const TELEGRAM_FEED_URL = 'https://t.me/AstroGateFeed'
 export const TELEGRAM_FOLDER_URL = 'https://t.me/addlist/dyMTkV2uU6hmYzE0'
 

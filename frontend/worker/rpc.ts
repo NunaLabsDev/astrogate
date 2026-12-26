@@ -42,6 +42,10 @@ export const DEFAULT_TREASURY_ADDRESS =
   'GDQT2KMQ5I2EFDK3WG42YBHRIC4B7OXL7K2G3IC2Z6LPTJEEOMXD7NQE'
 export const MAINNET_XLM_SAC =
   'CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA'
+export const MAINNET_SOROSWAP_FACTORY =
+  'CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2'
+export const MAINNET_SOROSWAP_ROUTER =
+  'CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH'
 export const LAUNCHPAD_CONTRACT_ID = DEFAULT_LAUNCHPAD_CONTRACT_ID
 export const SOROBITS_CONTRACT_ID = DEFAULT_SOROBITS_CONTRACT_ID
 export const ASTRO_TOKEN_ID = DEFAULT_ASTRO_TOKEN_ID
@@ -79,10 +83,10 @@ export function resolveWorkerNetwork(env: Env): WorkerNetworkConfig {
   const primaryRpc =
     env.STELLAR_RPC_URL ||
     (isMainnet
-      ? 'https://soroban-rpc.mainnet.stellar.org'
+      ? 'https://mainnet.sorobanrpc.com'
       : DEFAULT_RPC_URL)
   const fallbackRpc = isMainnet
-    ? 'https://mainnet.sorobanrpc.com'
+    ? 'https://rpc.lightsail.network'
     : 'https://rpc-testnet.stellar.org'
   const rpcUrls = Array.from(new Set([primaryRpc, fallbackRpc]))
   const horizonUrl = (
@@ -109,10 +113,10 @@ export function resolveWorkerNetwork(env: Env): WorkerNetworkConfig {
       env.XLM_SAC?.trim() || (isMainnet ? MAINNET_XLM_SAC : DEFAULT_XLM_SAC),
     soroswapFactory:
       env.SOROSWAP_FACTORY?.trim() ||
-      (isMainnet ? '' : DEFAULT_SOROSWAP_FACTORY),
+      (isMainnet ? MAINNET_SOROSWAP_FACTORY : DEFAULT_SOROSWAP_FACTORY),
     soroswapRouter:
       env.SOROSWAP_ROUTER?.trim() ||
-      (isMainnet ? '' : DEFAULT_SOROSWAP_ROUTER),
+      (isMainnet ? MAINNET_SOROSWAP_ROUTER : DEFAULT_SOROSWAP_ROUTER),
     treasuryAddress:
       env.DEVELOPER_TREASURY_ADDRESS?.trim() ||
       (isMainnet ? '' : DEFAULT_TREASURY_ADDRESS),

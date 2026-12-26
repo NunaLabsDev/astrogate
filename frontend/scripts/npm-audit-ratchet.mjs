@@ -18,13 +18,13 @@ const baseline = Number.isFinite(argBaseline) && argBaseline > 0
   ? argBaseline
   : Number.isFinite(envBaseline) && envBaseline > 0
     ? envBaseline
-    : 29
+    : 5
 const rawMaxHigh = (process.env.AUDIT_MAX_HIGH ?? '').trim()
 const parsedMaxHigh = Number(rawMaxHigh)
 const MAX_HIGH =
   rawMaxHigh !== '' && Number.isFinite(parsedMaxHigh) && parsedMaxHigh >= 0
     ? parsedMaxHigh
-    : 11
+    : 0
 
 const result = spawnSync('npm', ['audit', '--json'], {
   encoding: 'utf8',

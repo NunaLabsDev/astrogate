@@ -87,8 +87,24 @@ Flujo manual dentro de Telegram Mini App (`@AstroGateSorobanBot`, idealmente dos
       de `total_supply`.
 - [ ] Añadir y retirar liquidez manual (con LP propio); comprobar LP quemados y
       ambos activos devueltos.
-- [ ] Abrir deep links en `@AstroGateSorobanBot?start=<tokenId|market|sorobits|create>` y verificar envío de alertas únicamente a `@AstroGateFeed` (nunca `@AstroGateCommunity`).
-- [ ] Desbloquear Hot Wallet con Biometría/PIN y sincronización en `Telegram.WebApp.CloudStorage`.
+- [ ] Abrir deep links en `@AstroGateSorobanBot?start=<tokenId|market|sorobits|create>` y verificar envío de alertas únicamente a `@AstroGateFeed` (nunca `@AstroNunaCommunity`).
+- [ ] Conectar mediante **AstroWallet (`AstroID` SSO / `@astrowallet/connect` v1.0.0)** — cero modales locales de HotWallet ni semillas en el navegador — y verificar Clear-Sign antes de firmar.
+
+## 3B. Gate 3 — Pre-Flight Mainnet Readiness
+
+Ejecuta antes de cualquier despliegue Mainnet (solo con aprobación explícita y clave Mainnet del propietario):
+
+```bash
+cd frontend
+npm run verify:mainnet-readiness
+node scripts/npm-audit-ratchet.mjs
+npx tsc -p tsconfig.worker.json --noEmit && npm run check
+```
+
+Pasos de corte Mainnet (NO automatizados):
+1. Desplegar `astro-launchpad` + `astro-token` + `sorobits` con timelock de `48h` y bloqueo LP de `7 años` en Stellar Mainnet.
+2. Añadir `LAUNCHPAD_CONTRACT_ID`, `SOROBITS_CONTRACT_ID`, `ASTRO_TOKEN_ID`, `DEVELOPER_TREASURY_ADDRESS` en `frontend/wrangler.jsonc` (`env.mainnet.vars`) y variables `VITE_*` en Cloudflare Pages; habilitar `triggers.crons` en `env.mainnet` (KV dedicado ya aprovisionado: `ca8b049fffe34e84882b4bea199b8783`).
+3. Añadir los IDs Mainnet de Launchpad/Sorobits a `RELAY_ALLOWED_CONTRACTS` en `astrowallet/apps/server/wrangler.toml`.
 
 ## 4. Rollback
 

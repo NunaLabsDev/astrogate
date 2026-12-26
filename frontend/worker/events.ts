@@ -322,7 +322,7 @@ export function renderLaunchpadEventTelegramView(
   const safeSym = escapeHtml(meta.symbol || 'TOK')
   const safeName = escapeHtml(meta.name || 'Token')
   const tokenDeepLink = miniAppStartUrl(botUsername, ev.tokenId, hasMainApp)
-  const communityLink = 'https://t.me/AstroSoroban'
+  const communityLink = 'https://t.me/AstroNunaCommunity'
   const marketDeepLink = miniAppStartUrl(botUsername, 'market', hasMainApp)
 
   if (ev.kind === 'shout') {

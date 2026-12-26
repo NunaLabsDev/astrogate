@@ -504,8 +504,7 @@ impl Sorobits {
                                 }
                             }
                             claimed_count >= 4
-                                && (pilot.graduations > 0
-                                    || Self::has_claimed(e, user.clone(), 4))
+                                && (pilot.graduations > 0 || Self::has_claimed(e, user.clone(), 4))
                         }
                         _ => false,
                     }
@@ -1442,6 +1441,10 @@ impl NonFungibleEnumerable for Sorobits {}
 #[contractimpl(contracttrait)]
 impl NonFungibleBurnable for Sorobits {
     fn burn(e: &Env, from: Address, token_id: u32) {
+        let rec = Self::load_record(e, token_id);
+        if rec.soulbound {
+            panic_with_error!(e, SorobitsError::SoulboundLocked);
+        }
         Self::ContractType::burn(e, &from, token_id);
         e.storage().persistent().remove(&DataKey::Sorobit(token_id));
         e.storage()
@@ -1451,6 +1454,10 @@ impl NonFungibleBurnable for Sorobits {
     }
 
     fn burn_from(e: &Env, spender: Address, from: Address, token_id: u32) {
+        let rec = Self::load_record(e, token_id);
+        if rec.soulbound {
+            panic_with_error!(e, SorobitsError::SoulboundLocked);
+        }
         Self::ContractType::burn_from(e, &spender, &from, token_id);
         e.storage().persistent().remove(&DataKey::Sorobit(token_id));
         e.storage()
