@@ -47,7 +47,17 @@
     "@vitejs/plugin-react": "^6.1.2",
     "oxlint": "^1.88.0",
     "typescript": "~6.0.3",
-    "vite": "^8.3.4",
+    "vite": "^8.4.6",
     "vitest": "^5.0.5"
+  },
+  "overrides": {
+    "axios": ">=1.23.0",
+    "es-toolkit": ">=1.53.1",
+    "follow-redirects": ">=1.16.2",
+    "semver": ">=7.8.6",
+    "stream-json": ">=3.6.0",
+    "uuid": ">=11.1.1",
+    "ws": ">=8.23.0",
+    "zod": ">=4.6.6"
   }
 }
