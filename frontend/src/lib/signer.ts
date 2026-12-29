@@ -5,7 +5,7 @@ import { isValidStellarAddress } from './address'
 import { BRAND } from './brand'
 import { getAstroGateBotUsername } from './ecosystem'
 import { NETWORK_PASSPHRASE } from './network'
-import { openTelegramDeepLink } from './telegram'
+import { getTelegramWebApp, openTelegramDeepLink } from './telegram'
 
 function assertNetworkPassphrase(provided?: string): string {
   if (provided && provided !== NETWORK_PASSPHRASE) {
@@ -56,6 +56,12 @@ function signerAddress(expected: string, provided?: string): string {
 
 function createGateConnectClient() {
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
+  const initData = getTelegramWebApp()?.initData?.trim()
+  const fetchWithTelegramAuth: typeof fetch = (input, init) => {
+    const headers = new Headers(init?.headers)
+    if (initData) headers.set('X-Telegram-Init-Data', initData)
+    return fetch(input, { ...init, headers })
+  }
   return createAstroConnectClient({
     apiBaseUrl: origin,
     requestsPathPrefix: '/api/v1/wallet/connect/requests',
@@ -64,6 +70,7 @@ function createGateConnectClient() {
       botUsername: getAstroGateBotUsername(),
       ...(origin ? { origin } : {}),
     },
+    fetchFn: fetchWithTelegramAuth,
     openLinkFn: openTelegramDeepLink,
   })
 }

@@ -516,7 +516,7 @@ export async function initTelegramBiometric(): Promise<TelegramBiometricManager 
 }
 
 export async function requestTelegramBiometricAccess(
-  reason = 'Enable fingerprint / Face ID unlock for AstroGate Wallet',
+  reason = 'Enable device fingerprint unlock for AstroGate',
 ): Promise<boolean> {
   const bm = await initTelegramBiometric()
   if (!bm || !bm.isBiometricAvailable) return false

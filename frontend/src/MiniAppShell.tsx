@@ -15,6 +15,7 @@ import { CreatePage } from './pages/CreatePage'
 import { DocsPage } from './pages/DocsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { BRAND } from './lib/brand'
+import { NETWORK_NAME } from './lib/network'
 import {
   initTelegramMiniApp,
   readTelegramStartParam,
@@ -27,6 +28,7 @@ const MOBILE_NAV_ITEMS = [
   { to: '/', label: 'Market', icon: '🔥' },
   { to: '/dex', label: 'DEX', icon: '🎓' },
   { to: '/create', label: 'Launch', icon: '🚀' },
+  { to: '/sorobits', label: 'Sorobits', icon: '🧬' },
   { to: '/portfolio', label: 'Portfolio', icon: '👛' },
 ] as const
 
@@ -98,6 +100,7 @@ export default function MiniAppShell({
   const publicKey = storePublicKey ?? ssrPublicKey ?? null
   const pending = useWallet((state) => state.pending)
   const demoPending = useWallet((state) => state.demoPending)
+  const walletError = useWallet((state) => state.error)
   const connect = useWallet((state) => state.connect)
   const startDemo = useWallet((state) => state.startDemo)
   const hydrateFromTelegramCloud = useWallet(
@@ -227,14 +230,28 @@ export default function MiniAppShell({
               >
                 🔄 Verify Connection
               </button>
-              <button
-                type="button"
-                disabled={demoPending || pending}
-                onClick={() => void startDemo()}
-                className="min-h-[40px] w-full rounded-2xl border border-sky-500/35 bg-sky-500/10 px-4 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-500/20 disabled:opacity-60"
-              >
-                {demoPending ? 'Creating Testnet Demo…' : '⚡ Use Disposable Testnet Demo'}
-              </button>
+              {NETWORK_NAME !== 'mainnet' && (
+                <button
+                  type="button"
+                  disabled={demoPending || pending}
+                  onClick={() => {
+                    void startDemo().catch(() => {
+                      // Error state is surfaced via useWallet.error banner above
+                    })
+                  }}
+                  className="min-h-[40px] w-full rounded-2xl border border-sky-500/35 bg-sky-500/10 px-4 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-500/20 disabled:opacity-60"
+                >
+                  {demoPending ? 'Creating Testnet Demo…' : '⚡ Use Disposable Testnet Demo'}
+                </button>
+              )}
+              {walletError && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-200"
+                >
+                  {walletError}
+                </p>
+              )}
             </div>
           </section>
         ) : (

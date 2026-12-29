@@ -331,7 +331,7 @@ export async function handlePublicApiRequest(
         const validInit = await verifyTelegramInitData(
           initData,
           env.TELEGRAM_BOT_TOKEN,
-          86_400,
+          300,
         )
         if (!validInit) {
           return jsonOk(
@@ -376,6 +376,13 @@ export async function handlePublicApiRequest(
       const requestedUsername = body.username
         ? normalizeTelegramUsername(body.username)
         : ''
+      if (!verifiedTelegram && requestedUsername) {
+        return jsonOk(
+          { ok: false, error: 'Claiming a @username requires verified Telegram initData.' },
+          401,
+          walletCors,
+        )
+      }
       if (authTgUsername && requestedUsername && requestedUsername !== authTgUsername) {
         return jsonOk(
           { ok: false, error: 'Username does not match verified Telegram profile.' },
@@ -480,6 +487,12 @@ export async function handlePublicApiRequest(
 
   if (path === '/api/v1/wallet/connect/requests' && request.method === 'POST') {
     const walletCors = walletCorsHeaders(request, env)
+    if (isIpRateLimited('wallet-connect-create', request, 30)) {
+      return jsonError('Too many connect requests. Try again in a minute.', 429, {
+        ...walletCors,
+        'Retry-After': '60',
+      })
+    }
     if (!env.ASTROWALLET && !env.ASTROWALLET_API_BASE_URL) {
       return jsonOk(
         { ok: false, error: 'AstroWallet Connect service binding is not configured' },
@@ -489,6 +502,30 @@ export async function handlePublicApiRequest(
     }
     try {
       const bodyText = await request.text()
+      if (bodyText.length > 65_536) {
+        return jsonOk({ ok: false, error: 'Connect request payload exceeds 64 KB limit' }, 413, walletCors)
+      }
+      let parsedBody: unknown
+      try {
+        parsedBody = JSON.parse(bodyText)
+      } catch {
+        return jsonOk({ ok: false, error: 'Invalid JSON body' }, 400, walletCors)
+      }
+      if (
+        !parsedBody ||
+        typeof parsedBody !== 'object' ||
+        typeof (parsedBody as { action?: unknown }).action !== 'string' ||
+        typeof (parsedBody as { app?: unknown }).app !== 'object' ||
+        (parsedBody as { app?: unknown }).app === null ||
+        typeof (parsedBody as { payload?: unknown }).payload !== 'object' ||
+        (parsedBody as { payload?: unknown }).payload === null
+      ) {
+        return jsonOk(
+          { ok: false, error: 'Invalid connect request: action, app, and payload are required' },
+          400,
+          walletCors,
+        )
+      }
       const initHeaders = new Headers({ 'Content-Type': 'application/json' })
       const initData = request.headers.get('X-Telegram-Init-Data')?.trim()
       if (initData) initHeaders.set('X-Telegram-Init-Data', initData)
@@ -655,6 +692,12 @@ export async function handlePublicApiRequest(
     const connectReqMatch = /^\/api\/v1\/wallet\/connect\/requests\/([A-Za-z0-9_-]{8,96})$/.exec(path)
     if (connectReqMatch?.[1]) {
       const walletCors = walletCorsHeaders(request, env)
+      if (isIpRateLimited('wallet-connect-poll', request, 120)) {
+        return jsonError('Too many connect status checks. Try again shortly.', 429, {
+          ...walletCors,
+          'Retry-After': '60',
+        })
+      }
       const connectToken = request.headers.get('X-Connect-Token')?.trim()
       if (!connectToken) {
         return jsonOk({ ok: false, error: 'Missing X-Connect-Token header' }, 401, walletCors)
@@ -690,7 +733,7 @@ export async function handlePublicApiRequest(
           walletCors,
         )
       }
-      const validInit = await verifyTelegramInitData(initData, env.TELEGRAM_BOT_TOKEN, 86_400)
+      const validInit = await verifyTelegramInitData(initData, env.TELEGRAM_BOT_TOKEN, 300)
       const tgUser = validInit ? parseTelegramInitDataUser(initData) : null
       if (!validInit || !tgUser) {
         return jsonOk({ ok: false, error: 'Invalid or expired Telegram initData' }, 401, walletCors)

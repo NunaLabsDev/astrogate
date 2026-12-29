@@ -122,20 +122,20 @@ function MarketCard({
           <div className="holo-sheen absolute inset-0" />
           <div className="hidden sm:block pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent" />
 
-          {/* Desktop overlay pills */}
+          {/* Desktop overlay pills (flat translucent bg avoids stacking GPU blur inside scrollable rows) */}
           <div className="hidden sm:flex absolute top-2.5 left-2.5 flex-wrap items-center gap-1.5 pr-10">
-            <span className="liquid-glass-pill rounded-full px-2.5 py-0.5 text-xs font-bold tracking-wider text-sky-300 font-mono">
+            <span className="rounded-full border border-sky-400/30 bg-slate-950/80 px-2.5 py-0.5 text-xs font-bold tracking-wider text-sky-300 font-mono">
               ${token.symbol}
             </span>
             {token.verifiedLaunchpad ? (
               <span
                 title="Verified Fair Launch"
-                className="liquid-glass-pill rounded-full border-emerald-400/50 bg-emerald-950/75 px-2 py-0.5 text-xs font-semibold text-emerald-300"
+                className="rounded-full border border-emerald-400/50 bg-emerald-950/85 px-2 py-0.5 text-xs font-semibold text-emerald-300"
               >
                 ✓ Fair
               </span>
             ) : ageLabel ? (
-              <span className="liquid-glass-pill rounded-full px-2 py-0.5 font-mono text-xs text-slate-300">
+              <span className="rounded-full border border-white/15 bg-slate-950/80 px-2 py-0.5 font-mono text-xs text-slate-300">
                 {ageLabel}
               </span>
             ) : null}
@@ -143,23 +143,23 @@ function MarketCard({
 
           <div className="hidden sm:flex absolute bottom-2.5 left-2.5 items-center gap-1.5">
             {selected ? (
-              <span className="liquid-glass-pill rounded-full border-sky-400/50 bg-sky-950/80 px-2.5 py-0.5 text-xs font-bold tracking-wider text-sky-300 uppercase">
+              <span className="rounded-full border border-sky-400/50 bg-sky-950/85 px-2.5 py-0.5 text-xs font-bold tracking-wider text-sky-300 uppercase">
                 ✦ in swap
               </span>
             ) : !token.verifiedLaunchpad ? (
-              <span className="liquid-glass-pill rounded-full border-slate-500/40 bg-slate-950/75 px-2.5 py-0.5 text-xs font-medium text-slate-300">
+              <span className="rounded-full border border-slate-500/40 bg-slate-950/85 px-2.5 py-0.5 text-xs font-medium text-slate-300">
                 Soroswap DEX
               </span>
             ) : isGraduated ? (
-              <span className="liquid-glass-pill rounded-full border-emerald-400/40 bg-emerald-950/60 px-2.5 py-0.5 text-xs font-bold text-emerald-300">
+              <span className="rounded-full border border-emerald-400/40 bg-emerald-950/80 px-2.5 py-0.5 text-xs font-bold text-emerald-300">
                 🎓 Soroswap DEX
               </span>
             ) : isHeating ? (
-              <span className="liquid-glass-pill inline-flex items-center gap-1 rounded-full border-amber-400/60 bg-amber-950/75 px-2.5 py-0.5 text-xs font-bold text-amber-300 tabular-nums">
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/60 bg-amber-950/85 px-2.5 py-0.5 text-xs font-bold text-amber-300 tabular-nums">
                 {stageShortPill ?? '🔥'} · {grad.percent.toFixed(0)}%
               </span>
             ) : (
-              <span className="liquid-glass-pill rounded-full px-2.5 py-0.5 text-xs font-medium text-sky-300 tabular-nums">
+              <span className="rounded-full border border-sky-400/30 bg-slate-950/80 px-2.5 py-0.5 text-xs font-medium text-sky-300 tabular-nums">
                 {stageShortPill ?? '⚡ Curve'} · {grad.percent.toFixed(0)}%
               </span>
             )}

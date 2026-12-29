@@ -1403,7 +1403,7 @@ export async function handleWorkerRequest(
     const valid = await verifyTelegramInitData(
       initData,
       env.TELEGRAM_BOT_TOKEN,
-      86_400,
+      300,
     )
     const tgUser = valid ? parseTelegramInitDataUser(initData) : null
     if (!valid || !tgUser) {

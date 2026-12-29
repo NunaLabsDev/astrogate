@@ -31,12 +31,17 @@ import {
   fetchSorobitById,
   fetchSorobitsByOwner,
   fetchSorobitsSummary,
+  finalizeExpiredCapsuleOnChain,
+  finalizeExpiredForgeOnChain,
   forgeAscendOnChain,
   formatCollectorTrait,
   formatTraitLabel,
   generationLabel,
+  getPendingCapsuleCommit,
+  getPendingForgeCommit,
   getRealmForItem,
   hasClaimedPioneer,
+  loadPendingCommitEntropy,
   mintCapsuleOnChain,
   nextTierProgress,
   syncEpigeneticsOnChain,
@@ -197,6 +202,22 @@ export function SorobitsPage() {
     queryFn: () => fetchCapsuleQuota(inspectedAddress as string),
     enabled: Boolean(inspectedAddress),
     staleTime: 30_000,
+    retry: 1,
+  })
+
+  const pendingCapsuleCommit = useQuery({
+    queryKey: ['sorobits-pending-capsule', SOROBITS_CONTRACT_ID, inspectedAddress],
+    queryFn: () => getPendingCapsuleCommit(inspectedAddress as string),
+    enabled: Boolean(inspectedAddress),
+    staleTime: 15_000,
+    retry: 1,
+  })
+
+  const pendingForgeCommit = useQuery({
+    queryKey: ['sorobits-pending-forge', SOROBITS_CONTRACT_ID, inspectedAddress],
+    queryFn: () => getPendingForgeCommit(inspectedAddress as string),
+    enabled: Boolean(inspectedAddress),
+    staleTime: 15_000,
     retry: 1,
   })
 
@@ -564,8 +585,81 @@ export function SorobitsPage() {
   const activeModalItem = ownedModalMatch ?? inspectedToken.data ?? null
   const isOwnerSession = Boolean(publicKey && inspectedAddress === publicKey)
 
+  async function onFinalizeExpiredCommit(kind: 'capsule' | 'forge') {
+    if (anyBusy) return
+    const signer = requireSignerOrPrompt()
+    if (!signer) return
+    if (kind === 'capsule') setMintingCapsule(true)
+    else setForging(true)
+    try {
+      const { tokenId, hash } =
+        kind === 'capsule'
+          ? await finalizeExpiredCapsuleOnChain(signer)
+          : await finalizeExpiredForgeOnChain(signer)
+      if (hash) void notifyTelegramPulse(hash)
+      toast.success(
+        tokenId > 0
+          ? `Recovered expired ${kind} commit → Sorobit #${tokenId}!`
+          : `Submitted expired ${kind} recovery transaction.`,
+      )
+      await Promise.all([
+        invalidateSorobitsQueries(),
+        pendingCapsuleCommit.refetch(),
+        pendingForgeCommit.refetch(),
+      ])
+      if (tokenId > 0) openTokenModal(tokenId)
+    } catch (err) {
+      toast.error(errorMessage(err))
+    } finally {
+      if (kind === 'capsule') setMintingCapsule(false)
+      else setForging(false)
+    }
+  }
+
   return (
     <div className="space-y-5">
+      {isOwnerSession && (pendingCapsuleCommit.data || pendingForgeCommit.data) && (
+        <section
+          role="status"
+          className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 space-y-2.5"
+        >
+          <p className="text-sm font-bold text-amber-200">
+            Pending Sorobits Commit Detected
+          </p>
+          <p className="text-xs text-amber-100/90 leading-relaxed">
+            An interrupted {pendingCapsuleCommit.data ? 'Capsule' : 'Forge'} commit is active on-chain.
+            Finalize it after expiry (or resume from the same device if local entropy is saved) so nothing stays locked.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {pendingCapsuleCommit.data && (
+              <button
+                type="button"
+                disabled={anyBusy}
+                onClick={() =>
+                  void onFinalizeExpiredCommit('capsule')
+                }
+                className="min-h-[44px] rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
+              >
+                {loadPendingCommitEntropy(publicKey ?? '', 'capsule')
+                  ? 'Finalize / Recover Capsule Commit'
+                  : 'Finalize Expired Capsule Commit'}
+              </button>
+            )}
+            {pendingForgeCommit.data && (
+              <button
+                type="button"
+                disabled={anyBusy}
+                onClick={() => void onFinalizeExpiredCommit('forge')}
+                className="min-h-[44px] rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
+              >
+                {loadPendingCommitEntropy(publicKey ?? '', 'forge')
+                  ? 'Finalize / Recover Forge Commit'
+                  : 'Finalize Expired Forge Commit'}
+              </button>
+            )}
+          </div>
+        </section>
+      )}
       {/* Hero + Immediate 3-Step Mint & Evolve Journey */}
       <section className="relative overflow-hidden rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-slate-900 via-indigo-950/50 to-slate-950 p-5 sm:p-7 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4">

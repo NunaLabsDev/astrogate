@@ -1,5 +1,12 @@
 import type { Signer } from '@stellar/stellar-sdk/contract'
-import { Keypair, rpc as sorobanRpc } from '@stellar/stellar-sdk'
+import {
+  Address,
+  Contract,
+  Keypair,
+  TransactionBuilder,
+  rpc as sorobanRpc,
+  scValToNative,
+} from '@stellar/stellar-sdk'
 
 import { Client as SorobitsClient } from '../contracts/sorobits'
 import { Client as LaunchpadClient } from '../contracts/launchpad'
@@ -587,6 +594,146 @@ async function waitForNextLedger(afterLedger: number): Promise<void> {
   }
 }
 
+const COMMIT_STORAGE_PREFIX = 'ag_sorobits_commit'
+
+function commitStorageKey(wallet: string, kind: 'capsule' | 'forge'): string {
+  return `${COMMIT_STORAGE_PREFIX}:${NETWORK_PASSPHRASE.includes('Public') ? 'mainnet' : 'testnet'}:${wallet}:${kind}`
+}
+
+function bytesToHex(bytes: Uint8Array): string {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+function hexToBytes(hex: string): Uint8Array | null {
+  const clean = hex.trim()
+  if (!/^[0-9a-fA-F]{64}$/.test(clean)) return null
+  const out = new Uint8Array(32)
+  for (let i = 0; i < 32; i += 1) {
+    out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16)
+  }
+  return out
+}
+
+export function savePendingCommitEntropy(
+  wallet: string,
+  kind: 'capsule' | 'forge',
+  entropy: Uint8Array,
+): void {
+  try {
+    localStorage.setItem(commitStorageKey(wallet, kind), bytesToHex(entropy))
+  } catch {
+    // Ignore storage quota errors cleanly
+  }
+}
+
+export function loadPendingCommitEntropy(
+  wallet: string,
+  kind: 'capsule' | 'forge',
+): Uint8Array | null {
+  try {
+    const raw = localStorage.getItem(commitStorageKey(wallet, kind))
+    return raw ? hexToBytes(raw) : null
+  } catch {
+    return null
+  }
+}
+
+export function clearPendingCommitEntropy(
+  wallet: string,
+  kind: 'capsule' | 'forge',
+): void {
+  try {
+    localStorage.removeItem(commitStorageKey(wallet, kind))
+  } catch {
+    // Ignore storage errors cleanly
+  }
+}
+
+export async function getPendingCapsuleCommit(ownerAddress: string): Promise<boolean> {
+  if (!ownerAddress || !SOROBITS_CONTRACT_ID) return false
+  try {
+    return await executeWithRpcFailover(async (rpcUrl) => {
+      const client = makeSorobitsClient(rpcUrl)
+      const tx = await client.get_pending_capsule_commit({ user: ownerAddress })
+      return tx.result !== null && tx.result !== undefined
+    })
+  } catch {
+    return false
+  }
+}
+
+export async function getPendingForgeCommit(ownerAddress: string): Promise<boolean> {
+  if (!ownerAddress || !SOROBITS_CONTRACT_ID) return false
+  try {
+    return await executeWithRpcFailover(async (rpcUrl) => {
+      const client = makeSorobitsClient(rpcUrl)
+      const tx = await client.get_pending_forge_commit({ owner: ownerAddress })
+      return tx.result !== null && tx.result !== undefined
+    })
+  } catch {
+    return false
+  }
+}
+
+async function invokeFinalizeExpired(
+  signer: Signer,
+  method: 'finalize_expired_capsule' | 'finalize_expired_forge',
+  kind: 'capsule' | 'forge',
+): Promise<{ tokenId: number; hash?: string }> {
+  const server = new sorobanRpc.Server(RPC_URL)
+  const account = await server.getAccount(signer.address)
+  const contract = new Contract(SOROBITS_CONTRACT_ID)
+  const tx = new TransactionBuilder(account, {
+    fee: String(DEFAULT_SOROBAN_INCLUSION_FEE),
+    networkPassphrase: NETWORK_PASSPHRASE,
+  })
+    .addOperation(contract.call(method, new Address(signer.address).toScVal()))
+    .setTimeout(60)
+    .build()
+  const sim = await server.simulateTransaction(tx)
+  if (!sorobanRpc.Api.isSimulationSuccess(sim)) {
+    throw new Error(
+      (sim as { error?: string }).error ?? `Simulation failed for ${method}`,
+    )
+  }
+  const assembled = sorobanRpc.assembleTransaction(tx, sim).build()
+  const { signedTxXdr } = await signer.signTransaction(assembled.toXDR(), {
+    networkPassphrase: NETWORK_PASSPHRASE,
+    address: signer.address,
+  })
+  const signedTx = TransactionBuilder.fromXDR(signedTxXdr, NETWORK_PASSPHRASE)
+  const sent = await server.sendTransaction(signedTx)
+  if (sent.status === 'ERROR') {
+    throw new Error(`Transaction failed: ${sent.hash}`)
+  }
+  for (let i = 0; i < 20; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    const status = await server.getTransaction(sent.hash)
+    if (status.status === 'SUCCESS') {
+      clearPendingCommitEntropy(signer.address, kind)
+      const raw = status.returnValue ? scValToNative(status.returnValue) : 0
+      return { tokenId: Number(raw ?? 0), hash: sent.hash }
+    }
+    if (status.status === 'FAILED') {
+      throw new Error(`Transaction reverted on-chain: ${sent.hash}`)
+    }
+  }
+  clearPendingCommitEntropy(signer.address, kind)
+  return { tokenId: 0, hash: sent.hash }
+}
+
+export function finalizeExpiredCapsuleOnChain(
+  signer: Signer,
+): Promise<{ tokenId: number; hash?: string }> {
+  return invokeFinalizeExpired(signer, 'finalize_expired_capsule', 'capsule')
+}
+
+export function finalizeExpiredForgeOnChain(
+  signer: Signer,
+): Promise<{ tokenId: number; hash?: string }> {
+  return invokeFinalizeExpired(signer, 'finalize_expired_forge', 'forge')
+}
+
 export async function forgeAscendOnChain(
   signer: Signer,
   burnIdA: number,
@@ -594,7 +741,9 @@ export async function forgeAscendOnChain(
   userEntropy?: Uint8Array,
 ): Promise<{ tokenId: number; hash?: string }> {
   const client = makeSignedSorobitsClient(signer)
-  const entropy = userEntropy ?? randomEntropy32()
+  const stored = !userEntropy ? loadPendingCommitEntropy(signer.address, 'forge') : null
+  const entropy = userEntropy ?? stored ?? randomEntropy32()
+  savePendingCommitEntropy(signer.address, 'forge', entropy)
   const commitHash = await sha256Bytes(entropy)
 
   let commitTx
@@ -642,6 +791,7 @@ export async function forgeAscendOnChain(
     { fee: DEFAULT_SOROBAN_INCLUSION_FEE },
   )
   const sentReveal = await revealTx.signAndSend()
+  clearPendingCommitEntropy(signer.address, 'forge')
   return {
     tokenId: Number(sentReveal.result ?? 0),
     hash: sentReveal.sendTransactionResponse?.hash,
@@ -674,7 +824,9 @@ export async function mintCapsuleOnChain(
   userEntropy?: Uint8Array,
 ): Promise<{ tokenId: number; hash?: string }> {
   const client = makeSignedSorobitsClient(signer)
-  const entropy = userEntropy ?? randomEntropy32()
+  const stored = !userEntropy ? loadPendingCommitEntropy(signer.address, 'capsule') : null
+  const entropy = userEntropy ?? stored ?? randomEntropy32()
+  savePendingCommitEntropy(signer.address, 'capsule', entropy)
   const commitHash = await sha256Bytes(entropy)
 
   let commitTx
@@ -718,6 +870,7 @@ export async function mintCapsuleOnChain(
     { fee: DEFAULT_SOROBAN_INCLUSION_FEE },
   )
   const sentReveal = await revealTx.signAndSend()
+  clearPendingCommitEntropy(signer.address, 'capsule')
   return {
     tokenId: Number(sentReveal.result ?? 0),
     hash: sentReveal.sendTransactionResponse?.hash,

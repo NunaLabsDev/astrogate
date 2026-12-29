@@ -1355,7 +1355,7 @@ describe('Telegram bot views & parsers', () => {
       }),
       env,
     )
-    expect(hijackRes.status).toBe(403)
+    expect(hijackRes.status).toBe(401)
 
     // 4. Resolve by @username and by sub-wallet G... (never leaks encryptedVaultBundle)
     const resolveByName = await handleWorkerRequest(
@@ -1661,7 +1661,7 @@ describe('Telegram bot views & parsers', () => {
     expect(spoofRes.headers.get('Vary')).toBe('Origin')
     expect(spoofRes.headers.get('Strict-Transport-Security')).toContain('max-age=')
 
-    // 2. Legitimate unverified @username link succeeds, and another unverified wallet CANNOT overwrite it (403)
+    // 2. Unverified @username claims are now rejected (401) to prevent username squatting
     const claimMsg = buildTelegramLinkMessage({
       network: 'testnet',
       tgUserId: 0,
@@ -1692,7 +1692,7 @@ describe('Telegram bot views & parsers', () => {
       }),
       env,
     )
-    expect(claimRes.status).toBe(200)
+    expect(claimRes.status).toBe(401)
     expect(claimRes.headers.get('Access-Control-Allow-Origin')).toBe('https://astrogate.pages.dev')
 
     const kpB = Keypair.random()
@@ -1725,7 +1725,7 @@ describe('Telegram bot views & parsers', () => {
       }),
       env,
     )
-    expect(overwriteRes.status).toBe(403)
+    expect(overwriteRes.status).toBe(401)
 
     // 3. Per-IP rate limit on POST /api/v1/logos (10/min -> 11th returns 429)
     const webpBytes = new Uint8Array([
@@ -2085,9 +2085,22 @@ describe('Telegram bot views & parsers', () => {
     )
     expect(pulseBadOrigin.status).toBe(403)
 
-    // Regression: GET /api/v1/wallet/vault honors 24h initData TTL (accepts 600s old, rejects >24h)
-    const init600s = await signInitData(nowSec - 600, { id: 777, first_name: 'Kawsay', username: 'kawsay' })
+    // Regression: GET /api/v1/wallet/vault enforces <= 300s initData TTL (accepts 60s old, rejects 600s old)
+    const init60s = await signInitData(nowSec - 60, { id: 777, first_name: 'Kawsay', username: 'kawsay' })
     const vaultOk = await handleWorkerRequest(
+      new Request('https://astrogate.pages.dev/api/v1/wallet/vault', {
+        method: 'GET',
+        headers: {
+          Origin: 'https://astrogate.pages.dev',
+          'X-Telegram-Init-Data': init60s,
+        },
+      }),
+      env,
+    )
+    expect(vaultOk.status).toBe(200)
+
+    const init600s = await signInitData(nowSec - 600, { id: 777, first_name: 'Kawsay', username: 'kawsay' })
+    const vaultStale = await handleWorkerRequest(
       new Request('https://astrogate.pages.dev/api/v1/wallet/vault', {
         method: 'GET',
         headers: {
@@ -2097,7 +2110,7 @@ describe('Telegram bot views & parsers', () => {
       }),
       env,
     )
-    expect(vaultOk.status).toBe(200)
+    expect(vaultStale.status).toBe(401)
 
     const vaultExpired = await handleWorkerRequest(
       new Request('https://astrogate.pages.dev/api/v1/wallet/vault', {

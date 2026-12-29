@@ -182,6 +182,27 @@ export function curveSellFeeBps(curveXlmNet: bigint): {
 }
 
 /**
+ * Exact minimum gross XLM stroops so that after deducting both `divCeil` fees
+ * (treasury + floor), `net_xlm_to_curve >= targetNetDelta`.
+ */
+function grossForNetStroops(
+  targetNetDelta: bigint,
+  treasuryBps: bigint,
+  floorBps: bigint,
+): bigint {
+  if (targetNetDelta <= 0n) return 0n
+  const totalBps = treasuryBps + floorBps
+  let gross = divCeil(targetNetDelta * 10_000n, 10_000n - totalBps)
+  while (
+    gross - divCeil(gross * treasuryBps, 10_000n) - divCeil(gross * floorBps, 10_000n) <
+    targetNetDelta
+  ) {
+    gross += 1n
+  }
+  return gross
+}
+
+/**
  * Exact gross XLM needed (including current stage buy fee) to cross the next
  * unclaimed checkpoint (`250 XLM` +5K Spark, `500 XLM` +10K Crown, or `1,000 XLM` +25K Grad).
  */
@@ -195,7 +216,7 @@ export function curveNextCheckpointStroops(
   grossXlmNeededStroops: bigint
 } {
   const safeNet = curveXlmNet < 0n ? 0n : curveXlmNet
-  const { totalBps } = curveFeeBpsForOrder(safeNet)
+  const { treasuryBps, floorBps } = curveFeeBpsForOrder(safeNet)
 
   if (safeNet < STAGE_1_XLM_STROOPS && burnMilestoneStage < 1) {
     const delta = STAGE_1_XLM_STROOPS - safeNet
@@ -203,7 +224,7 @@ export function curveNextCheckpointStroops(
       targetXlm: STAGE_1_XLM,
       rewardTokens: SPARK_JACKPOT_TOKENS,
       label: '⚡ Spark Bonus',
-      grossXlmNeededStroops: divCeil(delta * 10_000n, 10_000n - totalBps),
+      grossXlmNeededStroops: grossForNetStroops(delta, treasuryBps, floorBps),
     }
   }
   if (safeNet < STAGE_2_XLM_STROOPS && burnMilestoneStage < 2) {
@@ -212,7 +233,7 @@ export function curveNextCheckpointStroops(
       targetXlm: STAGE_2_XLM,
       rewardTokens: CROWN_JACKPOT_TOKENS,
       label: '👑 King Crown',
-      grossXlmNeededStroops: divCeil(delta * 10_000n, 10_000n - totalBps),
+      grossXlmNeededStroops: grossForNetStroops(delta, treasuryBps, floorBps),
     }
   }
   const delta =
@@ -223,8 +244,7 @@ export function curveNextCheckpointStroops(
     targetXlm: GRADUATION_TARGET_XLM,
     rewardTokens: GRADUATION_JACKPOT_TOKENS,
     label: '🏆 Graduation Jackpot',
-    grossXlmNeededStroops:
-      delta > 0n ? divCeil(delta * 10_000n, 10_000n - totalBps) : 0n,
+    grossXlmNeededStroops: grossForNetStroops(delta, treasuryBps, floorBps),
   }
 }
 
@@ -331,8 +351,8 @@ export function curveMaxBuyXlmStroops(curveXlmNet: bigint): bigint {
       ? CURVE_REAL_XLM_GOAL_STROOPS - safeNet
       : 0n
   if (remaining <= 0n) return 0n
-  const { totalBps } = curveFeeBpsForOrder(safeNet)
-  return divCeil(remaining * 10_000n, 10_000n - totalBps)
+  const { treasuryBps, floorBps } = curveFeeBpsForOrder(safeNet)
+  return grossForNetStroops(remaining, treasuryBps, floorBps)
 }
 
 export function curveVirtualReserves(
@@ -371,8 +391,8 @@ export function localCurveQuoteBuy(
   if (remainingToGoalXlm <= 0n || remainingCurveTokens <= 0n) return null
 
   const { treasuryBps, floorBps, totalBps } = curveFeeBpsForOrder(curveXlmNet)
-  const treasuryFeeFull = (maxXlmIn * treasuryBps) / 10_000n
-  const floorBonusFull = (maxXlmIn * floorBps) / 10_000n
+  const treasuryFeeFull = divCeil(maxXlmIn * treasuryBps, 10_000n)
+  const floorBonusFull = divCeil(maxXlmIn * floorBps, 10_000n)
   const netFull = maxXlmIn - treasuryFeeFull - floorBonusFull
 
   if (netFull >= remainingToGoalXlm) {
@@ -441,8 +461,8 @@ export function localCurveQuoteSell(
   if (grossXlmOut <= 0n || grossXlmOut > curveXlmNet) return null
 
   const { treasuryBps, floorBps, totalBps } = curveSellFeeBps(curveXlmNet)
-  const treasuryFee = (grossXlmOut * treasuryBps) / 10_000n
-  const floorBonus = (grossXlmOut * floorBps) / 10_000n
+  const treasuryFee = divCeil(grossXlmOut * treasuryBps, 10_000n)
+  const floorBonus = divCeil(grossXlmOut * floorBps, 10_000n)
   const netXlmOut = grossXlmOut - treasuryFee - floorBonus
   if (netXlmOut <= 0n) return null
 

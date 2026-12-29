@@ -27,7 +27,7 @@ export async function safeSecretEquals(
 export async function verifyTelegramInitData(
   initData: string,
   botToken: string,
-  maxAgeSeconds = 86_400,
+  maxAgeSeconds = 300,
   nowSeconds = Math.floor(Date.now() / 1000),
 ): Promise<boolean> {
   if (!initData || !botToken) return false
@@ -37,6 +37,7 @@ export async function verifyTelegramInitData(
 
   const authDate = Number(params.get('auth_date') ?? '0')
   if (!Number.isFinite(authDate) || authDate <= 0) return false
+  if (authDate > nowSeconds + 60) return false
   if (nowSeconds - authDate > maxAgeSeconds) return false
 
   const pairs: string[] = []

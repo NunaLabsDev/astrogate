@@ -392,7 +392,7 @@ export function SwapCard({
 
       let celebration: CurveRewardCelebration | undefined
       if (isBondingCurve && isBuy && preCurve) {
-        const eligible = preCurve.burn_vault_remaining === 0n
+        const eligible = preCurve.burn_vault_remaining === 0n && actualIn >= 100_000_000n
         const postNetXlm = didGraduate
           ? CURVE_REAL_XLM_GOAL_STROOPS
           : preCurve.curve_xlm_net + netToCurve

@@ -34,9 +34,9 @@ const FEATURE_CARDS = [
   },
   {
     icon: '🔐',
-    title: 'Biometric + CloudStorage Wallet',
+    title: 'AstroWallet (@AstroID) SSO',
     description:
-      'Non-custodial hot wallet encrypted inside Telegram CloudStorage with Face ID / Fingerprint + PIN unlock.',
+      'Non-custodial signing delegated to AstroWallet inside Telegram with PIN/passphrase baseline and optional device biometrics.',
   },
 ] as const
 
@@ -53,8 +53,8 @@ const PREVIEW_CARDS = [
   },
   {
     src: '/telegram/wallet-quests-card.png',
-    alt: 'AstroGate Biometric Wallet & Season-1 Quests Preview',
-    label: 'Biometric Vault & Season-1 Quests',
+    alt: 'AstroGate AstroWallet SSO & Season-1 Quests Preview',
+    label: 'AstroID Clear-Sign & Season-1 Quests',
   },
 ] as const
 
@@ -174,7 +174,7 @@ export function TelegramLandingGate({
 
             <p className="max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed">
               AstroGate&apos;s trading terminal, 7 XLM fair launchpad, and
-              biometric CloudStorage wallet run strictly inside Telegram Mini
+              AstroWallet Clear-Sign SSO run strictly inside Telegram Mini
               App to keep keys isolated and eliminate browser phishing.
             </p>
 
