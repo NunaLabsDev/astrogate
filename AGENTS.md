@@ -11,7 +11,7 @@ Launchpad + AMM + Sorobits SEP-50 collectibles on **Stellar / Soroban Testnet**.
 2. **Wallet = Identity**: Ed25519 wallet signatures only; no JWTs, sessions, or user auth backend.
 3. **Network-First Data**: Read balances, reserves, and events directly from Soroban RPC / Horizon; user flows must never depend on local Postgres/Redis (optional dev-only).
 4. **Testnet-Only Safety**: Default to Stellar Testnet. Demo accounts use disposable Friendbot keys in `localStorage`. Never commit `.secrets/`, `.env*`, or `S...` seeds; never treat testnet code as mainnet-audited.
-5. **Telegram 100% EN + Internal Links**: `@AstroGateSorobanBot`, `@AstroSoroban`, and `@AstroGateFeed` must stay strictly English and use internal `https://t.me/AstroGateSorobanBot?start=...` links (never `https://astrogate.pages.dev/...` in chats/buttons, so `Telegram.WebApp.CloudStorage` stays intact). Automated alerts broadcast ONLY to `@AstroGateFeed` (`community: false`).
+5. **Telegram 100% EN + Internal Links**: `@AstroGateSorobanBot`, `@AstroNunaCommunity`, and `@AstroGateFeed` must stay strictly English and use internal `https://t.me/AstroGateSorobanBot?start=...` links (never `https://astrogate.pages.dev/...` in chats/buttons, so `Telegram.WebApp.CloudStorage` stays intact). Automated alerts broadcast ONLY to `@AstroGateFeed` (`community: false`).
 6. **Contract / Frontend Parity**: Keep `contracts/launchpad/src/contract.rs` 1:1 with `frontend/src/lib/tokenomics.ts` and `curve-math.ts`.
 7. **No Sleep Loops**: Never use `sleep` polling for builds or background jobs; run background + single-shot verification (`pgrep`, `ls`, `curl`).
 
@@ -24,6 +24,7 @@ Launchpad + AMM + Sorobits SEP-50 collectibles on **Stellar / Soroban Testnet**.
 - **Frontend & Worker (`cd frontend`)**:
   - `npm run dev` *(:5173)* · `npx tsc --noEmit -p tsconfig.worker.json`
   - `npm run check` *(build + `oxlint` + `vitest` + `smoke:render` + `verify:pwa` + `check:csp`)*
+  - From root: `npm --prefix frontend run check && npx --prefix frontend tsc -p frontend/tsconfig.worker.json --noEmit`
   - `npm run bindings` · `npm run mcp` *(local read-only stdio MCP)*
 - **Live Testnet Checks (`cd frontend`)**:
   - No secret needed: `npm run verify:discovery` · `npm run verify:token-events` · `npm run verify:demo`
