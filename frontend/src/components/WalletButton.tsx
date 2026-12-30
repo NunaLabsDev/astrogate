@@ -6,6 +6,14 @@ import { NETWORK_NAME } from '../lib/network'
 import { toast } from '../lib/toast'
 import { AccountSwitcherDrawer } from './AccountSwitcherDrawer'
 
+function formatCompactXlm(balance: number): string {
+  if (balance >= 10_000) {
+    const compact = (balance / 1000).toFixed(1)
+    return `${compact.endsWith('.0') ? compact.slice(0, -2) : compact}k XLM`
+  }
+  return `${balance.toLocaleString('en-US', { maximumFractionDigits: 1 })} XLM`
+}
+
 export function WalletButton() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const {
@@ -47,7 +55,7 @@ export function WalletButton() {
         <div className="flex flex-nowrap items-center gap-1.5">
           <span
             title={`Connected to Stellar ${NETWORK_NAME}`}
-            className={`hidden sm:inline-flex items-center px-2.5 py-1 text-[10px] uppercase tracking-wide ${
+            className={`hidden lg:inline-flex items-center px-2.5 py-1 text-[10px] uppercase tracking-wide ${
               NETWORK_NAME === 'mainnet'
                 ? 'rounded-full border border-emerald-400/45 bg-emerald-500/15 font-bold text-emerald-200'
                 : 'astro-pill-gold'
@@ -67,7 +75,7 @@ export function WalletButton() {
             <span className="max-w-[96px] sm:max-w-[140px] truncate">{activeLabel}</span>
             {xlmBalance.data !== undefined ? (
               <span className="hidden sm:inline text-[#F5C928] tabular-nums whitespace-nowrap">
-                · {xlmBalance.data.toLocaleString('en-US', { maximumFractionDigits: 1 })} XLM
+                · {formatCompactXlm(xlmBalance.data)}
               </span>
             ) : null}
             <span aria-hidden="true" className="text-[11px] opacity-80">

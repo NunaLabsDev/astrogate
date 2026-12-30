@@ -674,10 +674,8 @@ export function SorobitsPage() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F8FAFF]">
               Sorobits (<span className="font-mono text-[#F5C928]">SBIT</span>)
             </h1>
-            <p className="text-sm text-[#A58BE0]/90 leading-relaxed">
-              Claim a free starter pilot, open 7 XLM Mystery Capsules, and fuse 2
-              Sorobits into rarer generations — every trait and pixel lives
-              permanently on Stellar.
+            <p className="text-sm text-[#C8CBE8]/80 leading-relaxed">
+              Claim free. Open capsules. Fuse rarer generations.
             </p>
           </div>
 
@@ -753,9 +751,8 @@ export function SorobitsPage() {
               <p className="text-base font-bold text-[#F8FAFF]">
                 🎁 Claim Free Sorobit
               </p>
-              <p className="text-xs text-[#A58BE0]/85 leading-snug">
-                Your permanent pilot passport. Grows XP and upgrades its Shield
-                as you explore AstroGate.
+              <p className="text-xs text-[#C8CBE8]/75 leading-snug">
+                Free pilot passport that earns XP.
               </p>
             </div>
             {publicKey ? (
@@ -813,9 +810,8 @@ export function SorobitsPage() {
               <p className="text-base font-bold text-[#F8FAFF]">
                 🎲 Mint Mystery Capsule
               </p>
-              <p className="text-xs text-[#A58BE0]/85 leading-snug">
-                Summon a tradeable random Sorobit. Unlock more capsule slots by
-                trading or forging.
+              <p className="text-xs text-[#C8CBE8]/75 leading-snug">
+                Random tradeable Sorobit.
               </p>
             </div>
             {publicKey ? (
@@ -859,9 +855,8 @@ export function SorobitsPage() {
               <p className="text-base font-bold text-[#F8FAFF]">
                 ⚒️ Forge Next Generation
               </p>
-              <p className="text-xs text-[#A58BE0]/85 leading-snug">
-                Fuse 2 tradeable Sorobits into a rarer Gen+1 pilot (+500 XP, +1
-                Shield Tier &amp; frees 1 slot).
+              <p className="text-xs text-[#C8CBE8]/75 leading-snug">
+                Fuse 2 → 1 rarer Gen+1 (+500 XP).
               </p>
             </div>
             {tradeableOwned.length >= 2 ? (
@@ -933,20 +928,21 @@ export function SorobitsPage() {
           </div>
         </div>
 
-        {/* Sync XP Clarity Strip */}
-        <div className="rounded-xl border border-[#A58BE0]/25 bg-[#8050C8]/15 px-3.5 py-2.5 text-xs text-[#F8FAFF]/90 flex flex-wrap items-center justify-between gap-2">
-          <span>
-            <strong className="text-[#F5C928]">⚡ What is Sync XP?</strong>{' '}
-            It connects on-chain to the AstroGate Launchpad and converts your
-            token launches, swaps &amp; shouts into Sorobit XP and Shield frame
-            upgrades.
-          </span>
-          {inspectedAddress ? (
-            <span className="font-mono text-[11px] tabular-nums text-[#A58BE0]">
-              Wallet Activity XP: {livePilotXp} XP
-            </span>
-          ) : null}
-        </div>
+        {/* Sync XP Clarity Strip (collapsible progressive disclosure) */}
+        <details className="rounded-xl border border-[#A58BE0]/25 bg-[#8050C8]/15 px-3.5 text-xs text-[#F8FAFF]/90">
+          <summary className="flex min-h-[44px] cursor-pointer select-none flex-wrap items-center justify-between gap-2 py-2">
+            <span className="font-bold text-[#F5C928]">⚡ What is Sync XP?</span>
+            {inspectedAddress ? (
+              <span className="rounded-full border border-[#A58BE0]/30 bg-[#0B1433]/70 px-2.5 py-0.5 font-mono text-[11px] tabular-nums text-[#C8CBE8]">
+                {livePilotXp} XP
+              </span>
+            ) : null}
+          </summary>
+          <p className="pb-3 text-[#C8CBE8]/85 leading-relaxed">
+            Connects on-chain to the AstroGate Launchpad to turn your launches,
+            swaps &amp; shouts into Sorobit XP and Shield frame upgrades.
+          </p>
+        </details>
 
         {/* Wallet / Address Lookup */}
         <div className="flex flex-wrap gap-2">

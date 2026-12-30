@@ -735,13 +735,12 @@ export function SwapCard({
                     className="inline-flex min-h-[44px] items-center rounded-xl border border-[#A58BE0]/45 bg-[#8050C8]/25 px-3 py-1.5 text-xs font-bold tabular-nums text-[#F8FAFF] hover:bg-[#8050C8]/40 transition-colors"
                     title={`Break ${nextCheckpoint.targetXlm} XLM checkpoint & escrow +${nextCheckpoint.rewardTokens.toLocaleString('en-US')} ${tokenSymbol} until graduation`}
                   >
-                    {nextCheckpoint.targetXlm === 250 ? '⚡' : '👑'} Win +
-                    {(nextCheckpoint.rewardTokens / 1000).toFixed(0)}K at{' '}
-                    {nextCheckpoint.targetXlm} XLM (
+                    {nextCheckpoint.targetXlm === 250 ? '⚡' : '👑'} +
+                    {(nextCheckpoint.rewardTokens / 1000).toFixed(0)}K ·{' '}
                     {Number(
                       formatAmount(nextCheckpoint.grossXlmNeededStroops, XLM_DECIMALS),
                     ).toFixed(1)}{' '}
-                    XLM)
+                    XLM
                   </button>
                 ) : null}
                 {maxBuyStroops !== null && maxBuyStroops > 0n ? (
@@ -755,7 +754,7 @@ export function SwapCard({
                     className="inline-flex min-h-[44px] items-center rounded-xl border border-[#F5C928]/55 bg-[#F5C928]/15 px-3 py-1.5 text-xs font-bold tabular-nums text-[#F5C928] hover:bg-[#F5C928]/25 transition-colors"
                     title={`Buy exact remaining curve & win +${GRADUATION_JACKPOT_TOKENS.toLocaleString('en-US')} ${tokenSymbol} jackpot`}
                   >
-                    🎓 Graduate +25K ({Number(formatAmount(maxBuyStroops, XLM_DECIMALS)).toFixed(1)} XLM)
+                    🎓 +25K · {Number(formatAmount(maxBuyStroops, XLM_DECIMALS)).toFixed(1)} XLM
                   </button>
                 ) : null}
               </>
@@ -955,7 +954,7 @@ export function SwapCard({
         <div>
           {isBondingCurve && !isBuy ? (
             <p className="mb-2 rounded-xl border border-[#F5C928]/35 bg-[#F5C928]/10 px-3 py-2 text-xs text-[#F8FAFF]">
-              ⚠️ Selling on the bonding curve forfeits any unclaimed pre-graduation checkpoint jackpot (F3-2B rule).
+              ⚠️ Curve sells forfeit unclaimed checkpoint jackpots.
             </p>
           ) : null}
           {isBuy && publicKey && xlmBase !== undefined && effectiveAmountIn > xlmBase ? (
@@ -1025,8 +1024,7 @@ export function SwapCard({
                     : `💰 Quick Sell ${tokenSymbol} for XLM`}
             </button>
           )}
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#C8CBE8]/75 tabular-nums">
-            <span>Slippage: {slippage}%</span>
+          <div className="mt-2.5 flex flex-wrap items-center justify-end gap-2 text-xs tabular-nums">
             <span className="text-emerald-400 font-medium">
               {isBondingCurve && stageInfo
                 ? isBuy

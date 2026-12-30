@@ -38,8 +38,8 @@ export function SorobitsQuestsSection({
             <h3 className="text-sm font-semibold text-[#F8FAFF]">
               ✨ Bonus Milestone Sorobits
             </h3>
-            <p className="text-xs text-[#A58BE0]/80">
-              Earn extra free on-chain Sorobits automatically as you launch and trade on AstroGate.
+            <p className="text-xs text-[#C8CBE8]/75">
+              Unlocked automatically as you trade.
             </p>
           </div>
           <Link
@@ -163,33 +163,41 @@ export function SorobitsPendingCommitBanner({
 export function SorobitsRealmsSection() {
   return (
     <section className="liquid-glass-card rounded-2xl p-4 sm:p-6">
-      <h2 className="text-lg font-semibold text-[#F8FAFF]">
-        ✨ 7 Cosmic Realms (Collector Lore)
-      </h2>
-      <p className="mt-1 text-xs text-[#A58BE0]/80">
-        Every Sorobit belongs to one of seven timeless Stellar realms — shaping its starlight palette, rare gear, and destiny in the cosmos.
-      </p>
+      <details>
+        <summary className="flex min-h-[44px] cursor-pointer select-none items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold text-[#F8FAFF]">
+            ✨ 7 Cosmic Realms
+          </h2>
+          <span className="rounded-full border border-[#A58BE0]/30 bg-[#0B1433]/75 px-2.5 py-0.5 font-mono text-[11px] tabular-nums text-[#C8CBE8]">
+            7 realms
+          </span>
+        </summary>
 
-      <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
-        {COSMIC_REALMS.map((realm) => (
-          <div
-            key={realm.name}
-            className={`rounded-xl border bg-gradient-to-br p-3 ${realm.accent}`}
-          >
-            <p className={`text-xs font-bold ${realm.badge}`}>{realm.name}</p>
-            <p className="mt-0.5 text-[11px] font-medium text-[#F8FAFF]/90">
-              {realm.tagline}
-            </p>
-            <p className="mt-1.5 text-[11px] text-[#A58BE0]/85 leading-snug">
-              {realm.description}
-            </p>
-          </div>
-        ))}
-      </div>
+        <p className="mt-2 text-xs text-[#C8CBE8]/75">
+          Every Sorobit belongs to one of seven Stellar realms — shaping its palette and rare gear.
+        </p>
 
-      <p className="mt-4 font-mono text-[11px] text-[#A58BE0]/70 break-all">
-        Sorobits Contract: {SOROBITS_CONTRACT_ID} · WASM: {SOROBITS_WASM_HASH}
-      </p>
+        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+          {COSMIC_REALMS.map((realm) => (
+            <div
+              key={realm.name}
+              className={`rounded-xl border bg-gradient-to-br p-3 ${realm.accent}`}
+            >
+              <p className={`text-xs font-bold ${realm.badge}`}>{realm.name}</p>
+              <p className="mt-0.5 text-[11px] font-medium text-[#F8FAFF]/90">
+                {realm.tagline}
+              </p>
+              <p className="mt-1.5 text-[11px] text-[#C8CBE8]/80 leading-snug">
+                {realm.description}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <p className="mt-4 font-mono text-[11px] text-[#A58BE0]/70 break-all">
+          Sorobits Contract: {SOROBITS_CONTRACT_ID} · WASM: {SOROBITS_WASM_HASH}
+        </p>
+      </details>
     </section>
   )
 }

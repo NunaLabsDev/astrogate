@@ -185,9 +185,9 @@ export function DocsPage() {
   }, [])
 
   return (
-    <div className="space-y-6">
-      {/* Hero Header */}
-      <section className="liquid-glass-card rounded-3xl p-5 sm:p-7 space-y-4">
+    <div className="space-y-4">
+      {/* Compact Hero Header */}
+      <section className="liquid-glass-card rounded-3xl p-5 sm:p-6 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-950/40 px-3 py-1 text-xs font-semibold text-emerald-300">
@@ -198,9 +198,8 @@ export function DocsPage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#F8FAFF]">
               AstroGate Developer, Audit &amp; Protocol Hub
             </h1>
-            <p className="max-w-3xl text-sm text-[#A58BE0]/90 leading-relaxed">
-              Understand every mechanism on-chain, inspect hardened security invariants, connect autonomous AI agents via{' '}
-              <strong className="text-[#F5C928]">MCP</strong> or <strong className="text-[#F5C928]">REST API</strong>, and verify contracts directly on Stellar Soroban.
+            <p className="max-w-2xl text-sm text-[#C8CBE8]/80">
+              Protocol mechanics, security controls, REST API, MCP &amp; verified contracts.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -208,7 +207,7 @@ export function DocsPage() {
               href={GITHUB_ORG_URL}
               target="_blank"
               rel="noreferrer"
-              className="astro-cta-primary px-4 py-2 text-xs"
+              className="astro-cta-primary min-h-[44px] px-4 py-2 text-xs"
             >
               Open Source (NunaLabs) ↗
             </a>
@@ -231,175 +230,197 @@ export function DocsPage() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#F5C928]/35 bg-[#F5C928]/10 px-4 py-3 text-xs text-[#F8FAFF]/90">
-          <strong className="text-[#F5C928]">Audit Transparency:</strong> All contracts, client crypto modules, and Worker endpoints have undergone internal security hardening and automated Rust + Vitest test suites. External third-party audit is pending prior to Mainnet deployment — currently active on <strong>Stellar Testnet</strong>.
-        </div>
+        <p className="rounded-xl border border-[#F5C928]/35 bg-[#F5C928]/10 px-3.5 py-2 text-xs text-[#F8FAFF]/90">
+          <strong className="text-[#F5C928]">Testnet Status:</strong> Internal audits &amp; automated tests passing; external audit pending before Mainnet.
+        </p>
       </section>
 
-      {/* How the System Works (For Everyday Users & Traders) */}
-      <section className="liquid-glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+      {/* Section 1: Always-visible crisp 4-step lifecycle */}
+      <section className="liquid-glass-card rounded-3xl p-5 sm:p-6 space-y-3">
         <div>
           <h2 className="text-lg sm:text-xl font-bold text-[#F8FAFF]">
             1. How AstroGate Fair-Flywheel v4.5 Works
           </h2>
-          <p className="text-xs sm:text-sm text-[#A58BE0]/80">
-            End-to-end lifecycle from atomic token creation to 7-year time-locked Soroswap liquidity.
+          <p className="text-xs sm:text-sm text-[#C8CBE8]/75">
+            Launch → Bonding Curve → Soroswap Graduation → Flywheel.
           </p>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="metric-tile rounded-2xl p-4 space-y-1.5">
-            <span className="text-xs font-mono font-bold text-[#A58BE0]">STEP 1 · LAUNCH</span>
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="metric-tile rounded-2xl p-3.5 space-y-1">
+            <span className="text-[11px] font-mono font-bold text-[#A58BE0]">STEP 1 · LAUNCH</span>
             <h3 className="text-sm font-bold text-[#F8FAFF]">Atomic Fair Mint</h3>
-            <p className="text-xs text-[#A58BE0]/85 leading-relaxed">
-              10,000,000 fixed supply minted with immediate <code className="text-[#F5C928]">renounce_ownership()</code>. Creation costs 7 XLM + minimum 2 XLM initial curve seed (locked until graduation, 7d stalled rescue, or 30d closed refund).
+            <p className="text-xs text-[#C8CBE8]/80 tabular-nums">
+              10M supply · 7 XLM fee · renounced.
             </p>
           </div>
-          <div className="metric-tile rounded-2xl p-4 space-y-1.5">
-            <span className="text-xs font-mono font-bold text-emerald-400">STEP 2 · BONDING CURVE</span>
+          <div className="metric-tile rounded-2xl p-3.5 space-y-1">
+            <span className="text-[11px] font-mono font-bold text-emerald-400">STEP 2 · CURVE</span>
             <h3 className="text-sm font-bold text-[#F8FAFF]">66% Virtual Curve</h3>
-            <p className="text-xs text-[#A58BE0]/85 leading-relaxed">
-              6.6M tokens trade along a 1,000 vXLM → 1,000 XLM curve (4.00× range). Soft 3-stage buy fees (0.30% → 0.50% → 0.25%), gentle sell fees (1.20% → 1.80% → 1.50%), escrowed +5K Spark at 250 XLM, escrowed +10K Crown at 500 XLM, and P2P transfers locked until graduation.
+            <p className="text-xs text-[#C8CBE8]/80 tabular-nums">
+              1,000 XLM goal · +5K / +10K jackpots.
             </p>
           </div>
-          <div className="metric-tile rounded-2xl p-4 space-y-1.5">
-            <span className="text-xs font-mono font-bold text-[#F5C928]">STEP 3 · GRADUATION</span>
-            <h3 className="text-sm font-bold text-[#F8FAFF]">33% DEX + 25K Jackpot + 7Y Lock</h3>
-            <p className="text-xs text-[#A58BE0]/85 leading-relaxed">
-              At 1,000 real XLM, 3.3M tokens + 1,000 XLM seed Soroswap (0% price cliff) with LP locked in-contract for 7 years, the final buyer wins +25K &amp; unlocks escrowed checkpoint jackpots (40K total), 0.30% goes to ecosystem treasury, and P2P transfers unlock.
+          <div className="metric-tile rounded-2xl p-3.5 space-y-1">
+            <span className="text-[11px] font-mono font-bold text-[#F5C928]">STEP 3 · GRADUATE</span>
+            <h3 className="text-sm font-bold text-[#F8FAFF]">33% DEX + 7Y Lock</h3>
+            <p className="text-xs text-[#C8CBE8]/80 tabular-nums">
+              Soroswap pool · +25K jackpot · P2P live.
             </p>
           </div>
-          <div className="metric-tile rounded-2xl p-4 space-y-1.5">
-            <span className="text-xs font-mono font-bold text-[#F15A24]">STEP 4 · FLYWHEEL</span>
-            <h3 className="text-sm font-bold text-[#F8FAFF]">Organic Burns &amp; Vesting</h3>
-            <p className="text-xs text-[#A58BE0]/85 leading-relaxed">
-              Zero idle burn waste: real supply burns via chunked DEX buybacks (min(0.25% pool, 0.8000000 XLM) cap / 300s cooldown / 2% keeper XLM rebate) and Burn-to-Chat shouts. Creators vest 0.3% (30K tokens) over 15 days.
+          <div className="metric-tile rounded-2xl p-3.5 space-y-1">
+            <span className="text-[11px] font-mono font-bold text-[#F15A24]">STEP 4 · FLYWHEEL</span>
+            <h3 className="text-sm font-bold text-[#F8FAFF]">Burns &amp; Vesting</h3>
+            <p className="text-xs text-[#C8CBE8]/80 tabular-nums">
+              Buyback burns · 0.3% 15d creator vest.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Audited Security Controls */}
-      <section className="liquid-glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold text-[#F8FAFF]">
-              2. Security Hardening &amp; Audited Invariants
-            </h2>
-            <p className="text-xs sm:text-sm text-[#A58BE0]/80">
-              Every issue identified during internal full-stack security reviews and verified by automated tests.
-            </p>
-          </div>
-          <Link
-            to="/market"
-            className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#F5C928] hover:underline"
-          >
-            Inspect live tokens →
-          </Link>
-        </div>
-
-        <div className="grid gap-3 md:grid-cols-2">
-          {AUDITED_CONTROLS.map((item) => (
-            <div
-              key={item.title}
-              className="rounded-2xl border border-[#A58BE0]/20 bg-[#0B1433]/80 p-4 space-y-1.5"
-            >
-              <span className="inline-block rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
-                {item.badge}
-              </span>
-              <h3 className="text-sm font-bold text-[#F8FAFF]">{item.title}</h3>
-              <p className="text-xs text-[#A58BE0]/85 leading-relaxed">{item.detail}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Stellar & Soroban Best Practices */}
-      <section className="liquid-glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold text-[#F8FAFF]">
-              3. Stellar &amp; Soroban Engineering Best Practices
-            </h2>
-            <p className="text-xs sm:text-sm text-[#A58BE0]/80">
-              Aligned with official{' '}
-              <a
-                href="https://developers.stellar.org/"
-                target="_blank"
-                rel="noreferrer"
-                className="text-[#F5C928] underline underline-offset-2"
-              >
-                developers.stellar.org
-              </a>{' '}
-              guidelines for resilient dApps.
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-3 md:grid-cols-2">
-          {STELLAR_PRACTICES.map((p) => (
-            <div
-              key={p.title}
-              className="rounded-2xl border border-[#A58BE0]/20 bg-[#0B1433]/80 p-4 space-y-1"
-            >
-              <h3 className="text-sm font-semibold text-[#F5C928]">{p.title}</h3>
-              <p className="text-xs text-[#A58BE0]/85 leading-relaxed">{p.body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Public REST API, MCP Server & TypeScript SDK */}
-      <section className="liquid-glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-        <div>
+      {/* Section 2: Audited Security Controls (collapsible) */}
+      <details className="liquid-glass-card rounded-3xl px-5 py-3 sm:px-6">
+        <summary className="flex min-h-[44px] cursor-pointer select-none flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg sm:text-xl font-bold text-[#F8FAFF]">
-            4. Public Read-Only REST API, MCP Server &amp; SDK
+            2. Security Hardening &amp; Audited Invariants
           </h2>
-          <p className="text-xs sm:text-sm text-[#A58BE0]/80">
-            Zero-auth endpoints for explorers, trading bots, AI auditors, and MCP-compatible IDEs.
+          <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-emerald-300">
+            6 controls
+          </span>
+        </summary>
+
+        <div className="pt-3 pb-2 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs sm:text-sm text-[#C8CBE8]/75">
+              Hardened invariants verified by automated Rust &amp; Vitest suites.
+            </p>
+            <Link
+              to="/market"
+              className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#F5C928] hover:underline"
+            >
+              Inspect live tokens →
+            </Link>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-2">
+            {AUDITED_CONTROLS.map((item) => (
+              <div
+                key={item.title}
+                className="rounded-2xl border border-[#A58BE0]/20 bg-[#0B1433]/80 p-4 space-y-1.5"
+              >
+                <span className="inline-block rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+                  {item.badge}
+                </span>
+                <h3 className="text-sm font-bold text-[#F8FAFF]">{item.title}</h3>
+                <p className="text-xs text-[#C8CBE8]/80 leading-relaxed">{item.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </details>
+
+      {/* Section 3: Stellar & Soroban Best Practices (collapsible) */}
+      <details className="liquid-glass-card rounded-3xl px-5 py-3 sm:px-6">
+        <summary className="flex min-h-[44px] cursor-pointer select-none flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg sm:text-xl font-bold text-[#F8FAFF]">
+            3. Stellar &amp; Soroban Best Practices
+          </h2>
+          <span className="rounded-full border border-[#A58BE0]/30 bg-[#8050C8]/20 px-3 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[#C8CBE8]">
+            4 practices
+          </span>
+        </summary>
+
+        <div className="pt-3 pb-2 space-y-3">
+          <p className="text-xs sm:text-sm text-[#C8CBE8]/75">
+            Aligned with official{' '}
+            <a
+              href="https://developers.stellar.org/"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[#F5C928] underline underline-offset-2"
+            >
+              developers.stellar.org
+            </a>{' '}
+            guidelines for resilient dApps.
           </p>
-        </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-[#A58BE0]/20 bg-[#0B1433]/85">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#A58BE0]/20 text-[#A58BE0]/85">
-              <tr>
-                <th className="px-3.5 py-2.5 font-mono">Method</th>
-                <th className="px-3.5 py-2.5 font-mono">Endpoint</th>
-                <th className="px-3.5 py-2.5">Description</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#A58BE0]/15">
-              {API_ENDPOINTS.map((ep) => (
-                <tr key={ep.path}>
-                  <td className="px-3.5 py-2.5 font-mono font-bold text-emerald-300">
-                    {ep.method}
-                  </td>
-                  <td className="px-3.5 py-2.5 font-mono text-[#F5C928] break-all">
-                    {ep.path}
-                  </td>
-                  <td className="px-3.5 py-2.5 text-[#F8FAFF]/85">{ep.desc}</td>
+          <div className="grid gap-3 md:grid-cols-2">
+            {STELLAR_PRACTICES.map((p) => (
+              <div
+                key={p.title}
+                className="rounded-2xl border border-[#A58BE0]/20 bg-[#0B1433]/80 p-4 space-y-1"
+              >
+                <h3 className="text-sm font-semibold text-[#F5C928]">{p.title}</h3>
+                <p className="text-xs text-[#C8CBE8]/80 leading-relaxed">{p.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </details>
+
+      {/* Section 4: Public REST API, MCP Server & SDK (collapsible) */}
+      <details className="liquid-glass-card rounded-3xl px-5 py-3 sm:px-6">
+        <summary className="flex min-h-[44px] cursor-pointer select-none flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg sm:text-xl font-bold text-[#F8FAFF]">
+            4. REST API, MCP &amp; SDK
+          </h2>
+          <span className="rounded-full border border-[#F5C928]/35 bg-[#F5C928]/15 px-3 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[#F5C928]">
+            10 endpoints + MCP/SDK
+          </span>
+        </summary>
+
+        <div className="pt-3 pb-2 space-y-4">
+          <p className="text-xs sm:text-sm text-[#C8CBE8]/75">
+            Zero-auth endpoints for explorers, bots, AI auditors, and MCP clients.
+          </p>
+
+          <div className="overflow-x-auto rounded-2xl border border-[#A58BE0]/20 bg-[#0B1433]/85">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[#A58BE0]/20 text-[#C8CBE8]/80">
+                <tr>
+                  <th className="px-3.5 py-2.5 font-mono">Method</th>
+                  <th className="px-3.5 py-2.5 font-mono">Endpoint</th>
+                  <th className="px-3.5 py-2.5">Description</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-[#A58BE0]/15">
+                {API_ENDPOINTS.map((ep) => (
+                  <tr key={ep.path}>
+                    <td className="px-3.5 py-2.5 font-mono font-bold text-emerald-300">
+                      {ep.method}
+                    </td>
+                    <td className="px-3.5 py-2.5 font-mono text-[#F5C928] break-all">
+                      {ep.path}
+                    </td>
+                    <td className="px-3.5 py-2.5 text-[#F8FAFF]/85">{ep.desc}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-        <div className="grid gap-4 lg:grid-cols-2">
-          <CopySnippet
-            title="MCP Server Config (Claude Desktop / Cursor / Antigravity)"
-            code={MCP_CONFIG_SNIPPET}
-          />
-          <CopySnippet title="@astrogate/sdk (frontend/src/sdk/index.ts)" code={SDK_SNIPPET} />
+          <div className="grid gap-4 lg:grid-cols-2">
+            <CopySnippet
+              title="MCP Server Config (Claude Desktop / Cursor / Antigravity)"
+              code={MCP_CONFIG_SNIPPET}
+            />
+            <CopySnippet title="@astrogate/sdk (frontend/src/sdk/index.ts)" code={SDK_SNIPPET} />
+          </div>
         </div>
-      </section>
+      </details>
 
-      {/* Verified On-Chain Addresses */}
-      <section className="liquid-glass-card rounded-3xl p-5 sm:p-6 space-y-3">
-        <h2 className="text-lg font-bold text-[#F8FAFF]">
-          5. Verified Contract &amp; Network Registry ({NETWORK_NAME})
-        </h2>
-        <div className="grid gap-2 text-xs font-mono">
+      {/* Section 5: Verified On-Chain Addresses (collapsible) */}
+      <details className="liquid-glass-card rounded-3xl px-5 py-3 sm:px-6">
+        <summary className="flex min-h-[44px] cursor-pointer select-none flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg sm:text-xl font-bold text-[#F8FAFF]">
+            5. Verified Contract Registry ({NETWORK_NAME})
+          </h2>
+          <span className="rounded-full border border-[#A58BE0]/30 bg-[#0B1433]/75 px-3 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[#C8CBE8]">
+            10 addresses
+          </span>
+        </summary>
+
+        <div className="pt-3 pb-2 grid gap-2 text-xs font-mono">
           {[
             ['Launchpad v4.5', LAUNCHPAD_CONTRACT_ID, explorerContractUrl(LAUNCHPAD_CONTRACT_ID)],
             ['Sorobits SEP-50 NFTs', SOROBITS_CONTRACT_ID, explorerContractUrl(SOROBITS_CONTRACT_ID)],
@@ -416,13 +437,13 @@ export function DocsPage() {
               key={label}
               className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#A58BE0]/20 bg-[#0B1433]/80 px-3 py-2"
             >
-              <span className="text-[#A58BE0]/80">{label}</span>
+              <span className="text-[#C8CBE8]/80">{label}</span>
               {href ? (
                 <a
                   href={href}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[#F5C928] hover:underline break-all"
+                  className="inline-flex min-h-[44px] items-center text-[#F5C928] hover:underline break-all"
                 >
                   {value} ↗
                 </a>
@@ -432,7 +453,7 @@ export function DocsPage() {
             </div>
           ))}
         </div>
-      </section>
+      </details>
     </div>
   )
 }

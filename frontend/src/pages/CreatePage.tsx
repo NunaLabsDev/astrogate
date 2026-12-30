@@ -26,8 +26,8 @@ export function CreatePage() {
         <h1 className="text-2xl font-black sm:text-3xl flex items-center gap-2">
           <span>🚀</span> Launch Your Token
         </h1>
-        <p className="mt-1 max-w-xl text-sm text-slate-400">
-          10M fixed supply, automatic bonding curve, and 100% LP burned on graduation.
+        <p className="mt-1 max-w-xl text-sm text-[#C8CBE8]/75">
+          10M fixed supply · 7-year LP lock
         </p>
       </div>
 

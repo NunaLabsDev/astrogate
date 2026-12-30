@@ -15,11 +15,9 @@ import { CreatePage } from './pages/CreatePage'
 import { DocsPage } from './pages/DocsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { BRAND } from './lib/brand'
-import { buildAstroWalletConnectUrl } from './lib/ecosystem'
 import { NETWORK_NAME } from './lib/network'
 import {
   initTelegramMiniApp,
-  openTelegramDeepLink,
   readTelegramStartParam,
   syncTelegramBackButton,
   triggerTelegramHaptic,
@@ -40,7 +38,7 @@ const DESKTOP_NAV_ITEMS = [
 ] as const
 
 function navLinkClass(active: boolean) {
-  return `inline-flex min-h-[44px] items-center whitespace-nowrap rounded-xl px-3.5 text-xs sm:text-sm font-semibold transition-all border ${
+  return `inline-flex min-h-[44px] items-center whitespace-nowrap rounded-xl px-2.5 lg:px-3.5 text-xs sm:text-sm font-semibold transition-all border ${
     active
       ? 'bg-[#8050C8]/30 text-[#F8FAFF] border-[#A58BE0]/50'
       : 'text-[#C8CBE8] border-transparent hover:text-[#F8FAFF] hover:bg-white/[0.05]'
@@ -149,8 +147,6 @@ export default function MiniAppShell({
     })
   }, [pathname, navigate])
 
-  const astroWalletUrl = buildAstroWalletConnectUrl('t-vault')
-
   return (
     <div className="min-h-[100dvh] text-[#F8FAFF] w-full max-w-full overflow-x-clip">
       <a
@@ -168,7 +164,7 @@ export default function MiniAppShell({
             <Link
               to="/"
               aria-label={`${BRAND.name} — Market`}
-              className="flex min-h-[44px] min-w-0 shrink items-center gap-2 text-sm sm:text-lg font-bold tracking-tight text-[#F8FAFF] hover:text-[#F5C928] transition-colors"
+              className="flex min-h-[44px] shrink-0 items-center gap-2 text-sm sm:text-lg font-bold tracking-tight text-[#F8FAFF] hover:text-[#F5C928] transition-colors"
             >
               <img
                 src="/badges/pioneer.png"
@@ -177,9 +173,9 @@ export default function MiniAppShell({
                 height={28}
                 className="pixel-art h-7 w-7 shrink-0 rounded-lg border border-[#A58BE0]/40 bg-[#0B1433]/85"
               />
-              <span className="truncate">{BRAND.name}</span>
+              <span className="whitespace-nowrap">{BRAND.name}</span>
               {sandboxMode && NETWORK_NAME !== 'mainnet' && (
-                <span className="astro-pill-gold hidden sm:inline-flex px-2 py-0.5 text-[10px]">
+                <span className="astro-pill-gold hidden xl:inline-flex px-2 py-0.5 text-[10px]">
                   Sandbox
                 </span>
               )}
@@ -206,41 +202,24 @@ export default function MiniAppShell({
       >
         <ScrollToTop />
 
-        {/* Read-only browsing enabled — compact Connect Strip instead of blocking Login Wall */}
+        {/* Read-only browsing enabled — compact single-row Connect Strip */}
         {!publicKey && (
           <section
             aria-label="Connect AstroWallet"
-            className="liquid-glass rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+            className="liquid-glass rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2"
           >
-            <div className="min-w-0">
-              <p className="text-sm font-bold text-[#F8FAFF]">
-                Browsing in Read-Only Mode
-              </p>
-              <p className="text-xs text-[#C8CBE8]">
-                Connect <strong>AstroWallet (@AstroID)</strong> to launch, trade, or mint Sorobits with Clear-Sign protection.
-              </p>
-            </div>
+            <p className="text-xs sm:text-sm font-semibold text-[#C8CBE8] whitespace-nowrap">
+              Browsing in Read-Only Mode
+            </p>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
                 disabled={pending}
                 onClick={() => void connect()}
-                className="astro-cta-primary px-4 text-xs"
+                className="astro-cta-primary min-h-[44px] px-4 text-xs"
               >
                 {pending ? 'Connecting…' : 'Connect AstroWallet'}
               </button>
-              <a
-                href={astroWalletUrl}
-                target="_blank"
-                rel="noreferrer"
-                onClick={(e) => {
-                  e.preventDefault()
-                  openTelegramDeepLink(astroWalletUrl)
-                }}
-                className="inline-flex min-h-[44px] items-center rounded-2xl border border-[#A58BE0]/35 bg-[#8050C8]/20 px-3.5 text-xs font-bold text-[#F8FAFF] hover:bg-[#8050C8]/35"
-              >
-                Get AstroWallet ↗
-              </a>
               {NETWORK_NAME !== 'mainnet' && (
                 <button
                   type="button"
@@ -257,7 +236,7 @@ export default function MiniAppShell({
             {walletError && (
               <p
                 role="alert"
-                className="sm:basis-full rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-200"
+                className="basis-full rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-200"
               >
                 {walletError}
               </p>

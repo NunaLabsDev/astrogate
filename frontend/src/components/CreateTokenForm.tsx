@@ -671,7 +671,7 @@ export function CreateTokenForm({
                 {
                   label: 'Single-Transaction Fair Launch',
                   status: 'active',
-                  detail: `Atomic deployment: SEP-41 token minted (10M cap), 66% curve / 33% Soroswap (7Y LP lock) / 0.3% 15d vesting / 0.25% Graduation Jackpot / 0.45% ecosystem, P2P locked until graduation, initial ${formatAmount(seedXlmStroops, XLM_DECIMALS)} XLM buy locked until graduation (or 7 days if ungraduated), and ownership renounced in 1 signature.`,
+                  detail: 'Deploying token, curve & LP lock in 1 signature…',
                 },
               ]}
             />

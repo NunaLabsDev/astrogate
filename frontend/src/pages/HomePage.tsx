@@ -20,8 +20,8 @@ export function HomePage() {
           <h1 className="text-xl font-black sm:text-3xl text-white tracking-tight truncate">
             Memecoin Market
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 truncate">
-            Fair bonding curves → Soroswap DEX
+          <p className="text-xs sm:text-sm text-[#C8CBE8]/75 truncate">
+            Bonding curves → Soroswap DEX
           </p>
         </div>
 

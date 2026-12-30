@@ -203,9 +203,8 @@ export function PortfolioPage() {
     <>
       <div>
         <h1 className="text-2xl font-bold text-[#F8FAFF] sm:text-3xl">Your Portfolio</h1>
-        <p className="mt-1 max-w-2xl text-[#A58BE0]/85">
-          On-chain launches created by your wallet and holdings from discovered pools.
-          Everything is queried directly from Stellar Soroban without a backend.
+        <p className="mt-1 max-w-2xl text-sm text-[#C8CBE8]/75">
+          Launches, holdings &amp; Sorobits.
         </p>
       </div>
 

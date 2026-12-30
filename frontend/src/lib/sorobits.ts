@@ -928,42 +928,25 @@ export async function fetchSorobitsSummary(): Promise<SorobitsContractSummary> {
     }
   }
   try {
-    const { totalSupply, season1Sealed, liveTokenIds } =
-      await executeWithRpcFailover(async (rpcUrl) => {
+    const { totalSupply, season1Sealed } = await executeWithRpcFailover(
+      async (rpcUrl) => {
         const client = makeSorobitsClient(rpcUrl)
         const [supplyTx, sealedTx] = await Promise.all([
           client.total_supply(),
           client.is_season_sealed({ season: 1 }),
         ])
-        const total = Number(unwrapSorobitOk<number>(supplyTx.result) ?? 0)
-        const sealed = Boolean(unwrapSorobitOk<boolean>(sealedTx.result))
-        const sampleSize = Math.min(total, 8)
-        const idLookups = await Promise.all(
-          Array.from({ length: sampleSize }, (_, index) =>
-            client
-              .get_token_id({ index })
-              .then((tx) => unwrapSorobitOk<number>(tx.result))
-              .catch(() => null),
-          ),
-        )
-        const liveIds = idLookups.filter(
-          (id): id is number => typeof id === 'number' && Number.isFinite(id),
-        )
         return {
-          totalSupply: total,
-          season1Sealed: sealed,
-          liveTokenIds: liveIds,
+          totalSupply: Number(unwrapSorobitOk<number>(supplyTx.result) ?? 0),
+          season1Sealed: Boolean(unwrapSorobitOk<boolean>(sealedTx.result)),
         }
-      })
-    const firstId = liveTokenIds[0]
-    const genesis0 =
-      firstId !== undefined ? await fetchSorobitById(firstId) : null
+      },
+    )
     return {
       contractId: SOROBITS_CONTRACT_ID,
       totalSupply,
       season1Sealed,
-      liveTokenIds,
-      genesis0,
+      liveTokenIds: [],
+      genesis0: null,
       rpcFailed: false,
     }
   } catch {

@@ -165,18 +165,18 @@ export function SorobitEvolutionModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="sorobit-evolution-title"
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0B1433]/85 p-4 backdrop-blur-md overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="relative my-auto w-full max-w-md overflow-hidden rounded-3xl border border-amber-400/60 bg-gradient-to-br from-slate-900 via-slate-950 to-indigo-950/90 p-5 sm:p-6 shadow-2xl shadow-amber-500/20 text-center space-y-4"
+        className="relative my-auto w-full max-w-md overflow-hidden rounded-3xl border border-[#F5C928]/55 bg-gradient-to-br from-[#172C69] via-[#0B1433] to-[#8050C8]/30 p-5 sm:p-6 shadow-2xl shadow-[#8050C8]/25 text-center space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close evolution popup"
-          className="absolute right-3.5 top-3.5 flex h-8 w-8 items-center justify-center rounded-full border border-slate-700 bg-slate-900/80 text-sm text-slate-300 hover:bg-slate-800 hover:text-white"
+          className="absolute right-3 top-3 flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#A58BE0]/35 bg-[#0B1433]/85 text-base text-[#C8CBE8] hover:border-[#A58BE0]/70 hover:text-[#F8FAFF] transition-colors"
         >
           ×
         </button>
@@ -186,14 +186,14 @@ export function SorobitEvolutionModal({
           <div
             className={`absolute h-32 w-32 rounded-full blur-xl transition-all duration-500 ${
               phase === 'morph'
-                ? 'bg-sky-300/45 scale-125'
+                ? 'bg-[#A58BE0]/45 scale-125'
                 : phase === 'revealed'
-                  ? 'bg-amber-400/25 scale-100'
-                  : 'bg-indigo-500/25 animate-pulse'
+                  ? 'bg-[#F5C928]/25 scale-100'
+                  : 'bg-[#8050C8]/30 animate-pulse'
             }`}
           />
           {phase !== 'revealed' ? (
-            <div className="absolute h-28 w-28 rounded-full border border-sky-400/45 animate-ping" />
+            <div className="absolute h-28 w-28 rounded-full border border-[#A58BE0]/50 animate-ping" />
           ) : null}
 
           <span
@@ -220,7 +220,7 @@ export function SorobitEvolutionModal({
               {forgeParents.map((p) => (
                 <div
                   key={p.tokenId}
-                  className="animate-evo-shake rounded-2xl border-2 border-indigo-400/70 bg-slate-950 p-1.5 shadow-lg"
+                  className="animate-evo-shake rounded-2xl border-2 border-[#A58BE0]/70 bg-[#0B1433] p-1.5 shadow-lg"
                 >
                   <img
                     src={p.imageDataUrl}
@@ -234,12 +234,12 @@ export function SorobitEvolutionModal({
             </div>
           ) : (
             <div
-              className={`relative z-10 rounded-2xl border-2 bg-slate-950 p-2 shadow-xl transition-colors ${
+              className={`relative z-10 rounded-2xl border-2 bg-[#0B1433] p-2 shadow-xl transition-colors ${
                 phase === 'revealed'
-                  ? 'animate-evo-pop border-amber-400/85 shadow-amber-500/30'
+                  ? 'animate-evo-pop border-[#F5C928]/85 shadow-[#F5C928]/25'
                   : phase === 'morph'
-                    ? 'animate-evo-flash border-sky-300 shadow-sky-400/40'
-                    : 'animate-evo-shake border-indigo-400/80 shadow-indigo-500/30'
+                    ? 'animate-evo-flash border-[#A58BE0] shadow-[#A58BE0]/40'
+                    : 'animate-evo-shake border-[#8050C8]/80 shadow-[#8050C8]/30'
               }`}
             >
               <img
@@ -255,7 +255,7 @@ export function SorobitEvolutionModal({
 
         {/* Retro Dialog Caption */}
         <div className="space-y-1.5">
-          <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/50 bg-amber-500/20 px-3 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-300">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#F5C928] px-3 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#101D47] tabular-nums">
             {isForge
               ? `Gen ${after.generation} Ascended`
               : tierUp
@@ -264,18 +264,18 @@ export function SorobitEvolutionModal({
           </span>
           <h2
             id="sorobit-evolution-title"
-            className="text-lg sm:text-xl font-extrabold text-white"
+            className="text-lg sm:text-xl font-extrabold text-[#F8FAFF] tabular-nums"
           >
             {headline}
           </h2>
-          <p className="text-xs text-slate-300 leading-relaxed">{subline}</p>
+          <p className="text-xs text-[#C8CBE8] leading-relaxed">{subline}</p>
         </div>
 
         {/* Real Before -> After Visual & Stats Diff */}
         {phase === 'revealed' ? (
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-3.5 text-left text-xs space-y-3">
+          <div className="rounded-2xl border border-[#A58BE0]/25 bg-[#0B1433]/80 p-3.5 text-left text-xs space-y-3">
             {/* Mini Visual Comparison */}
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-800/90 bg-slate-900/60 px-3 py-2">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#A58BE0]/25 bg-[#172C69]/55 px-3 py-2">
               {syncBefore ? (
                 <div className="flex items-center gap-2">
                   <img
@@ -283,13 +283,13 @@ export function SorobitEvolutionModal({
                     alt={`Before #${syncBefore.tokenId}`}
                     width={40}
                     height={40}
-                    className="pixel-art h-10 w-10 rounded-lg border border-slate-700 opacity-80"
+                    className="pixel-art h-10 w-10 rounded-lg border border-[#A58BE0]/30 opacity-80"
                   />
                   <div>
-                    <p className="text-[10px] uppercase text-slate-500">
+                    <p className="text-[10px] uppercase text-[#C8CBE8]/70">
                       Before
                     </p>
-                    <p className="font-mono text-[11px] text-slate-300">
+                    <p className="font-mono text-[11px] text-[#C8CBE8] tabular-nums">
                       Tier {syncBefore.rankTier} · {syncBefore.xpScore} XP
                     </p>
                   </div>
@@ -303,16 +303,16 @@ export function SorobitEvolutionModal({
                       alt={`Parent #${p.tokenId}`}
                       width={34}
                       height={34}
-                      className="pixel-art h-8 w-8 rounded-lg border border-slate-700 opacity-75"
+                      className="pixel-art h-8 w-8 rounded-lg border border-[#A58BE0]/30 opacity-75"
                     />
                   ))}
-                  <span className="font-mono text-[10px] text-slate-400">
+                  <span className="font-mono text-[10px] text-[#C8CBE8]/80">
                     Burned
                   </span>
                 </div>
               ) : null}
 
-              <span className="font-mono text-sm font-black text-amber-300">
+              <span className="font-mono text-sm font-black text-[#F5C928]">
                 →
               </span>
 
@@ -321,7 +321,7 @@ export function SorobitEvolutionModal({
                   <p className="text-[10px] uppercase text-emerald-400 font-bold">
                     After
                   </p>
-                  <p className="font-mono text-[11px] font-bold text-white">
+                  <p className="font-mono text-[11px] font-bold text-[#F8FAFF] tabular-nums">
                     Tier {after.rankTier} · {after.xpScore} XP
                   </p>
                 </div>
@@ -330,35 +330,35 @@ export function SorobitEvolutionModal({
                   alt={`After #${after.tokenId}`}
                   width={40}
                   height={40}
-                  className="pixel-art h-10 w-10 rounded-lg border border-amber-400/70"
+                  className="pixel-art h-10 w-10 rounded-lg border border-[#F5C928]/70"
                 />
               </div>
             </div>
 
             {/* What Changed Pills */}
             <div className="space-y-1.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#A58BE0]">
                 What Changed On-Chain
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {syncBefore ? (
                   <>
-                    <span className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-300">
+                    <span className="rounded-lg border border-emerald-400/45 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-300 tabular-nums">
                       {`+${xpDelta} XP`}
                     </span>
-                    <span className="rounded-lg border border-indigo-400/40 bg-indigo-500/15 px-2 py-0.5 font-mono text-[11px] text-indigo-200">
+                    <span className="rounded-lg border border-[#A58BE0]/40 bg-[#8050C8]/25 px-2 py-0.5 font-mono text-[11px] text-[#F8FAFF]">
                       {`${beforeFrame} → ${afterFrame}`}
                     </span>
                   </>
                 ) : (
                   <>
-                    <span className="rounded-lg border border-amber-400/50 bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-200">
+                    <span className="rounded-lg border border-[#F5C928]/50 bg-[#F5C928]/15 px-2 py-0.5 font-mono text-[11px] font-bold text-[#F5C928] tabular-nums">
                       {generationLabel(after)}
                     </span>
-                    <span className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-300">
+                    <span className="rounded-lg border border-emerald-400/45 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-300 tabular-nums">
                       {`+${xpDelta} Forge Bonus XP`}
                     </span>
-                    <span className="rounded-lg border border-sky-400/40 bg-sky-500/15 px-2 py-0.5 font-mono text-[11px] text-sky-200">
+                    <span className="rounded-lg border border-[#A58BE0]/40 bg-[#172C69]/75 px-2 py-0.5 font-mono text-[11px] text-[#C8CBE8] tabular-nums">
                       +1 Capsule Slot Freed
                     </span>
                   </>
@@ -367,20 +367,20 @@ export function SorobitEvolutionModal({
             </div>
 
             {/* New Value & Perks */}
-            <div className="space-y-1 border-t border-slate-800/80 pt-2 text-[11px] text-slate-300">
-              <p>
-                <strong className="text-sky-300">On-Chain SVG &amp; Rarity:</strong>{' '}
+            <div className="space-y-1 border-t border-[#A58BE0]/20 pt-2 text-[11px] text-[#C8CBE8]">
+              <p className="tabular-nums">
+                <strong className="text-[#A58BE0]">On-Chain SVG &amp; Rarity:</strong>{' '}
                 {afterTier.currentTierName} (Tier {after.rankTier}/4 ·{' '}
                 {afterFrame} frame)
               </p>
               <p>
-                <strong className="text-amber-300">Pilot Value:</strong>{' '}
+                <strong className="text-[#F5C928]">Pilot Value:</strong>{' '}
                 {perks.chatTitle} · {perks.sprintMultiplier} Sprint Boost
                 {perks.vipAlphaAccess ? ' · VIP Alpha' : ''}
               </p>
               {displayTraits.length > 0 ? (
-                <p className="text-slate-400">
-                  <strong className="text-slate-200">Traits:</strong>{' '}
+                <p className="text-[#C8CBE8]/80">
+                  <strong className="text-[#F8FAFF]">Traits:</strong>{' '}
                   {displayTraits
                     .map((t) => formatCollectorTrait(t.trait_type, t.value))
                     .join(' · ')}
@@ -389,7 +389,7 @@ export function SorobitEvolutionModal({
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 font-mono text-[11px] text-sky-300">
+          <div className="rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/75 px-3 py-2 font-mono text-[11px] text-[#A58BE0]">
             {phase === 'anticipate'
               ? '▸ Locking pre-evolution snapshot…'
               : '▸ Re-rendering 32×32 on-chain SVG shield…'}
@@ -402,7 +402,7 @@ export function SorobitEvolutionModal({
             <button
               type="button"
               onClick={() => setPhase('revealed')}
-              className="min-h-[40px] flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-bold text-slate-200 hover:bg-slate-800 transition"
+              className="min-h-[44px] flex-1 rounded-2xl border border-[#A58BE0]/35 bg-[#172C69]/75 px-4 py-2 text-xs font-bold text-[#F8FAFF] hover:border-[#A58BE0]/65 transition"
             >
               Skip Animation →
             </button>
@@ -411,7 +411,7 @@ export function SorobitEvolutionModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[40px] flex-1 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 px-4 py-2 text-xs font-black text-slate-950 shadow-lg hover:brightness-105 transition"
+                className="min-h-[44px] flex-1 rounded-2xl bg-[#F5C928] px-4 py-2 text-xs font-black text-[#101D47] shadow-lg hover:brightness-105 transition"
               >
                 🎉 Awesome!
               </button>
@@ -422,7 +422,7 @@ export function SorobitEvolutionModal({
                   setMorphShowAfter(false)
                   setReplayNonce((n) => n + 1)
                 }}
-                className="min-h-[40px] rounded-xl border border-indigo-400/50 bg-indigo-500/20 px-3 py-2 text-xs font-bold text-indigo-200 hover:bg-indigo-500/30 transition"
+                className="min-h-[44px] rounded-2xl border border-[#A58BE0]/40 bg-[#8050C8]/25 px-3.5 py-2 text-xs font-bold text-[#F8FAFF] hover:bg-[#8050C8]/40 transition"
               >
                 ▶ Replay
               </button>
@@ -436,7 +436,7 @@ export function SorobitEvolutionModal({
                     telegramMiniAppUrl('sorobits'),
                   )
                 }
-                className="min-h-[40px] rounded-xl border border-sky-400/50 bg-sky-500/15 px-3 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-500/25 transition"
+                className="min-h-[44px] rounded-2xl border border-[#A58BE0]/35 bg-[#172C69]/75 px-3.5 py-2 text-xs font-semibold text-[#C8CBE8] hover:border-[#A58BE0]/65 hover:text-[#F8FAFF] transition"
               >
                 📤 Share
               </button>
@@ -449,7 +449,7 @@ export function SorobitEvolutionModal({
             href={explorerTxUrl(txHash)}
             target="_blank"
             rel="noreferrer"
-            className="inline-block text-[11px] font-mono text-sky-400 hover:underline"
+            className="inline-block text-[11px] font-mono text-[#A58BE0] hover:text-[#F8FAFF] hover:underline"
           >
             Verify evolution on Stellar Explorer ↗
           </a>

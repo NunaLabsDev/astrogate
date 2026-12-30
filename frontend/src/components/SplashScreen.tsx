@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 
 const SPLASH_STORAGE_KEY = 'astrogate_splash_seen_v1'
-const FADE_DELAY_MS = 1050
-const UNMOUNT_DELAY_MS = 1350
+const FADE_DELAY_MS = 650
+const UNMOUNT_DELAY_MS = 850
 
 const SHOWCASE_NFTS = [
   { src: '/badges/pioneer.png', label: 'Pioneer #00' },
@@ -83,7 +83,7 @@ export function SplashScreen() {
           AstroGate
         </h2>
         <p className="mt-1 text-xs text-[#A58BE0]/80">
-          Fair-Flywheel v4.5 · 7Y LP Lock · Stellar Soroban
+          Launch · Trade · Evolve
         </p>
 
         <div className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-[#172C69]/80">

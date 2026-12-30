@@ -19,26 +19,22 @@ const FEATURE_CARDS = [
   {
     icon: '🚀',
     title: 'Fair-Flywheel v4.5 Curves',
-    description:
-      '7 XLM launch, 10M fixed supply, 1,000 XLM graduation goal, 7-Year Soroswap LP lock & Escrowed 40K Jackpots.',
+    description: '7 XLM launch · 7Y locked liquidity.',
   },
   {
     icon: '🛡️',
     title: 'Anti-MEV & Audited Security',
-    description:
-      'Permissionless buybacks capped at min(0.25% pool, 0.80 XLM) / 300s (+2% XLM keeper rebate), 48h upgrade timelock & mint permanently renounced.',
+    description: 'Anti-MEV buybacks · 48h upgrade timelock.',
   },
   {
     icon: '🧬',
     title: 'Sorobits (SBIT) SEP-50 NFTs',
-    description:
-      '100% on-chain 32×32 SVG art, Commit-Reveal RNG, 8 Season-1 Quest badges & epigenetic rank evolution.',
+    description: '100% on-chain 32×32 evolving pilots.',
   },
   {
     icon: '🔐',
     title: 'AstroWallet (@AstroID) SSO',
-    description:
-      'Non-custodial Clear-Sign signing delegated exclusively to AstroWallet inside Telegram with PIN/passphrase baseline and optional device biometrics.',
+    description: 'Non-custodial Clear-Sign inside Telegram.',
   },
 ] as const
 
@@ -173,9 +169,7 @@ export function TelegramLandingGate({
             </h1>
 
             <p className="max-w-2xl text-sm sm:text-base text-[#C8CBE8] leading-relaxed">
-              AstroGate&apos;s trading terminal, 7 XLM fair launchpad, and
-              AstroWallet Clear-Sign SSO run natively inside Telegram Mini App
-              with zero local key custody.
+              Launch, trade &amp; evolve Sorobits natively in Telegram.
             </p>
 
             <div className="flex w-full flex-col sm:flex-row items-center justify-center gap-3 pt-1">
