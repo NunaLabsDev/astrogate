@@ -1,12 +1,12 @@
 /**
  * Ratchet de `npm audit`: bloquea REGRESIONES de vulnerabilidades.
  *
- * El baseline actual es transitivo de los módulos de wallet de
- * `@creit.tech/stellar-wallets-kit` (@hot-wallet/sdk → near-js/elliptic,
- * @reown/appkit → zod, etc.) y no tiene fix sin downgrade del kit. Cuando el
- * kit suelte una versión limpia, BAJAR `baseline` en ci.yml y aquí.
+ * Gate fail-closed: baseline=0 y MAX_HIGH=0 (0 vulnerabilidades).
+ * Después de retirar `@creit.tech/stellar-wallets-kit` v2, el árbol de
+ * dependencias quedó limpio. Mantener `baseline=0` para bloquear cualquier
+ * regresión transitiva.
  *
- * Uso: node scripts/npm-audit-ratchet.mjs [baseline=29]
+ * Uso: node scripts/npm-audit-ratchet.mjs [baseline=0]
  * (el CI pasa el baseline también por env `AUDIT_BASELINE` y techo high `AUDIT_MAX_HIGH`).
  */
 import { spawnSync } from 'node:child_process'
@@ -14,11 +14,11 @@ import process from 'node:process'
 
 const argBaseline = Number(process.argv[2] ?? '')
 const envBaseline = Number(process.env.AUDIT_BASELINE ?? '')
-const baseline = Number.isFinite(argBaseline) && argBaseline > 0
+const baseline = Number.isFinite(argBaseline) && argBaseline >= 0 && process.argv[2] !== undefined && process.argv[2].trim() !== ''
   ? argBaseline
-  : Number.isFinite(envBaseline) && envBaseline > 0
+  : Number.isFinite(envBaseline) && envBaseline >= 0 && (process.env.AUDIT_BASELINE ?? '').trim() !== ''
     ? envBaseline
-    : 5
+    : 0
 const rawMaxHigh = (process.env.AUDIT_MAX_HIGH ?? '').trim()
 const parsedMaxHigh = Number(rawMaxHigh)
 const MAX_HIGH =

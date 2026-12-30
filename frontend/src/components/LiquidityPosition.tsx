@@ -148,7 +148,7 @@ export function LiquidityPosition({ token }: { token: LaunchpadToken }) {
   return (
     <section
       aria-busy={busy}
-      className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 sm:p-6"
+      className="liquid-glass-card rounded-2xl p-4 sm:p-6"
     >
       <h2 className="text-lg font-semibold">
         Your Liquidity · {shortAddress(token.id)}
@@ -169,10 +169,10 @@ export function LiquidityPosition({ token }: { token: LaunchpadToken }) {
                 type="button"
                 aria-pressed={percent === option}
                 onClick={() => setPercent(option)}
-                className={`min-h-[44px] rounded-lg border px-4 py-2 text-sm font-medium ${
+                className={`min-h-[44px] rounded-xl border px-4 py-2 text-sm font-medium ${
                   percent === option
-                    ? 'border-emerald-500 bg-emerald-500/10 text-emerald-300'
-                    : 'border-slate-700 text-slate-300 hover:border-slate-500'
+                    ? 'border-[#8050C8]/70 bg-[#8050C8]/25 text-white'
+                    : 'border-[#A58BE0]/25 bg-[#172C69]/55 text-slate-300 hover:border-[#A58BE0]/50'
                 }`}
               >
                 {option === 100 ? '100% (Max)' : `${option}%`}
@@ -180,7 +180,7 @@ export function LiquidityPosition({ token }: { token: LaunchpadToken }) {
             ))}
           </div>
 
-          <p className="mt-3 text-sm text-slate-300">
+          <p className="mt-3 text-sm text-slate-300 tabular-nums">
             You receive ≈{' '}
             <span className="font-medium text-emerald-400">
               {formatAmount(preview.tokenAmount, token.decimals)} {token.symbol ?? 'TOKEN'} +{' '}
@@ -195,7 +195,7 @@ export function LiquidityPosition({ token }: { token: LaunchpadToken }) {
             type="button"
             onClick={onWithdraw}
             disabled={busy}
-            className="mt-4 w-full rounded-lg bg-emerald-500 px-6 py-3 text-base font-medium text-slate-950 hover:bg-emerald-400 disabled:opacity-60 sm:w-auto"
+            className="astro-cta-primary mt-4 w-full px-6 py-3 text-base sm:w-auto"
           >
             {busy
               ? 'Withdrawing…'

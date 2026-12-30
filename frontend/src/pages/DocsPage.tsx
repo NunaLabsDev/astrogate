@@ -161,18 +161,18 @@ const quote = await quoteSwap({
 function CopySnippet({ title, code }: { title: string; code: string }) {
   const { copied, copy } = useCopy()
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-950/90 overflow-hidden">
-      <div className="flex items-center justify-between border-b border-slate-800/80 px-3.5 py-2 text-xs">
-        <span className="font-mono font-semibold text-slate-300">{title}</span>
+    <div className="rounded-xl border border-[#A58BE0]/20 bg-[#0B1433]/90 overflow-hidden">
+      <div className="flex items-center justify-between border-b border-[#A58BE0]/15 px-3.5 py-2 text-xs">
+        <span className="font-mono font-semibold text-[#F8FAFF]">{title}</span>
         <button
           type="button"
           onClick={() => void copy(code)}
-          className="min-h-[30px] rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-sky-300 hover:border-sky-500/60"
+          className="min-h-[44px] rounded-xl border border-[#A58BE0]/30 bg-[#172C69]/55 px-3 py-1.5 text-[11px] font-semibold text-[#F5C928] hover:border-[#F5C928]/60"
         >
           {copied ? 'Copied ✓' : 'Copy'}
         </button>
       </div>
-      <pre className="overflow-x-auto p-3.5 text-xs font-mono text-slate-200 leading-relaxed">
+      <pre className="overflow-x-auto p-3.5 text-xs font-mono text-[#F8FAFF]/90 leading-relaxed">
         <code>{code}</code>
       </pre>
     </div>
@@ -187,7 +187,7 @@ export function DocsPage() {
   return (
     <div className="space-y-6">
       {/* Hero Header */}
-      <section className="liquid-glass rounded-3xl p-5 sm:p-7 space-y-4">
+      <section className="liquid-glass-card rounded-3xl p-5 sm:p-7 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-950/40 px-3 py-1 text-xs font-semibold text-emerald-300">
@@ -195,12 +195,12 @@ export function DocsPage() {
               <span aria-hidden="true">·</span>
               <span className="uppercase">{NETWORK_NAME} Live</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#F8FAFF]">
               AstroGate Developer, Audit &amp; Protocol Hub
             </h1>
-            <p className="max-w-3xl text-sm text-slate-300 leading-relaxed">
+            <p className="max-w-3xl text-sm text-[#A58BE0]/90 leading-relaxed">
               Understand every mechanism on-chain, inspect hardened security invariants, connect autonomous AI agents via{' '}
-              <strong className="text-sky-300">MCP</strong> or <strong className="text-sky-300">REST API</strong>, and verify contracts directly on Stellar Soroban.
+              <strong className="text-[#F5C928]">MCP</strong> or <strong className="text-[#F5C928]">REST API</strong>, and verify contracts directly on Stellar Soroban.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -208,7 +208,7 @@ export function DocsPage() {
               href={GITHUB_ORG_URL}
               target="_blank"
               rel="noreferrer"
-              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-bold text-slate-950 hover:bg-slate-200 transition"
+              className="astro-cta-primary px-4 py-2 text-xs"
             >
               Open Source (NunaLabs) ↗
             </a>
@@ -216,7 +216,7 @@ export function DocsPage() {
               href="/llms.txt"
               target="_blank"
               rel="noreferrer"
-              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl border border-sky-500/40 bg-sky-500/10 px-4 py-2 text-xs font-bold text-sky-300 hover:bg-sky-500/20 transition"
+              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-[#A58BE0]/35 bg-[#8050C8]/25 px-4 py-2 text-xs font-bold text-[#F8FAFF] hover:bg-[#8050C8]/40 transition"
             >
               /llms.txt ↗
             </a>
@@ -224,55 +224,55 @@ export function DocsPage() {
               href="/llms-full.txt"
               target="_blank"
               rel="noreferrer"
-              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl border border-purple-500/40 bg-purple-500/10 px-4 py-2 text-xs font-bold text-purple-300 hover:bg-purple-500/20 transition"
+              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-[#F5C928]/35 bg-[#F5C928]/15 px-4 py-2 text-xs font-bold text-[#F5C928] hover:bg-[#F5C928]/25 transition"
             >
               /llms-full.txt ↗
             </a>
           </div>
         </div>
 
-        <div className="rounded-xl border border-amber-500/40 bg-amber-950/20 px-4 py-3 text-xs text-amber-200">
-          <strong>Audit Transparency:</strong> All contracts, client crypto modules, and Worker endpoints have undergone internal security hardening and automated Rust + Vitest test suites. External third-party audit is pending prior to Mainnet deployment — currently active on <strong>Stellar Testnet</strong>.
+        <div className="rounded-xl border border-[#F5C928]/35 bg-[#F5C928]/10 px-4 py-3 text-xs text-[#F8FAFF]/90">
+          <strong className="text-[#F5C928]">Audit Transparency:</strong> All contracts, client crypto modules, and Worker endpoints have undergone internal security hardening and automated Rust + Vitest test suites. External third-party audit is pending prior to Mainnet deployment — currently active on <strong>Stellar Testnet</strong>.
         </div>
       </section>
 
       {/* How the System Works (For Everyday Users & Traders) */}
-      <section className="rounded-3xl border border-slate-800 bg-slate-900/50 p-5 sm:p-6 space-y-4">
+      <section className="liquid-glass-card rounded-3xl p-5 sm:p-6 space-y-4">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-white">
+          <h2 className="text-lg sm:text-xl font-bold text-[#F8FAFF]">
             1. How AstroGate Fair-Flywheel v4.5 Works
           </h2>
-          <p className="text-xs sm:text-sm text-slate-400">
+          <p className="text-xs sm:text-sm text-[#A58BE0]/80">
             End-to-end lifecycle from atomic token creation to 7-year time-locked Soroswap liquidity.
           </p>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 space-y-1.5">
-            <span className="text-xs font-mono font-bold text-sky-400">STEP 1 · LAUNCH</span>
-            <h3 className="text-sm font-bold text-white">Atomic Fair Mint</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              10,000,000 fixed supply minted with immediate <code className="text-sky-300">renounce_ownership()</code>. Creation costs 7 XLM + minimum 2 XLM initial curve seed (locked until graduation, 7d stalled rescue, or 30d closed refund).
+          <div className="metric-tile rounded-2xl p-4 space-y-1.5">
+            <span className="text-xs font-mono font-bold text-[#A58BE0]">STEP 1 · LAUNCH</span>
+            <h3 className="text-sm font-bold text-[#F8FAFF]">Atomic Fair Mint</h3>
+            <p className="text-xs text-[#A58BE0]/85 leading-relaxed">
+              10,000,000 fixed supply minted with immediate <code className="text-[#F5C928]">renounce_ownership()</code>. Creation costs 7 XLM + minimum 2 XLM initial curve seed (locked until graduation, 7d stalled rescue, or 30d closed refund).
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 space-y-1.5">
+          <div className="metric-tile rounded-2xl p-4 space-y-1.5">
             <span className="text-xs font-mono font-bold text-emerald-400">STEP 2 · BONDING CURVE</span>
-            <h3 className="text-sm font-bold text-white">66% Virtual Curve</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <h3 className="text-sm font-bold text-[#F8FAFF]">66% Virtual Curve</h3>
+            <p className="text-xs text-[#A58BE0]/85 leading-relaxed">
               6.6M tokens trade along a 1,000 vXLM → 1,000 XLM curve (4.00× range). Soft 3-stage buy fees (0.30% → 0.50% → 0.25%), gentle sell fees (1.20% → 1.80% → 1.50%), escrowed +5K Spark at 250 XLM, escrowed +10K Crown at 500 XLM, and P2P transfers locked until graduation.
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 space-y-1.5">
-            <span className="text-xs font-mono font-bold text-amber-400">STEP 3 · GRADUATION</span>
-            <h3 className="text-sm font-bold text-white">33% DEX + 25K Jackpot + 7Y Lock</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
+          <div className="metric-tile rounded-2xl p-4 space-y-1.5">
+            <span className="text-xs font-mono font-bold text-[#F5C928]">STEP 3 · GRADUATION</span>
+            <h3 className="text-sm font-bold text-[#F8FAFF]">33% DEX + 25K Jackpot + 7Y Lock</h3>
+            <p className="text-xs text-[#A58BE0]/85 leading-relaxed">
               At 1,000 real XLM, 3.3M tokens + 1,000 XLM seed Soroswap (0% price cliff) with LP locked in-contract for 7 years, the final buyer wins +25K &amp; unlocks escrowed checkpoint jackpots (40K total), 0.30% goes to ecosystem treasury, and P2P transfers unlock.
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 space-y-1.5">
-            <span className="text-xs font-mono font-bold text-purple-400">STEP 4 · FLYWHEEL</span>
-            <h3 className="text-sm font-bold text-white">Organic Burns &amp; Vesting</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
+          <div className="metric-tile rounded-2xl p-4 space-y-1.5">
+            <span className="text-xs font-mono font-bold text-[#F15A24]">STEP 4 · FLYWHEEL</span>
+            <h3 className="text-sm font-bold text-[#F8FAFF]">Organic Burns &amp; Vesting</h3>
+            <p className="text-xs text-[#A58BE0]/85 leading-relaxed">
               Zero idle burn waste: real supply burns via chunked DEX buybacks (min(0.25% pool, 0.8000000 XLM) cap / 300s cooldown / 2% keeper XLM rebate) and Burn-to-Chat shouts. Creators vest 0.3% (30K tokens) over 15 days.
             </p>
           </div>
@@ -280,19 +280,19 @@ export function DocsPage() {
       </section>
 
       {/* Audited Security Controls */}
-      <section className="rounded-3xl border border-slate-800 bg-slate-900/50 p-5 sm:p-6 space-y-4">
+      <section className="liquid-glass-card rounded-3xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg sm:text-xl font-bold text-white">
+            <h2 className="text-lg sm:text-xl font-bold text-[#F8FAFF]">
               2. Security Hardening &amp; Audited Invariants
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400">
+            <p className="text-xs sm:text-sm text-[#A58BE0]/80">
               Every issue identified during internal full-stack security reviews and verified by automated tests.
             </p>
           </div>
           <Link
             to="/market"
-            className="text-xs font-semibold text-sky-400 hover:underline"
+            className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#F5C928] hover:underline"
           >
             Inspect live tokens →
           </Link>
@@ -302,32 +302,32 @@ export function DocsPage() {
           {AUDITED_CONTROLS.map((item) => (
             <div
               key={item.title}
-              className="rounded-2xl border border-slate-800/90 bg-slate-950/75 p-4 space-y-1.5"
+              className="rounded-2xl border border-[#A58BE0]/20 bg-[#0B1433]/80 p-4 space-y-1.5"
             >
               <span className="inline-block rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
                 {item.badge}
               </span>
-              <h3 className="text-sm font-bold text-white">{item.title}</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">{item.detail}</p>
+              <h3 className="text-sm font-bold text-[#F8FAFF]">{item.title}</h3>
+              <p className="text-xs text-[#A58BE0]/85 leading-relaxed">{item.detail}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Stellar & Soroban Best Practices */}
-      <section className="rounded-3xl border border-slate-800 bg-slate-900/50 p-5 sm:p-6 space-y-4">
+      <section className="liquid-glass-card rounded-3xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg sm:text-xl font-bold text-white">
+            <h2 className="text-lg sm:text-xl font-bold text-[#F8FAFF]">
               3. Stellar &amp; Soroban Engineering Best Practices
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400">
+            <p className="text-xs sm:text-sm text-[#A58BE0]/80">
               Aligned with official{' '}
               <a
                 href="https://developers.stellar.org/"
                 target="_blank"
                 rel="noreferrer"
-                className="text-sky-400 underline underline-offset-2"
+                className="text-[#F5C928] underline underline-offset-2"
               >
                 developers.stellar.org
               </a>{' '}
@@ -340,45 +340,45 @@ export function DocsPage() {
           {STELLAR_PRACTICES.map((p) => (
             <div
               key={p.title}
-              className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 space-y-1"
+              className="rounded-2xl border border-[#A58BE0]/20 bg-[#0B1433]/80 p-4 space-y-1"
             >
-              <h3 className="text-sm font-semibold text-sky-300">{p.title}</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">{p.body}</p>
+              <h3 className="text-sm font-semibold text-[#F5C928]">{p.title}</h3>
+              <p className="text-xs text-[#A58BE0]/85 leading-relaxed">{p.body}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Public REST API, MCP Server & TypeScript SDK */}
-      <section className="rounded-3xl border border-slate-800 bg-slate-900/50 p-5 sm:p-6 space-y-4">
+      <section className="liquid-glass-card rounded-3xl p-5 sm:p-6 space-y-4">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-white">
+          <h2 className="text-lg sm:text-xl font-bold text-[#F8FAFF]">
             4. Public Read-Only REST API, MCP Server &amp; SDK
           </h2>
-          <p className="text-xs sm:text-sm text-slate-400">
+          <p className="text-xs sm:text-sm text-[#A58BE0]/80">
             Zero-auth endpoints for explorers, trading bots, AI auditors, and MCP-compatible IDEs.
           </p>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/80">
+        <div className="overflow-x-auto rounded-2xl border border-[#A58BE0]/20 bg-[#0B1433]/85">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-800 text-slate-400">
+            <thead className="border-b border-[#A58BE0]/20 text-[#A58BE0]/85">
               <tr>
                 <th className="px-3.5 py-2.5 font-mono">Method</th>
                 <th className="px-3.5 py-2.5 font-mono">Endpoint</th>
                 <th className="px-3.5 py-2.5">Description</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-[#A58BE0]/15">
               {API_ENDPOINTS.map((ep) => (
                 <tr key={ep.path}>
                   <td className="px-3.5 py-2.5 font-mono font-bold text-emerald-300">
                     {ep.method}
                   </td>
-                  <td className="px-3.5 py-2.5 font-mono text-sky-300 break-all">
+                  <td className="px-3.5 py-2.5 font-mono text-[#F5C928] break-all">
                     {ep.path}
                   </td>
-                  <td className="px-3.5 py-2.5 text-slate-300">{ep.desc}</td>
+                  <td className="px-3.5 py-2.5 text-[#F8FAFF]/85">{ep.desc}</td>
                 </tr>
               ))}
             </tbody>
@@ -395,8 +395,8 @@ export function DocsPage() {
       </section>
 
       {/* Verified On-Chain Addresses */}
-      <section className="rounded-3xl border border-slate-800 bg-slate-900/50 p-5 sm:p-6 space-y-3">
-        <h2 className="text-lg font-bold text-white">
+      <section className="liquid-glass-card rounded-3xl p-5 sm:p-6 space-y-3">
+        <h2 className="text-lg font-bold text-[#F8FAFF]">
           5. Verified Contract &amp; Network Registry ({NETWORK_NAME})
         </h2>
         <div className="grid gap-2 text-xs font-mono">
@@ -414,20 +414,20 @@ export function DocsPage() {
           ].map(([label, value, href]) => (
             <div
               key={label}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-slate-950/70 px-3 py-2"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#A58BE0]/20 bg-[#0B1433]/80 px-3 py-2"
             >
-              <span className="text-slate-400">{label}</span>
+              <span className="text-[#A58BE0]/80">{label}</span>
               {href ? (
                 <a
                   href={href}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-sky-300 hover:underline break-all"
+                  className="text-[#F5C928] hover:underline break-all"
                 >
                   {value} ↗
                 </a>
               ) : (
-                <span className="text-slate-200 break-all">{value}</span>
+                <span className="text-[#F8FAFF]/90 break-all">{value}</span>
               )}
             </div>
           ))}

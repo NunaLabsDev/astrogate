@@ -40,14 +40,14 @@ function Price({ token }: { token: TokenListing }) {
   // Número en coma flotante: preserva fracciones exactas de stroop en pares
   // con precios cercanos al mínimo de 7 decimales en Soroswap.
   const price = tokenPriceInXlmNumber(token.pool, token.decimals)
-  if (price <= 0) return <span className="text-slate-500 font-mono text-xs tabular-nums">—</span>
+  if (price <= 0) return <span className="text-[#A58BE0]/60 font-mono text-xs tabular-nums">—</span>
   const priceUsd = price * xlmUsd
   return (
     <div className="flex flex-col items-end tabular-nums">
       <span className="font-mono text-xs sm:text-sm font-semibold text-emerald-400 whitespace-nowrap">
         {formatTokenPrice(price)} XLM
       </span>
-      <span className="font-mono text-xs text-slate-400 whitespace-nowrap">
+      <span className="font-mono text-xs text-[#C8CBE8]/75 whitespace-nowrap">
         ≈ ${formatUsdPrice(priceUsd)}
       </span>
     </div>
@@ -92,9 +92,9 @@ function MarketCard({
     <li
       className={`liquid-glass-card group relative overflow-hidden rounded-2xl sm:rounded-3xl ${
         selected
-          ? 'ring-2 ring-sky-400 border-sky-400/50'
+          ? 'ring-2 ring-[#A58BE0] border-[#A58BE0]/60'
           : isHeating
-            ? 'ring-1 ring-amber-400/60 border-amber-500/40'
+            ? 'ring-1 ring-[#F5C928]/60 border-[#F5C928]/45'
             : ''
       }`}
     >
@@ -111,7 +111,7 @@ function MarketCard({
         className="flex w-full cursor-pointer flex-row sm:flex-col text-left focus-visible:outline-none"
       >
         {/* Mobile Compact 64x64 Emblem | Desktop Wide Top Banner */}
-        <div className="relative h-16 w-16 m-3 rounded-xl sm:m-0 sm:rounded-none sm:h-36 sm:w-full shrink-0 overflow-hidden bg-slate-950">
+        <div className="relative h-16 w-16 m-3 rounded-xl sm:m-0 sm:rounded-none sm:h-36 sm:w-full shrink-0 overflow-hidden bg-[#0B1433]">
           <TokenArt
             id={token.id}
             symbol={token.symbol}
@@ -120,11 +120,11 @@ function MarketCard({
           />
 
           <div className="holo-sheen absolute inset-0" />
-          <div className="hidden sm:block pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent" />
+          <div className="hidden sm:block pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0B1433]/92 via-[#0B1433]/40 to-transparent" />
 
           {/* Desktop overlay pills (flat translucent bg avoids stacking GPU blur inside scrollable rows) */}
-          <div className="hidden sm:flex absolute top-2.5 left-2.5 flex-wrap items-center gap-1.5 pr-10">
-            <span className="rounded-full border border-sky-400/30 bg-slate-950/80 px-2.5 py-0.5 text-xs font-bold tracking-wider text-sky-300 font-mono">
+          <div className="hidden sm:flex absolute top-2.5 left-2.5 flex-wrap items-center gap-1.5 pr-12">
+            <span className="rounded-full border border-[#A58BE0]/40 bg-[#0B1433]/85 px-2.5 py-0.5 text-xs font-bold tracking-wider text-[#C8CBE8] font-mono">
               ${token.symbol}
             </span>
             {token.verifiedLaunchpad ? (
@@ -135,7 +135,7 @@ function MarketCard({
                 ✓ Fair
               </span>
             ) : ageLabel ? (
-              <span className="rounded-full border border-white/15 bg-slate-950/80 px-2 py-0.5 font-mono text-xs text-slate-300">
+              <span className="rounded-full border border-[#A58BE0]/25 bg-[#0B1433]/85 px-2 py-0.5 font-mono text-xs tabular-nums text-[#C8CBE8]">
                 {ageLabel}
               </span>
             ) : null}
@@ -143,11 +143,11 @@ function MarketCard({
 
           <div className="hidden sm:flex absolute bottom-2.5 left-2.5 items-center gap-1.5">
             {selected ? (
-              <span className="rounded-full border border-sky-400/50 bg-sky-950/85 px-2.5 py-0.5 text-xs font-bold tracking-wider text-sky-300 uppercase">
+              <span className="rounded-full border border-[#A58BE0]/60 bg-[#8050C8]/85 px-2.5 py-0.5 text-xs font-bold tracking-wider text-white uppercase">
                 ✦ in swap
               </span>
             ) : !token.verifiedLaunchpad ? (
-              <span className="rounded-full border border-slate-500/40 bg-slate-950/85 px-2.5 py-0.5 text-xs font-medium text-slate-300">
+              <span className="rounded-full border border-[#A58BE0]/30 bg-[#0B1433]/85 px-2.5 py-0.5 text-xs font-medium text-[#C8CBE8]">
                 Soroswap DEX
               </span>
             ) : isGraduated ? (
@@ -155,11 +155,11 @@ function MarketCard({
                 🎓 Soroswap DEX
               </span>
             ) : isHeating ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/60 bg-amber-950/85 px-2.5 py-0.5 text-xs font-bold text-amber-300 tabular-nums">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#F5C928]/60 bg-[#0B1433]/90 px-2.5 py-0.5 text-xs font-bold text-[#F5C928] tabular-nums">
                 {stageShortPill ?? '🔥'} · {grad.percent.toFixed(0)}%
               </span>
             ) : (
-              <span className="rounded-full border border-sky-400/30 bg-slate-950/80 px-2.5 py-0.5 text-xs font-medium text-sky-300 tabular-nums">
+              <span className="rounded-full border border-[#A58BE0]/40 bg-[#0B1433]/85 px-2.5 py-0.5 text-xs font-medium text-[#C8CBE8] tabular-nums">
                 {stageShortPill ?? '⚡ Curve'} · {grad.percent.toFixed(0)}%
               </span>
             )}
@@ -171,10 +171,10 @@ function MarketCard({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="font-mono text-xs sm:text-sm font-bold text-sky-300 shrink-0">
+                <span className="font-mono text-xs sm:text-sm font-bold text-[#A58BE0] shrink-0">
                   ${token.symbol}
                 </span>
-                <h3 className="truncate text-sm sm:text-base font-bold text-white group-hover:text-sky-300">
+                <h3 className="truncate text-sm sm:text-base font-bold text-[#F8FAFF] group-hover:text-[#F5C928] transition-colors">
                   {token.name}
                 </h3>
                 {token.verifiedLaunchpad ? (
@@ -183,7 +183,7 @@ function MarketCard({
                   </span>
                 ) : null}
               </div>
-              <p className="mt-0.5 truncate text-xs text-slate-400">
+              <p className="mt-0.5 truncate text-xs text-[#C8CBE8]/75 tabular-nums">
                 {meta.data?.description
                   ? meta.data.description
                   : token.curve && !token.curve.graduated
@@ -192,7 +192,7 @@ function MarketCard({
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0 pr-9 sm:pr-0">
+            <div className="flex items-center gap-1.5 shrink-0 pr-11 sm:pr-0">
               <Price token={token} />
             </div>
           </div>
@@ -212,7 +212,7 @@ function MarketCard({
             </span>
           </div>
 
-          <div className="hidden sm:flex liquid-glass-pill items-center justify-center gap-1.5 rounded-xl py-1.5 text-center text-xs font-semibold text-slate-200 group-hover:text-sky-300 transition">
+          <div className="hidden sm:flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#A58BE0]/25 bg-[#172C69]/55 py-2 text-center text-xs font-semibold text-[#F8FAFF] group-hover:border-[#A58BE0]/50 group-hover:text-[#F5C928] transition">
             <span>
               {isGraduated || !token.verifiedLaunchpad
                 ? 'Swap & LP on DEX'
@@ -223,7 +223,7 @@ function MarketCard({
         </div>
       </button>
 
-      {/* Sibling Favorite buttons avoid nested interactive <button> inside a primary action */}
+      {/* Sibling Favorite buttons avoid nested interactive <button> inside a primary action (blur-free for GPU scroll budget) */}
       <button
         type="button"
         onClick={() => toggleFav(token.id)}
@@ -231,8 +231,10 @@ function MarketCard({
           isFav ? `Remove ${token.symbol} from favorites` : `Add ${token.symbol} to favorites`
         }
         aria-pressed={isFav}
-        className={`hidden sm:flex absolute top-2.5 right-2.5 z-10 liquid-glass-pill h-9 w-9 items-center justify-center rounded-full transition-transform hover:scale-110 ${
-          isFav ? 'border-amber-400/50 text-amber-300' : 'text-white/80 hover:text-white'
+        className={`hidden sm:flex absolute top-2 right-2 z-10 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border bg-[#0B1433]/85 text-base transition-transform hover:scale-105 ${
+          isFav
+            ? 'border-[#F5C928]/60 text-[#F5C928]'
+            : 'border-[#A58BE0]/25 text-[#F8FAFF]/80 hover:border-[#A58BE0]/50 hover:text-white'
         }`}
       >
         {isFav ? '★' : '☆'}
@@ -245,8 +247,8 @@ function MarketCard({
           isFav ? `Remove ${token.symbol} from favorites` : `Add ${token.symbol} to favorites`
         }
         aria-pressed={isFav}
-        className={`sm:hidden absolute top-2 right-2.5 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-slate-950/70 text-xs ${
-          isFav ? 'text-amber-300 border-amber-400/40' : 'text-slate-400'
+        className={`sm:hidden absolute top-1.5 right-1.5 z-10 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border bg-[#0B1433]/80 text-sm ${
+          isFav ? 'text-[#F5C928] border-[#F5C928]/50' : 'border-[#A58BE0]/20 text-[#C8CBE8]/70'
         }`}
       >
         {isFav ? '★' : '☆'}
@@ -437,10 +439,10 @@ export function MarketList({
     <section className="liquid-glass rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 space-y-3.5 sm:space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-base sm:text-lg font-semibold truncate">
+          <h2 className="text-base sm:text-lg font-semibold text-[#F8FAFF] truncate">
             {section === 'graduated' ? 'Soroswap DEX Market' : 'Launchpad Arena'}
           </h2>
-          <p className="text-xs text-slate-400 truncate">
+          <p className="text-xs text-[#C8CBE8]/75 truncate">
             {section === 'graduated'
               ? 'Graduated tokens live on Soroswap AMM · Full DEX charts, LP pools & P2P transfers'
               : `Closed bonding curves (1.00× → 4.00×) · ${TOTAL_JACKPOT_TOKENS.toLocaleString('en-US')} token 3-checkpoint jackpots`}
@@ -450,7 +452,7 @@ export function MarketList({
           type="button"
           onClick={() => void list.refetch()}
           disabled={list.isFetching}
-          className="min-h-[36px] shrink-0 rounded-xl border border-slate-800 px-3 py-1.5 text-xs text-slate-300 hover:border-slate-600 disabled:opacity-50"
+          className="min-h-[44px] shrink-0 rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/80 px-3.5 py-2 text-xs font-medium text-[#C8CBE8] hover:border-[#A58BE0]/55 hover:text-[#F8FAFF] disabled:opacity-50"
         >
           {list.isFetching ? 'Syncing…' : 'Refresh'}
         </button>
@@ -469,17 +471,17 @@ export function MarketList({
           <div
             role="tablist"
             aria-label="Market sections"
-            className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-800 bg-slate-950/75 p-1.5"
+            className="grid grid-cols-2 gap-2 rounded-2xl border border-[#A58BE0]/25 bg-[#0B1433]/80 p-1.5"
           >
             <button
               type="button"
               role="tab"
               aria-selected={section === 'curves'}
               onClick={() => setSection('curves')}
-              className={`min-h-[44px] rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold transition ${
+              className={`min-h-[44px] rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold tabular-nums transition ${
                 section === 'curves'
-                  ? 'bg-amber-500/20 text-amber-200 border border-amber-500/40 shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                  ? 'bg-[#8050C8]/30 text-[#F8FAFF] border border-[#A58BE0]/55 shadow-sm'
+                  : 'text-[#C8CBE8]/70 hover:text-[#F8FAFF] border border-transparent'
               }`}
             >
               🔥 Live Curves · Launchpad ({liveCurves.length})
@@ -489,10 +491,10 @@ export function MarketList({
               role="tab"
               aria-selected={section === 'graduated'}
               onClick={() => setSection('graduated')}
-              className={`min-h-[44px] rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold transition ${
+              className={`min-h-[44px] rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold tabular-nums transition ${
                 section === 'graduated'
                   ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                  : 'text-[#C8CBE8]/70 hover:text-[#F8FAFF] border border-transparent'
               }`}
             >
               🎓 Graduated &amp; Soroswap DEX ({graduatedDex.length})
@@ -501,28 +503,28 @@ export function MarketList({
         ) : null}
 
         {section === 'graduated' ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/25 bg-emerald-950/20 px-3.5 py-2 text-xs text-emerald-200/90">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/25 bg-emerald-950/25 px-3.5 py-2 text-xs text-emerald-200/90">
             <span>
               Soroswap DEX pools — full Pair History charts, LP liquidity management &amp; instant XLM/token swaps.
             </span>
             {mode === 'graduated' ? (
               <Link
                 to="/"
-                className="shrink-0 font-bold text-amber-300 hover:underline"
+                className="inline-flex min-h-[44px] shrink-0 items-center font-bold text-[#F5C928] hover:underline tabular-nums"
               >
                 🔥 {liveCurves.length} in Launchpad →
               </Link>
             ) : null}
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/25 bg-amber-950/15 px-3.5 py-2 text-xs text-amber-200/90">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F5C928]/25 bg-[#172C69]/55 px-3.5 py-2 text-xs text-[#F8FAFF]/90">
             <span>
               Soft 3-stage fees (0.30%→0.50%→0.25% buy) + 🏆 40,000 Jackpot Ladder (+5K at 250 · +10K at 500 · +25K at 1,000 XLM).
             </span>
             {mode === 'curves' ? (
               <Link
                 to="/dex"
-                className="shrink-0 rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1 font-bold text-emerald-200 hover:bg-emerald-500/25 transition"
+                className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-3 py-1.5 font-bold text-emerald-200 hover:bg-emerald-500/25 transition tabular-nums"
               >
                 🎓 {graduatedDex.length} on Soroswap DEX →
               </Link>
@@ -541,14 +543,14 @@ export function MarketList({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search by name, symbol, or contract address…"
-                className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3.5 py-3 pr-10 text-base text-slate-100 outline-none focus:border-emerald-500"
+                className="min-h-[44px] w-full rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/80 px-3.5 py-2.5 pr-12 text-base text-[#F8FAFF] placeholder:text-[#C8CBE8]/50 outline-none focus:border-[#A58BE0]/65"
               />
               {query ? (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label="Clear search"
-                  className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-lg text-slate-500 hover:bg-slate-800 hover:text-slate-200"
+                  className="absolute right-0.5 top-1/2 flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-lg text-lg text-[#C8CBE8]/70 hover:bg-[#172C69]/65 hover:text-[#F8FAFF]"
                 >
                   ×
                 </button>
@@ -561,10 +563,10 @@ export function MarketList({
               type="button"
               aria-pressed={verifiedOnly}
               onClick={() => setVerifiedOnly(!verifiedOnly)}
-              className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-medium transition ${
+              className={`min-h-[44px] rounded-xl border px-3 py-2 text-xs font-medium transition ${
                 verifiedOnly
                   ? 'border-emerald-500/60 bg-emerald-950/40 text-emerald-300'
-                  : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
+                  : 'border-[#A58BE0]/25 bg-[#0B1433]/80 text-[#C8CBE8]/75 hover:border-[#A58BE0]/50 hover:text-[#F8FAFF]'
               }`}
             >
               {verifiedOnly ? '✓ Fair Launches Only' : '✓ Fair Only'}
@@ -574,16 +576,16 @@ export function MarketList({
               type="button"
               aria-pressed={favsOnly}
               onClick={() => setFavsOnly(!favsOnly)}
-              className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-medium transition ${
+              className={`min-h-[44px] rounded-xl border px-3 py-2 text-xs font-medium transition ${
                 favsOnly
-                  ? 'border-amber-500/60 bg-amber-950/40 text-amber-300'
-                  : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
+                  ? 'border-[#F5C928]/60 bg-[#F5C928]/15 text-[#F5C928]'
+                  : 'border-[#A58BE0]/25 bg-[#0B1433]/80 text-[#C8CBE8]/75 hover:border-[#A58BE0]/50 hover:text-[#F8FAFF]'
               }`}
             >
               {favsOnly ? '★ Favorites Only' : '☆ All'}
             </button>
 
-            <label className="flex items-center gap-1.5 text-xs text-slate-400">
+            <label className="flex items-center gap-1.5 text-xs text-[#C8CBE8]/75">
               <span className="sr-only sm:not-sr-only">Sort by</span>
               <select
                 value={sort}
@@ -591,7 +593,7 @@ export function MarketList({
                   setSort(event.target.value as MarketSortKey)
                 }
                 aria-label="Sort tokens"
-                className="min-h-[44px] rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-2 text-base sm:text-sm text-slate-200 outline-none focus:border-emerald-500"
+                className="min-h-[44px] rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/80 px-2.5 py-2 text-base text-[#F8FAFF] outline-none focus:border-[#A58BE0]/65"
               >
                 {MARKET_SORT_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -604,7 +606,7 @@ export function MarketList({
         </div>
       ) : null}
 
-      <p aria-live="polite" className="min-h-[16px] text-xs text-slate-400 tabular-nums">
+      <p aria-live="polite" className="min-h-[16px] text-xs text-[#C8CBE8]/75 tabular-nums">
         {list.data ? (
           <>
             Showing {tokens.length}{' '}
@@ -624,13 +626,13 @@ export function MarketList({
           {Array.from({ length: limit ?? 4 }).map((_, idx) => (
             <li
               key={idx}
-              className="flex flex-row sm:flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-800/80 bg-slate-900/40"
+              className="flex flex-row sm:flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-[#A58BE0]/20 bg-[#172C69]/35"
             >
-              <div className="h-16 w-16 m-3 rounded-xl sm:m-0 sm:rounded-none sm:h-36 sm:w-full shrink-0 animate-pulse bg-slate-800/60" />
+              <div className="h-16 w-16 m-3 rounded-xl sm:m-0 sm:rounded-none sm:h-36 sm:w-full shrink-0 animate-pulse bg-[#0B1433]/80" />
               <div className="flex-1 space-y-2 py-3 pr-3 sm:p-4">
-                <div className="h-4 w-28 animate-pulse rounded bg-slate-800" />
-                <div className="h-3 w-40 animate-pulse rounded bg-slate-800/70" />
-                <div className="h-2 w-full animate-pulse rounded bg-slate-800/50" />
+                <div className="h-4 w-28 animate-pulse rounded bg-[#172C69]/75" />
+                <div className="h-3 w-40 animate-pulse rounded bg-[#172C69]/55" />
+                <div className="h-2 w-full animate-pulse rounded bg-[#0B1433]/80" />
               </div>
             </li>
           ))}
@@ -643,7 +645,7 @@ export function MarketList({
             <p className="font-medium text-emerald-200">
               Soroban Contract Detected ({shortAddress(trimmedQuery)})
             </p>
-            <p className="truncate font-mono text-xs text-slate-400">
+            <p className="truncate font-mono text-xs text-[#C8CBE8]/75">
               {trimmedQuery}
             </p>
           </div>
@@ -656,7 +658,7 @@ export function MarketList({
                 symbol: shortAddress(trimmedQuery),
               })
             }
-            className="min-h-[40px] shrink-0 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-medium text-slate-950 hover:bg-emerald-400"
+            className="min-h-[44px] shrink-0 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-[#0B1433] hover:bg-emerald-400"
           >
             Open token directly →
           </button>
@@ -670,13 +672,13 @@ export function MarketList({
       ) : null}
 
       {list.data && list.data.length === 0 ? (
-        <p className="mt-4 text-sm text-slate-400">
+        <p className="mt-4 text-sm text-[#C8CBE8]/75">
           No new pairs discovered in the recent ledger window. Launch a token to premiere the market.
         </p>
       ) : null}
 
       {list.data && list.data.length > 0 && tokens.length === 0 ? (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-950/60 p-4 text-sm text-slate-300">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#A58BE0]/25 bg-[#0B1433]/80 p-4 text-sm text-[#C8CBE8]">
           <div className="space-y-1">
             <p>
               {query || favsOnly || verifiedOnly
@@ -691,14 +693,14 @@ export function MarketList({
               mode === 'curves' ? (
                 <Link
                   to="/dex"
-                  className="min-h-[40px] inline-flex items-center rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-3.5 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30"
+                  className="min-h-[44px] inline-flex items-center rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-3.5 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30 tabular-nums"
                 >
                   View {otherSectionCount} in 🎓 Soroswap DEX →
                 </Link>
               ) : mode === 'graduated' ? (
                 <Link
                   to="/"
-                  className="min-h-[40px] inline-flex items-center rounded-xl bg-amber-500/20 border border-amber-500/40 px-3.5 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/30"
+                  className="min-h-[44px] inline-flex items-center rounded-xl bg-[#8050C8]/25 border border-[#A58BE0]/45 px-3.5 py-2 text-xs font-semibold text-[#F8FAFF] hover:bg-[#8050C8]/40 tabular-nums"
                 >
                   View {otherSectionCount} in 🔥 Live Curves →
                 </Link>
@@ -708,7 +710,7 @@ export function MarketList({
                   onClick={() =>
                     setSection(section === 'graduated' ? 'curves' : 'graduated')
                   }
-                  className="min-h-[40px] rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-3.5 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30"
+                  className="min-h-[44px] rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-3.5 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30 tabular-nums"
                 >
                   View {otherSectionCount} in{' '}
                   {section === 'graduated' ? '🔥 Live Curves' : '🎓 Graduated & DEX'} →
@@ -718,7 +720,7 @@ export function MarketList({
             {section === 'curves' && !query && !favsOnly && !verifiedOnly ? (
               <Link
                 to="/create"
-                className="min-h-[40px] inline-flex items-center rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300"
+                className="min-h-[44px] inline-flex items-center rounded-xl bg-[#F5C928] px-3.5 py-2 text-xs font-bold text-[#101D47] hover:brightness-105"
               >
                 🚀 Launch Coin →
               </Link>
@@ -727,7 +729,7 @@ export function MarketList({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="min-h-[40px] rounded-xl border border-slate-700 px-3 py-2 text-xs font-medium text-emerald-400 hover:border-emerald-500"
+                className="min-h-[44px] rounded-xl border border-[#A58BE0]/30 bg-[#172C69]/55 px-3.5 py-2 text-xs font-medium text-emerald-300 hover:border-emerald-400/60"
               >
                 Clear filters
               </button>

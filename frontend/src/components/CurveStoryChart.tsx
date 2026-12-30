@@ -175,7 +175,7 @@ export function CurveStoryChart({
       perk: stage.crownClaimed
         ? `👑 +${CROWN_JACKPOT_TOKENS.toLocaleString('en-US')} Crown Claimed ✓`
         : `👑 Hit 500 XLM → +${CROWN_JACKPOT_TOKENS.toLocaleString('en-US')} Crown`,
-      activeCls: 'border-indigo-400/70 bg-indigo-950/35 ring-1 ring-indigo-400/30',
+      activeCls: 'border-[#8050C8]/75 bg-[#8050C8]/25 ring-1 ring-[#A58BE0]/40',
     },
     {
       num: 3 as const,
@@ -184,20 +184,20 @@ export function CurveStoryChart({
       buy: '0.25%',
       sell: '1.50%',
       perk: `🏆 Hit 1,000 XLM → +${GRADUATION_JACKPOT_TOKENS.toLocaleString('en-US')} Jackpot`,
-      activeCls: 'border-amber-400/70 bg-amber-950/35 ring-1 ring-amber-400/30',
+      activeCls: 'border-[#F5C928]/75 bg-[#F5C928]/15 ring-1 ring-[#F5C928]/40',
     },
   ]
 
   return (
-    <section className="rounded-2xl border border-sky-500/30 bg-gradient-to-br from-slate-900/90 via-slate-950/90 to-indigo-950/35 p-4 sm:p-5 shadow-lg space-y-4 overflow-hidden">
+    <section className="liquid-glass-card rounded-2xl border-[#A58BE0]/30 p-4 sm:p-5 shadow-lg space-y-4 overflow-hidden">
       {/* Top Arena Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800/80 pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#A58BE0]/20 pb-3">
         <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full border border-sky-400/40 bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
+            <span className="astro-pill-cosmic px-2.5 py-0.5 text-[11px]">
               🚀 Closed Launchpad Arena
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
+            <span className="astro-pill-gold px-2.5 py-0.5 text-[11px]">
               {stage.badge}
             </span>
           </div>
@@ -209,18 +209,18 @@ export function CurveStoryChart({
               → 4.00× at Soroswap (+{remainingUpsidePct.toFixed(0)}% curve left)
             </span>
           </div>
-          <p className="text-xs text-slate-400 font-mono tabular-nums">
+          <p className="text-xs text-slate-300 font-mono tabular-nums">
             {stage.currentXlm.toFixed(1)} / {GRADUATION_TARGET_XLM} XLM funded (≈ $
             {(stage.currentXlm * safeUsd).toFixed(2)} USDC) ·{' '}
-            <span className="text-amber-300 font-semibold">
+            <span className="text-[#F5C928] font-semibold">
               Next prize in {deltaToNextCheckpoint.toFixed(1)} XLM ({stage.nextCheckpointLabel}{' '}
               +{stage.nextCheckpointRewardTokens.toLocaleString('en-US')} ${symbol})
             </span>
           </p>
         </div>
 
-        <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 px-3 py-2 text-right font-mono tabular-nums shrink-0">
-          <p className="text-[10px] uppercase tracking-wider text-amber-300 font-bold">
+        <div className="rounded-xl border border-[#F5C928]/35 bg-[#0B1433]/80 px-3 py-2 text-right font-mono tabular-nums shrink-0">
+          <p className="text-[10px] uppercase tracking-wider text-[#F5C928] font-bold">
             🎁 Next Checkpoint Prize
           </p>
           <p className="text-sm font-black text-white">
@@ -233,7 +233,7 @@ export function CurveStoryChart({
       </div>
 
       {/* Gamified 3-Zone SVG Bonding Curve */}
-      <div className="relative rounded-xl border border-slate-800/90 bg-slate-950/90 p-2 sm:p-3">
+      <div className="relative rounded-xl border border-[#A58BE0]/20 bg-[#0B1433]/90 p-2 sm:p-3">
         <svg
           viewBox={`0 0 ${SVG_W} ${SVG_H}`}
           role="img"
@@ -242,14 +242,14 @@ export function CurveStoryChart({
         >
           <defs>
             <linearGradient id="curveFillGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#10b981" stopOpacity="0.42" />
-              <stop offset="45%" stopColor="#38bdf8" stopOpacity="0.38" />
-              <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.48" />
+              <stop offset="0%" stopColor="#10b981" stopOpacity="0.4" />
+              <stop offset="48%" stopColor="#8050C8" stopOpacity="0.42" />
+              <stop offset="100%" stopColor="#F5C928" stopOpacity="0.48" />
             </linearGradient>
             <linearGradient id="curveStrokeGrad" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor="#34d399" />
-              <stop offset="45%" stopColor="#38bdf8" />
-              <stop offset="100%" stopColor="#fbbf24" />
+              <stop offset="48%" stopColor="#A58BE0" />
+              <stop offset="100%" stopColor="#F5C928" />
             </linearGradient>
           </defs>
 
@@ -267,16 +267,16 @@ export function CurveStoryChart({
             y={PAD_T}
             width={stage2Pos.x - stage1Pos.x}
             height={SVG_H - PAD_T - PAD_B}
-            fill="#6366f1"
-            opacity="0.08"
+            fill="#8050C8"
+            opacity="0.11"
           />
           <rect
             x={stage2Pos.x}
             y={PAD_T}
             width={goalPos.x - stage2Pos.x}
             height={SVG_H - PAD_T - PAD_B}
-            fill="#f59e0b"
-            opacity="0.1"
+            fill="#F5C928"
+            opacity="0.09"
           />
 
           {/* Zone Labels */}
@@ -293,7 +293,7 @@ export function CurveStoryChart({
           <text
             x={(stage1Pos.x + stage2Pos.x) / 2}
             y={15}
-            fill="#a5b4fc"
+            fill="#A58BE0"
             fontSize="10"
             fontWeight="bold"
             textAnchor="middle"
@@ -303,7 +303,7 @@ export function CurveStoryChart({
           <text
             x={(stage2Pos.x + goalPos.x) / 2}
             y={15}
-            fill="#fcd34d"
+            fill="#F5C928"
             fontSize="10"
             fontWeight="bold"
             textAnchor="middle"
@@ -317,7 +317,7 @@ export function CurveStoryChart({
             y1={PAD_T}
             x2={stage1Pos.x}
             y2={SVG_H - PAD_B}
-            stroke="#334155"
+            stroke="#4b4776"
             strokeDasharray="3 3"
           />
           <line
@@ -325,7 +325,7 @@ export function CurveStoryChart({
             y1={PAD_T}
             x2={stage2Pos.x}
             y2={SVG_H - PAD_B}
-            stroke="#334155"
+            stroke="#4b4776"
             strokeDasharray="3 3"
           />
 
@@ -333,7 +333,7 @@ export function CurveStoryChart({
           <path
             d={curvePath}
             fill="none"
-            stroke="#334155"
+            stroke="#4b4776"
             strokeWidth="2.5"
             strokeDasharray="5 5"
           />
@@ -357,7 +357,7 @@ export function CurveStoryChart({
             cy={stage1Pos.y}
             r="5"
             fill={stage.sparkClaimed ? '#10b981' : '#34d399'}
-            stroke="#0f172a"
+            stroke="#0B1433"
             strokeWidth="2"
           />
           <text
@@ -375,14 +375,14 @@ export function CurveStoryChart({
             cx={stage2Pos.x}
             cy={stage2Pos.y}
             r="5"
-            fill={stage.crownClaimed ? '#10b981' : '#818cf8'}
-            stroke="#0f172a"
+            fill={stage.crownClaimed ? '#10b981' : '#A58BE0'}
+            stroke="#0B1433"
             strokeWidth="2"
           />
           <text
             x={stage2Pos.x}
             y={stage2Pos.y - 10}
-            fill={stage.crownClaimed ? '#6ee7b7' : '#c7d2fe'}
+            fill={stage.crownClaimed ? '#6ee7b7' : '#A58BE0'}
             fontSize="9.5"
             fontWeight="bold"
             textAnchor="middle"
@@ -394,14 +394,14 @@ export function CurveStoryChart({
             cx={goalPos.x}
             cy={goalPos.y}
             r="6"
-            fill="#fbbf24"
-            stroke="#0f172a"
+            fill="#F5C928"
+            stroke="#0B1433"
             strokeWidth="2"
           />
           <text
             x={goalPos.x - 6}
             y={goalPos.y - 10}
-            fill="#fbbf24"
+            fill="#F5C928"
             fontSize="10"
             fontWeight="bold"
             textAnchor="end"
@@ -417,7 +417,7 @@ export function CurveStoryChart({
                 y1={PAD_T}
                 x2={previewPos.x}
                 y2={SVG_H - PAD_B}
-                stroke="#f472b6"
+                stroke="#F15A24"
                 strokeWidth="1.5"
                 strokeDasharray="3 2"
               />
@@ -425,7 +425,7 @@ export function CurveStoryChart({
                 cx={previewPos.x}
                 cy={previewPos.y}
                 r="6.5"
-                fill="#f472b6"
+                fill="#F15A24"
                 stroke="#ffffff"
                 strokeWidth="2"
               />
@@ -438,7 +438,7 @@ export function CurveStoryChart({
             y1={currentPos.y}
             x2={currentPos.x}
             y2={SVG_H - PAD_B}
-            stroke="#38bdf8"
+            stroke="#F5C928"
             strokeWidth="1.5"
             strokeDasharray="2 2"
           />
@@ -446,14 +446,14 @@ export function CurveStoryChart({
             cx={currentPos.x}
             cy={currentPos.y}
             r="11"
-            fill="#38bdf8"
-            opacity="0.22"
+            fill="#F15A24"
+            opacity="0.26"
           />
           <circle
             cx={currentPos.x}
             cy={currentPos.y}
             r="5.5"
-            fill="#38bdf8"
+            fill="#F15A24"
             stroke="#ffffff"
             strokeWidth="2"
           />
@@ -475,16 +475,16 @@ export function CurveStoryChart({
           <text x={stage1Pos.x} y={SVG_H - 8} fill="#6ee7b7" fontSize="10" textAnchor="middle">
             250 XLM
           </text>
-          <text x={stage2Pos.x} y={SVG_H - 8} fill="#a5b4fc" fontSize="10" textAnchor="middle">
+          <text x={stage2Pos.x} y={SVG_H - 8} fill="#A58BE0" fontSize="10" textAnchor="middle">
             500 XLM
           </text>
-          <text x={goalPos.x} y={SVG_H - 8} fill="#fbbf24" fontSize="10" textAnchor="end">
+          <text x={goalPos.x} y={SVG_H - 8} fill="#F5C928" fontSize="10" textAnchor="end">
             1,000 XLM
           </text>
         </svg>
 
         {/* Interactive Milestone Explorer Pills */}
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-2.5">
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#A58BE0]/20 pt-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[11px] font-semibold text-slate-400 mr-1">
               Inspect milestone:
@@ -498,10 +498,10 @@ export function CurveStoryChart({
                   onClick={() =>
                     setSelectedCheckpointXlm(active ? null : cp.xlm)
                   }
-                  className={`rounded-lg border px-2 py-1 text-[11px] font-mono font-semibold transition ${
+                  className={`min-h-[44px] rounded-xl border px-3 py-1.5 text-[11px] font-mono tabular-nums font-semibold transition ${
                     active
-                      ? 'border-pink-400/70 bg-pink-500/20 text-pink-200'
-                      : 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-600'
+                      ? 'border-[#F15A24]/80 bg-[#F15A24]/20 text-white'
+                      : 'border-[#A58BE0]/25 bg-[#172C69]/55 text-slate-200 hover:border-[#A58BE0]/60'
                   }`}
                 >
                   {cp.pctLabel} · {cp.xlm} XLM
@@ -509,22 +509,22 @@ export function CurveStoryChart({
               )
             })}
           </div>
-          <div className="flex items-center gap-3 text-[11px] font-mono">
+          <div className="flex items-center gap-3 text-[11px] font-mono tabular-nums">
             <span className="text-emerald-400 font-bold">🟢 {buyCount} buys</span>
             <span className="text-rose-400 font-bold">🔴 {sellCount} sells</span>
           </div>
         </div>
 
         {previewPos && previewMeta ? (
-          <div className="mt-2 rounded-lg border border-pink-500/30 bg-pink-950/20 px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
-            <span className="font-bold text-pink-200">
+          <div className="mt-2 rounded-xl border border-[#F15A24]/40 bg-[#F15A24]/15 px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
+            <span className="font-bold text-white tabular-nums">
               {previewMeta.title} → Spot {previewPos.mult.toFixed(2)}× (
               {previewMeta.xlm > stage.currentXlm
                 ? `+${(((previewPos.mult / Math.max(1, currentPos.mult)) - 1) * 100).toFixed(0)}% from now`
                 : 'Already passed'}
               )
             </span>
-            <span className="font-mono text-slate-300">
+            <span className="font-mono text-slate-200">
               {previewMeta.prizeTokens > 0
                 ? `+${previewMeta.prizeTokens.toLocaleString('en-US')} $${symbol} prize · `
                 : ''}
@@ -532,7 +532,7 @@ export function CurveStoryChart({
             </span>
           </div>
         ) : trades.length > 0 ? (
-          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-mono tabular-nums">
             <span className="text-slate-400">Latest flow:</span>
             {trades.slice(0, 4).map((ev) => {
               const isBuy = classifyTokenEvent(ev, null) === 'buy'
@@ -563,13 +563,13 @@ export function CurveStoryChart({
               className={`rounded-xl border p-2.5 transition ${
                 isActive
                   ? item.activeCls
-                  : 'border-slate-800/80 bg-slate-950/50 opacity-75'
+                  : 'metric-tile opacity-75'
               }`}
             >
               <div className="flex items-center justify-between gap-1">
                 <span className="font-bold text-white">{item.title}</span>
                 {isActive ? (
-                  <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  <span className="rounded bg-[#F5C928] px-1.5 py-0.5 text-[10px] font-bold text-[#101D47]">
                     NOW
                   </span>
                 ) : null}
@@ -577,11 +577,11 @@ export function CurveStoryChart({
               <p className="mt-0.5 font-mono text-[10px] text-slate-400">
                 {item.range}
               </p>
-              <p className="mt-1.5 font-mono text-[11px] text-slate-200">
+              <p className="mt-1.5 font-mono tabular-nums text-[11px] text-slate-200">
                 Buy <strong className="text-emerald-300">{item.buy}</strong> · Sell{' '}
                 <strong className="text-rose-300">{item.sell}</strong>
               </p>
-              <p className="mt-0.5 text-[11px] font-semibold text-amber-300">
+              <p className="mt-0.5 text-[11px] font-semibold text-[#F5C928]">
                 {item.perk}
               </p>
             </div>

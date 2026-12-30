@@ -662,19 +662,19 @@ export function SorobitsPage() {
         />
       ) : null}
       {/* Hero + Immediate 3-Step Mint & Evolve Journey */}
-      <section className="relative overflow-hidden rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-slate-900 via-indigo-950/50 to-slate-950 p-5 sm:p-7 space-y-5">
+      <section className="liquid-glass-card relative overflow-hidden rounded-2xl p-5 sm:p-7 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-200">
+            <div className="astro-pill-cosmic px-3 py-1 text-[11px] uppercase tracking-wider">
               <span>🧬 100% On-Chain Cosmic Pilots</span>
               <span className="text-emerald-300">
                 · {NETWORK_NAME === 'mainnet' ? 'Stellar Mainnet' : 'Stellar Testnet'}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              Sorobits (<span className="font-mono text-sky-300">SBIT</span>)
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F8FAFF]">
+              Sorobits (<span className="font-mono text-[#F5C928]">SBIT</span>)
             </h1>
-            <p className="text-sm text-slate-300 leading-relaxed">
+            <p className="text-sm text-[#A58BE0]/90 leading-relaxed">
               Claim a free starter pilot, open 7 XLM Mystery Capsules, and fuse 2
               Sorobits into rarer generations — every trait and pixel lives
               permanently on Stellar.
@@ -682,13 +682,13 @@ export function SorobitsPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="rounded-xl border border-white/10 bg-slate-950/75 px-3.5 py-2 text-center">
-              <p className="text-[10px] uppercase tracking-wider text-slate-400">
+            <div className="metric-tile rounded-xl px-3.5 py-2 text-center">
+              <p className="text-[10px] uppercase tracking-wider text-[#A58BE0]/75">
                 Minted
               </p>
-              <p className="font-mono text-sm font-bold text-white">
+              <p className="font-mono text-sm font-bold tabular-nums text-[#F8FAFF]">
                 {summary.isLoading ? '…' : totalSupply}{' '}
-                <span className="text-sky-300">SBIT</span>
+                <span className="text-[#F5C928]">SBIT</span>
               </p>
             </div>
             <button
@@ -699,7 +699,7 @@ export function SorobitsPage() {
                   telegramMiniAppUrl('sorobits'),
                 )
               }
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs font-semibold text-slate-200 hover:bg-white/10 transition"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#A58BE0]/25 bg-[#172C69]/55 px-3.5 py-2 text-xs font-semibold text-[#F8FAFF] hover:bg-[#172C69]/80 transition"
             >
               📤 Share
             </button>
@@ -707,13 +707,13 @@ export function SorobitsPage() {
               href={explorerContractUrl(SOROBITS_CONTRACT_ID)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-400/30 bg-sky-500/15 px-3.5 py-2.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/25 transition"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#A58BE0]/35 bg-[#8050C8]/25 px-3.5 py-2 text-xs font-semibold text-[#F8FAFF] hover:bg-[#8050C8]/40 transition"
             >
               🔍 Contract ↗
             </a>
             <Link
               to="/portfolio"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/70 px-3.5 py-2.5 text-xs font-semibold text-slate-300 hover:text-white transition"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/80 px-3.5 py-2 text-xs font-semibold text-[#A58BE0] hover:text-[#F8FAFF] transition"
             >
               👛 Portfolio
             </Link>
@@ -732,7 +732,7 @@ export function SorobitsPage() {
                   href={marketUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-violet-500/40 bg-violet-500/15 px-3.5 text-xs font-semibold text-violet-200 hover:bg-violet-500/25 transition"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#A58BE0]/40 bg-[#8050C8]/20 px-3.5 text-xs font-semibold text-[#A58BE0] hover:bg-[#8050C8]/35 transition"
                 >
                   🏛️ Pillar 4 NFT Market
                 </a>
@@ -744,16 +744,16 @@ export function SorobitsPage() {
         {/* Step 1 / 2 / 3 Right At The Top */}
         <div className="grid gap-3 sm:grid-cols-3">
           {/* Step 1: Free Starter */}
-          <div className="rounded-xl border border-emerald-500/30 bg-slate-950/80 p-4 flex flex-col justify-between gap-3">
+          <div className="rounded-xl border border-emerald-500/35 bg-[#0B1433]/80 p-4 flex flex-col justify-between gap-3">
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-[11px] font-mono">
                 <span className="font-bold text-emerald-300">STEP 1 · FREE</span>
-                <span className="text-slate-400">0 XLM · Starter</span>
+                <span className="text-[#A58BE0]/75">0 XLM · Starter</span>
               </div>
-              <p className="text-base font-bold text-white">
+              <p className="text-base font-bold text-[#F8FAFF]">
                 🎁 Claim Free Sorobit
               </p>
-              <p className="text-xs text-slate-400 leading-snug">
+              <p className="text-xs text-[#A58BE0]/85 leading-snug">
                 Your permanent pilot passport. Grows XP and upgrades its Shield
                 as you explore AstroGate.
               </p>
@@ -771,7 +771,7 @@ export function SorobitsPage() {
                         ?.scrollIntoView({ behavior: 'smooth' })
                     }
                   }}
-                  className="w-full rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 transition"
+                  className="min-h-[44px] w-full rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 transition"
                 >
                   ✓ Starter Active{' '}
                   {starterToken ? `(#${starterToken.tokenId} · View)` : ''}
@@ -781,7 +781,7 @@ export function SorobitsPage() {
                   type="button"
                   disabled={anyBusy}
                   onClick={() => void onClaimPioneer()}
-                  className="w-full rounded-xl bg-emerald-500 px-3 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50 transition"
+                  className="min-h-[44px] w-full rounded-xl bg-emerald-500 px-3 py-2.5 text-xs font-bold text-[#0B1433] hover:bg-emerald-400 disabled:opacity-50 transition"
                 >
                   {claimingPioneer ? 'Claiming…' : '🎁 Claim Free (0 XLM)'}
                 </button>
@@ -790,7 +790,7 @@ export function SorobitsPage() {
               <button
                 type="button"
                 onClick={() => openWalletModal('connect')}
-                className="w-full rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 transition"
+                className="min-h-[44px] w-full rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 transition"
               >
                 Connect Wallet to Claim
               </button>
@@ -798,11 +798,11 @@ export function SorobitsPage() {
           </div>
 
           {/* Step 2: Mystery Capsule */}
-          <div className="rounded-xl border border-amber-500/30 bg-slate-950/80 p-4 flex flex-col justify-between gap-3">
+          <div className="rounded-xl border border-[#F5C928]/35 bg-[#0B1433]/80 p-4 flex flex-col justify-between gap-3">
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-[11px] font-mono">
-                <span className="font-bold text-amber-300">STEP 2 · MYSTERY</span>
-                <span className="text-slate-400">
+                <span className="font-bold text-[#F5C928]">STEP 2 · MYSTERY</span>
+                <span className="tabular-nums text-[#A58BE0]/75">
                   7 XLM (≈ ${formatUsdPrice(7 * xlmUsd)}) ·{' '}
                   {capsuleQuota.data
                     ? `${capsuleQuota.data.minted}/${capsuleQuota.data.maxAllowed}`
@@ -810,10 +810,10 @@ export function SorobitsPage() {
                   Slots
                 </span>
               </div>
-              <p className="text-base font-bold text-white">
+              <p className="text-base font-bold text-[#F8FAFF]">
                 🎲 Mint Mystery Capsule
               </p>
-              <p className="text-xs text-slate-400 leading-snug">
+              <p className="text-xs text-[#A58BE0]/85 leading-snug">
                 Summon a tradeable random Sorobit. Unlock more capsule slots by
                 trading or forging.
               </p>
@@ -829,7 +829,7 @@ export function SorobitsPage() {
                   )
                 }
                 onClick={() => void onMintCapsule()}
-                className="w-full rounded-xl bg-amber-500 px-3 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 disabled:opacity-50 transition"
+                className="min-h-[44px] w-full rounded-xl bg-[#F5C928] px-3 py-2.5 text-xs font-extrabold text-[#101D47] hover:brightness-105 disabled:opacity-50 transition"
               >
                 {mintingCapsule
                   ? 'Summoning…'
@@ -842,7 +842,7 @@ export function SorobitsPage() {
               <button
                 type="button"
                 onClick={() => openWalletModal('connect')}
-                className="w-full rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-2.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 transition"
+                className="min-h-[44px] w-full rounded-xl border border-[#F5C928]/40 bg-[#F5C928]/15 px-3 py-2.5 text-xs font-semibold text-[#F5C928] hover:bg-[#F5C928]/25 transition"
               >
                 Connect Wallet to Mint
               </button>
@@ -850,16 +850,16 @@ export function SorobitsPage() {
           </div>
 
           {/* Step 3: Evolve & Forge */}
-          <div className="rounded-xl border border-sky-500/30 bg-slate-950/80 p-4 flex flex-col justify-between gap-3">
+          <div className="rounded-xl border border-[#A58BE0]/35 bg-[#0B1433]/80 p-4 flex flex-col justify-between gap-3">
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-[11px] font-mono">
-                <span className="font-bold text-sky-300">STEP 3 · EVOLVE</span>
-                <span className="text-slate-400">2 → 1 Gen+1</span>
+                <span className="font-bold text-[#A58BE0]">STEP 3 · EVOLVE</span>
+                <span className="tabular-nums text-[#A58BE0]/75">2 → 1 Gen+1</span>
               </div>
-              <p className="text-base font-bold text-white">
+              <p className="text-base font-bold text-[#F8FAFF]">
                 ⚒️ Forge Next Generation
               </p>
-              <p className="text-xs text-slate-400 leading-snug">
+              <p className="text-xs text-[#A58BE0]/85 leading-snug">
                 Fuse 2 tradeable Sorobits into a rarer Gen+1 pilot (+500 XP, +1
                 Shield Tier &amp; frees 1 slot).
               </p>
@@ -872,12 +872,12 @@ export function SorobitsPage() {
                     .getElementById('astral-forge')
                     ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
                 }
-                className="w-full rounded-xl bg-sky-500 px-3 py-2.5 text-xs font-bold text-slate-950 hover:bg-sky-400 transition"
+                className="astro-cta-primary w-full px-3 py-2.5 text-xs"
               >
                 🔥 Ready ({tradeableOwned.length} Forgeable) · Go to Forge ↓
               </button>
             ) : (
-              <span className="inline-flex items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2.5 text-xs font-semibold text-sky-200">
+              <span className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#A58BE0]/30 bg-[#8050C8]/15 px-3 py-2.5 text-xs font-semibold text-[#A58BE0]">
                 {tradeableOwned.length}/2 Tradeable · Mint Capsules to Forge
               </span>
             )}
@@ -888,14 +888,14 @@ export function SorobitsPage() {
       {/* Collection, Sync XP, Forge & Bonus Milestone Rewards */}
       <section
         id="my-sorobits"
-        className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 sm:p-6 space-y-4"
+        className="liquid-glass-card rounded-2xl p-4 sm:p-6 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-white">
+            <h2 className="text-lg font-semibold text-[#F8FAFF]">
               👾 {isOwnerSession ? 'Your Sorobits Collection' : 'Sorobits Collection'}
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#A58BE0]/80">
               Click any Sorobit to inspect its cosmic traits, perks, generation &amp;
               evolution tier.
             </p>
@@ -912,11 +912,11 @@ export function SorobitsPage() {
                 onChange={(e) => setTokenLookupInput(e.target.value)}
                 placeholder="ID #…"
                 aria-label="Inspect Sorobit by token ID"
-                className="w-20 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+                className="min-h-[44px] w-24 rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/90 px-2.5 py-1.5 font-mono text-base sm:text-xs text-[#F8FAFF] placeholder:text-[#A58BE0]/50 focus:border-[#F5C928] focus:outline-none"
               />
               <button
                 type="submit"
-                className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-sky-400 transition"
+                className="min-h-[44px] rounded-xl border border-[#A58BE0]/30 bg-[#172C69]/55 px-3 py-1.5 text-xs font-semibold text-[#F8FAFF] hover:border-[#A58BE0]/60 transition"
               >
                 View #
               </button>
@@ -925,7 +925,7 @@ export function SorobitsPage() {
               <button
                 type="button"
                 onClick={() => openWalletModal('connect')}
-                className="rounded-xl bg-sky-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-400 transition"
+                className="astro-cta-primary px-3.5 py-1.5 text-xs"
               >
                 Connect Wallet
               </button>
@@ -934,15 +934,15 @@ export function SorobitsPage() {
         </div>
 
         {/* Sync XP Clarity Strip */}
-        <div className="rounded-xl border border-indigo-500/25 bg-indigo-950/20 px-3.5 py-2.5 text-xs text-indigo-100 flex flex-wrap items-center justify-between gap-2">
+        <div className="rounded-xl border border-[#A58BE0]/25 bg-[#8050C8]/15 px-3.5 py-2.5 text-xs text-[#F8FAFF]/90 flex flex-wrap items-center justify-between gap-2">
           <span>
-            <strong className="text-indigo-300">⚡ What is Sync XP?</strong>{' '}
+            <strong className="text-[#F5C928]">⚡ What is Sync XP?</strong>{' '}
             It connects on-chain to the AstroGate Launchpad and converts your
             token launches, swaps &amp; shouts into Sorobit XP and Shield frame
             upgrades.
           </span>
           {inspectedAddress ? (
-            <span className="font-mono text-[11px] text-indigo-300">
+            <span className="font-mono text-[11px] tabular-nums text-[#A58BE0]">
               Wallet Activity XP: {livePilotXp} XP
             </span>
           ) : null}
@@ -959,13 +959,13 @@ export function SorobitsPage() {
                 ? `Connected: ${shortAddress(publicKey)} (or paste any G... wallet)`
                 : 'Paste any Stellar address (G...) to view their Sorobits'
             }
-            className="min-w-[240px] flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+            className="min-h-[44px] min-w-[240px] flex-1 rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/90 px-3 py-2 font-mono text-base sm:text-xs text-[#F8FAFF] placeholder:text-[#A58BE0]/50 focus:border-[#F5C928] focus:outline-none"
           />
           {lookupInput ? (
             <button
               type="button"
               onClick={() => setLookupInput('')}
-              className="rounded-xl border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800"
+              className="min-h-[44px] rounded-xl border border-[#A58BE0]/30 bg-[#172C69]/55 px-3 py-2 text-xs font-semibold text-[#F8FAFF] hover:bg-[#172C69]/80"
             >
               Clear
             </button>
@@ -975,33 +975,33 @@ export function SorobitsPage() {
         {inspectedAddress ? (
           <div className="space-y-4">
             {/* Compact Pilot Perks Summary */}
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 rounded-xl border border-[#A58BE0]/20 bg-[#0B1433]/80 p-3 text-xs">
               <div>
-                <p className="text-[10px] uppercase text-slate-500">
+                <p className="text-[10px] uppercase text-[#A58BE0]/70">
                   Owned Sorobits
                 </p>
-                <p className="font-mono font-bold text-sky-300">
+                <p className="font-mono font-bold tabular-nums text-[#A58BE0]">
                   {ownedTokens.isLoading ? '…' : (ownedTokens.data?.length ?? 0)}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] uppercase text-slate-500">
+                <p className="text-[10px] uppercase text-[#A58BE0]/70">
                   AstroGate Rank
                 </p>
-                <p className="font-mono font-bold text-white">
+                <p className="font-mono font-bold text-[#F8FAFF]">
                   {perks.chatTitle}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] uppercase text-slate-500">
+                <p className="text-[10px] uppercase text-[#A58BE0]/70">
                   Sprint Boost
                 </p>
-                <p className="font-mono font-bold text-amber-300">
+                <p className="font-mono font-bold tabular-nums text-[#F5C928]">
                   {perks.sprintMultiplier}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] uppercase text-slate-500">
+                <p className="text-[10px] uppercase text-[#A58BE0]/70">
                   VIP Alpha
                 </p>
                 <p className="font-mono font-bold text-emerald-300">
@@ -1016,7 +1016,7 @@ export function SorobitsPage() {
                 {[0, 1, 2].map((idx) => (
                   <div
                     key={idx}
-                    className="h-24 rounded-xl border border-slate-800 bg-slate-950/60 animate-pulse"
+                    className="h-24 rounded-xl border border-[#A58BE0]/20 bg-[#172C69]/35 animate-pulse"
                   />
                 ))}
               </div>
@@ -1029,10 +1029,10 @@ export function SorobitsPage() {
                   return (
                     <div
                       key={item.tokenId}
-                      className={`group flex flex-col justify-between gap-2.5 rounded-xl border bg-slate-950/90 p-3.5 transition ${
+                      className={`group flex flex-col justify-between gap-2.5 rounded-xl border bg-[#0B1433]/85 p-3.5 transition ${
                         isAscended
-                          ? 'border-amber-400/50 hover:border-amber-300'
-                          : 'border-slate-800 hover:border-sky-400'
+                          ? 'border-[#F5C928]/50 hover:border-[#F5C928]'
+                          : 'border-[#A58BE0]/25 hover:border-[#A58BE0]/60'
                       }`}
                     >
                       <button
@@ -1043,20 +1043,20 @@ export function SorobitsPage() {
                         <img
                           src={item.animatedDataUrl}
                           alt={item.name}
-                          className="pixel-art h-16 w-16 shrink-0 rounded-xl border border-slate-700 bg-slate-950 group-hover:scale-105 transition"
+                          className="pixel-art h-16 w-16 shrink-0 rounded-xl border border-[#A58BE0]/30 bg-[#0B1433] group-hover:scale-105 transition"
                         />
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-xs font-bold text-white">
+                            <span className="font-mono text-xs font-bold tabular-nums text-[#F8FAFF]">
                               #{item.tokenId}
                             </span>
                             <span
                               className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                                 isAscended
-                                  ? 'bg-amber-500/20 text-amber-300'
+                                  ? 'bg-[#F5C928] text-[#101D47]'
                                   : item.soulbound
                                     ? 'bg-emerald-500/15 text-emerald-300'
-                                    : 'bg-sky-500/15 text-sky-300'
+                                    : 'bg-[#8050C8]/30 text-[#F8FAFF]'
                               }`}
                             >
                               {generationLabel(item)}
@@ -1065,17 +1065,17 @@ export function SorobitsPage() {
                           <p className={`truncate text-xs font-semibold ${realm.badge}`}>
                             {realm.name}
                           </p>
-                          <p className="font-mono text-[11px] text-slate-400">
+                          <p className="font-mono text-[11px] tabular-nums text-[#A58BE0]/80">
                             Tier {item.rankTier} · {item.xpScore} XP
                           </p>
                         </div>
                       </button>
 
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#A58BE0]/15">
                         <button
                           type="button"
                           onClick={() => openTokenModal(item.tokenId)}
-                          className="text-[11px] font-semibold text-sky-300 hover:text-sky-200 transition"
+                          className="min-h-[44px] text-[11px] font-semibold text-[#F5C928] hover:brightness-110 transition"
                         >
                           🔍 Traits &amp; Perks →
                         </button>
@@ -1084,10 +1084,10 @@ export function SorobitsPage() {
                             type="button"
                             disabled={anyBusy}
                             onClick={() => void onSyncEpigenetics(item.tokenId)}
-                            className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold disabled:opacity-50 transition ${
+                            className={`min-h-[44px] rounded-xl border px-3 py-1 text-[11px] font-semibold disabled:opacity-50 transition ${
                               xpDelta > 0
                                 ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30'
-                                : 'border-indigo-500/40 bg-indigo-500/15 text-indigo-200 hover:bg-indigo-500/25'
+                                : 'border-[#A58BE0]/35 bg-[#8050C8]/25 text-[#F8FAFF] hover:bg-[#8050C8]/40'
                             }`}
                             title="Reads your AstroGate Launchpad activity on-chain to update XP, Shield tier & TTL"
                           >
@@ -1104,8 +1104,8 @@ export function SorobitsPage() {
                 })}
               </div>
             ) : (
-              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs text-slate-400">
+              <div className="rounded-xl border border-[#A58BE0]/20 bg-[#0B1433]/80 p-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-[#A58BE0]/80">
                   No Sorobits held by {shortAddress(inspectedAddress)} yet.
                   Start by claiming your free Starter Pilot above!
                 </p>
@@ -1114,7 +1114,7 @@ export function SorobitsPage() {
                     type="button"
                     disabled={anyBusy}
                     onClick={() => void onClaimPioneer()}
-                    className="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50 transition"
+                    className="min-h-[44px] rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-[#0B1433] hover:bg-emerald-400 disabled:opacity-50 transition"
                   >
                     {claimingPioneer
                       ? 'Claiming…'
@@ -1231,7 +1231,7 @@ function SorobitDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1433]/80 p-4 backdrop-blur-md overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label={`Sorobit #${tokenId} Details`}
@@ -1239,12 +1239,12 @@ function SorobitDetailModal({
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="my-auto w-full max-w-2xl rounded-2xl border border-slate-700/80 bg-slate-900 p-5 sm:p-6 shadow-2xl space-y-5">
+      <div className="my-auto w-full max-w-2xl rounded-2xl border border-[#A58BE0]/35 bg-[#172C69]/95 p-5 sm:p-6 shadow-2xl shadow-[#0B1433]/80 space-y-5">
         {/* Modal Header */}
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-lg bg-sky-500/20 px-2.5 py-0.5 font-mono text-xs font-bold text-sky-300">
+              <span className="astro-pill-cosmic px-2.5 py-0.5 font-mono text-xs tabular-nums">
                 #{tokenId}
               </span>
               {item ? (
@@ -1252,25 +1252,25 @@ function SorobitDetailModal({
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                       item.generation > 0
-                        ? 'bg-amber-500/20 text-amber-300'
+                        ? 'bg-[#F5C928] text-[#101D47]'
                         : item.soulbound
                           ? 'bg-emerald-500/15 text-emerald-300'
-                          : 'bg-indigo-500/20 text-indigo-200'
+                          : 'bg-[#8050C8]/30 text-[#F8FAFF]'
                     }`}
                   >
                     {generationLabel(item)}
                   </span>
-                  <span className="rounded-full border border-slate-700 bg-slate-950 px-2.5 py-0.5 text-[11px] text-slate-300">
+                  <span className="rounded-full border border-[#A58BE0]/25 bg-[#0B1433]/80 px-2.5 py-0.5 text-[11px] text-[#A58BE0]">
                     {item.soulbound ? '🔒 Soulbound Passport' : '♻️ Tradeable'}
                   </span>
                 </>
               ) : null}
             </div>
-            <h2 className="mt-1.5 text-xl font-bold text-white">
+            <h2 className="mt-1.5 text-xl font-bold text-[#F8FAFF]">
               {item ? item.name : `Sorobit #${tokenId}`}
             </h2>
             {item ? (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#A58BE0]/80">
                 <span className={`font-semibold ${realm.badge}`}>
                   {realm.name}
                 </span>{' '}
@@ -1279,7 +1279,7 @@ function SorobitDetailModal({
                   href={explorerAccountUrl(item.owner)}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-mono text-sky-300 hover:underline"
+                  className="font-mono text-[#F5C928] hover:underline"
                 >
                   {shortAddress(item.owner)} ↗
                 </a>
@@ -1290,22 +1290,22 @@ function SorobitDetailModal({
             type="button"
             onClick={onClose}
             aria-label="Close Sorobit details"
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition"
+            className="min-h-[44px] rounded-xl border border-[#A58BE0]/30 bg-[#0B1433]/80 px-3 py-1.5 text-xs font-semibold text-[#A58BE0] hover:text-[#F8FAFF] transition"
           >
             ✕ Close
           </button>
         </div>
 
         {isLoading ? (
-          <div className="py-12 text-center text-sm text-slate-400">
+          <div className="py-12 text-center text-sm text-[#A58BE0]/80">
             Loading Sorobit #{tokenId} from Stellar Soroban…
           </div>
         ) : !item ? (
-          <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-6 text-center space-y-2">
-            <p className="text-sm font-semibold text-white">
+          <div className="rounded-xl border border-[#A58BE0]/20 bg-[#0B1433]/80 p-6 text-center space-y-2">
+            <p className="text-sm font-semibold text-[#F8FAFF]">
               Sorobit #{tokenId} was not found on-chain.
             </p>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#A58BE0]/80">
               It may not have been minted yet, or it was burned in the Astral
               Forge to create a higher generation.
             </p>
@@ -1314,19 +1314,19 @@ function SorobitDetailModal({
           <>
             {/* Art + Evolution & Perks */}
             <div className="grid gap-4 sm:grid-cols-[200px_1fr]">
-              <div className="flex flex-col items-center rounded-xl border border-slate-800 bg-slate-950 p-3.5 space-y-2.5">
+              <div className="flex flex-col items-center rounded-xl border border-[#A58BE0]/20 bg-[#0B1433]/85 p-3.5 space-y-2.5">
                 <img
                   src={animatedMode ? item.animatedDataUrl : item.imageDataUrl}
                   alt={item.name}
-                  className="pixel-art h-44 w-44 rounded-xl border border-slate-700 bg-slate-950"
+                  className="pixel-art h-44 w-44 rounded-xl border border-[#A58BE0]/30 bg-[#0B1433]"
                 />
                 <button
                   type="button"
                   onClick={() => setAnimatedMode((v) => !v)}
-                  className={`w-full rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                  className={`min-h-[44px] w-full rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition ${
                     animatedMode
                       ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                      : 'border-slate-700 bg-slate-900 text-slate-300'
+                      : 'border-[#A58BE0]/25 bg-[#172C69]/55 text-[#A58BE0]'
                   }`}
                 >
                   {animatedMode ? '⚡ Animated Pulse ON' : '🖼 Static Frame'}
@@ -1335,12 +1335,12 @@ function SorobitDetailModal({
 
               <div className="space-y-3">
                 {/* Shield & XP Evolution Card */}
-                <div className="rounded-xl border border-indigo-500/30 bg-slate-950/80 p-3.5 space-y-2">
+                <div className="rounded-xl border border-[#A58BE0]/30 bg-[#0B1433]/85 p-3.5 space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-indigo-200">
+                    <span className="font-semibold text-[#A58BE0]">
                       🛡 {tierInfo.currentTierName} (Tier {item.rankTier})
                     </span>
-                    <span className="font-mono font-bold text-white">
+                    <span className="font-mono font-bold tabular-nums text-[#F8FAFF]">
                       {item.xpScore} XP
                     </span>
                   </div>
@@ -1350,7 +1350,7 @@ function SorobitDetailModal({
                     aria-label={`XP evolution progress ${tierInfo.progressPct}%`}
                     className="astro-progress astro-progress--cosmic"
                   />
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] tabular-nums text-[#A58BE0]/80">
                     {tierInfo.nextTierName
                       ? `${tierInfo.xpToNext} XP to unlock ${tierInfo.nextTierName} (${tierInfo.nextThreshold} XP) and upgrade this NFT's on-chain pixel frame.`
                       : 'Maximum Celestial Void Halo unlocked — borderless grail edition!'}
@@ -1358,15 +1358,15 @@ function SorobitDetailModal({
                 </div>
 
                 {/* Benefits & Advantages */}
-                <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 space-y-2">
-                  <p className="text-xs font-bold text-white">
+                <div className="rounded-xl border border-[#A58BE0]/20 bg-[#0B1433]/85 p-3.5 space-y-2">
+                  <p className="text-xs font-bold text-[#F8FAFF]">
                     🌟 Benefits &amp; What Makes It Unique
                   </p>
-                  <ul className="space-y-1.5 text-xs text-slate-300">
+                  <ul className="space-y-1.5 text-xs text-[#F8FAFF]/85">
                     <li>
-                      • <strong className="text-sky-300">AstroGate Perks:</strong>{' '}
+                      • <strong className="text-[#A58BE0]">AstroGate Perks:</strong>{' '}
                       {perks.chatTitle} ·{' '}
-                      <span className="text-amber-300 font-semibold">
+                      <span className="text-[#F5C928] font-semibold">
                         {perks.sprintMultiplier} Sprint Boost
                       </span>
                       {perks.vipAlphaAccess ? ' · VIP Alpha Eligible' : ''}
@@ -1382,7 +1382,7 @@ function SorobitDetailModal({
                     </li>
                     <li>
                       •{' '}
-                      <strong className="text-indigo-300">
+                      <strong className="text-[#A58BE0]">
                         100% On-Chain Permanence:
                       </strong>{' '}
                       Artwork, cosmic sky &amp; traits are rendered directly by
@@ -1395,19 +1395,19 @@ function SorobitDetailModal({
 
             {/* Unique Cosmic Traits */}
             <div className="space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#A58BE0]/80">
                 🧬 Unique Cosmic Traits
               </p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {item.attributes.map((attr) => (
                   <div
                     key={attr.trait_type}
-                    className="rounded-xl border border-slate-800 bg-slate-950/75 px-3 py-2"
+                    className="rounded-xl border border-[#A58BE0]/20 bg-[#0B1433]/80 px-3 py-2"
                   >
-                    <p className="text-[10px] uppercase tracking-wider text-slate-500">
+                    <p className="text-[10px] uppercase tracking-wider text-[#A58BE0]/70">
                       {formatTraitLabel(attr.trait_type)}
                     </p>
-                    <p className="truncate font-medium text-xs text-slate-100">
+                    <p className="truncate font-medium text-xs text-[#F8FAFF]">
                       {formatCollectorTrait(attr.trait_type, attr.value)}
                     </p>
                   </div>
@@ -1416,17 +1416,17 @@ function SorobitDetailModal({
             </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#A58BE0]/20">
               <div className="flex flex-wrap items-center gap-2">
                 {isOwner ? (
                   <button
                     type="button"
                     disabled={syncing}
                     onClick={onSync}
-                    className={`rounded-xl px-3.5 py-2 text-xs font-bold transition disabled:opacity-50 ${
+                    className={`min-h-[44px] rounded-xl px-3.5 py-2 text-xs font-bold transition disabled:opacity-50 ${
                       xpDelta > 0
-                        ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
-                        : 'border border-indigo-500/40 bg-indigo-500/20 text-indigo-100 hover:bg-indigo-500/30'
+                        ? 'bg-emerald-500 text-[#0B1433] hover:bg-emerald-400'
+                        : 'border border-[#A58BE0]/35 bg-[#8050C8]/25 text-[#F8FAFF] hover:bg-[#8050C8]/40'
                     }`}
                   >
                     {syncing
@@ -1440,7 +1440,7 @@ function SorobitDetailModal({
                   <button
                     type="button"
                     onClick={onSelectForForge}
-                    className="rounded-xl border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25 transition"
+                    className="min-h-[44px] rounded-xl bg-[#F5C928] px-3.5 py-2 text-xs font-extrabold text-[#101D47] hover:brightness-105 transition"
                   >
                     ⚒️ Select for Forge
                   </button>
@@ -1455,7 +1455,7 @@ function SorobitDetailModal({
                     telegramMiniAppUrl('sorobits'),
                   )
                 }
-                className="rounded-xl border border-sky-500/40 bg-sky-500/15 px-3.5 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-500/25 transition"
+                className="min-h-[44px] rounded-xl border border-[#A58BE0]/35 bg-[#0B1433]/80 px-3.5 py-2 text-xs font-semibold text-[#F8FAFF] hover:bg-[#8050C8]/25 transition"
               >
                 📤 Share in Telegram
               </button>
@@ -1465,18 +1465,18 @@ function SorobitDetailModal({
             <details
               open={showRawSvg}
               onToggle={(e) => setShowRawSvg(e.currentTarget.open)}
-              className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs"
+              className="rounded-xl border border-[#A58BE0]/20 bg-[#0B1433]/80 p-3 text-xs"
             >
-              <summary className="cursor-pointer select-none font-mono text-[11px] text-slate-400 hover:text-slate-200">
+              <summary className="cursor-pointer select-none font-mono text-[11px] tabular-nums text-[#A58BE0] hover:text-[#F8FAFF]">
                 🔬 Technical On-Chain SVG &amp; Ledger Info (
                 {item.svgMarkup.length.toLocaleString()} bytes · Ledger #
                 {item.bornLedger.toLocaleString()})
               </summary>
               <div className="mt-2.5 space-y-2">
-                <p className="font-mono text-[11px] text-slate-500 break-all">
+                <p className="font-mono text-[11px] text-[#A58BE0]/70 break-all">
                   Contract: {SOROBITS_CONTRACT_ID}
                 </p>
-                <pre className="max-h-36 overflow-auto rounded-lg border border-slate-800 bg-slate-950 p-2.5 font-mono text-[10px] text-emerald-300">
+                <pre className="max-h-36 overflow-auto rounded-lg border border-[#A58BE0]/20 bg-[#0B1433] p-2.5 font-mono text-[10px] text-emerald-300">
                   {item.svgMarkup}
                 </pre>
               </div>

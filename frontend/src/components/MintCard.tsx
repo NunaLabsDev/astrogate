@@ -15,7 +15,7 @@ import { toast } from '../lib/toast'
 import { TxProgress } from './TxProgress'
 
 const inputClass =
-  'mt-1 w-full rounded-lg border border-slate-800 bg-slate-950 px-3.5 py-3 text-base text-slate-100 outline-none focus:border-emerald-500'
+  'mt-1 w-full rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/85 px-3.5 py-3 text-base text-slate-100 outline-none focus:border-[#A58BE0]'
 
 /**
  * Mint additional supply: only the owner can mint.
@@ -176,7 +176,7 @@ export function MintCard({ token }: { token: LaunchpadToken }) {
   }
 
   return (
-    <section className="rounded-xl border border-emerald-900/70 bg-emerald-950/10 p-4 sm:p-6">
+    <section className="liquid-glass-card rounded-2xl border-emerald-500/30 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">Mint Additional {token.symbol ?? 'tokens'}</h2>
         <span className="rounded-full border border-emerald-800 px-3 py-1 text-xs text-emerald-300">
@@ -206,7 +206,7 @@ export function MintCard({ token }: { token: LaunchpadToken }) {
             <button
               type="button"
               onClick={() => setTo(publicKey)}
-              className="inline-flex min-h-[36px] items-center rounded-md border border-slate-700 bg-slate-950/60 px-3 py-1.5 text-emerald-300 hover:border-emerald-500"
+              className="inline-flex min-h-[44px] items-center rounded-xl border border-[#A58BE0]/25 bg-[#172C69]/55 px-3.5 py-2 text-emerald-300 hover:border-emerald-400/60"
             >
               Use My Account
             </button>
@@ -217,7 +217,7 @@ export function MintCard({ token }: { token: LaunchpadToken }) {
                   key={acc.publicKey}
                   type="button"
                   onClick={() => setTo(acc.publicKey)}
-                  className="inline-flex min-h-[36px] items-center rounded-md border border-slate-700 bg-slate-950/60 px-3 py-1.5 text-slate-300 hover:border-emerald-500 hover:text-emerald-300"
+                  className="inline-flex min-h-[44px] items-center rounded-xl border border-[#A58BE0]/25 bg-[#172C69]/55 px-3.5 py-2 text-slate-200 hover:border-emerald-400/60 hover:text-emerald-300"
                 >
                   Account {acc.label} ({shortAddress(acc.publicKey)})
                 </button>
@@ -241,7 +241,7 @@ export function MintCard({ token }: { token: LaunchpadToken }) {
         <button
           type="submit"
           disabled={busy}
-          className="min-h-[44px] w-full rounded-lg bg-emerald-500 px-6 py-3 text-base font-medium text-slate-950 hover:bg-emerald-400 disabled:opacity-60 sm:w-auto"
+          className="astro-cta-primary w-full px-6 py-3 text-base sm:w-auto"
         >
           {busy ? 'Minting…' : 'Mint Tokens'}
         </button>
@@ -303,7 +303,7 @@ export function MintCard({ token }: { token: LaunchpadToken }) {
                 type="button"
                 disabled={busy || renouncing}
                 onClick={() => void onRenounce()}
-                className="min-h-[40px] rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+                className="min-h-[44px] rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
               >
                 {renouncing ? 'Renouncing…' : 'Confirm Irreversible Renounce'}
               </button>
@@ -311,7 +311,7 @@ export function MintCard({ token }: { token: LaunchpadToken }) {
                 type="button"
                 disabled={busy || renouncing}
                 onClick={() => setConfirmRenounce(false)}
-                className="min-h-[40px] rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300 hover:text-white"
+                className="min-h-[44px] rounded-xl border border-[#A58BE0]/25 bg-[#172C69]/55 px-3.5 py-2 text-xs text-slate-200 hover:border-[#A58BE0]/50 hover:text-white"
               >
                 Cancel
               </button>
@@ -321,7 +321,7 @@ export function MintCard({ token }: { token: LaunchpadToken }) {
               type="button"
               disabled={busy || renouncing}
               onClick={() => void onRenounce()}
-              className="min-h-[40px] rounded-lg border border-amber-800/80 bg-amber-950/30 px-4 py-2 text-xs font-medium text-amber-200 hover:border-amber-600 hover:bg-amber-950/50 disabled:opacity-50"
+              className="min-h-[44px] rounded-xl border border-[#F5C928]/40 bg-[#F5C928]/15 px-4 py-2 text-xs font-medium text-[#F5C928] hover:border-[#F5C928]/70 hover:bg-[#F5C928]/25 disabled:opacity-50"
             >
               {renouncing ? 'Renouncing…' : 'Renounce Ownership'}
             </button>

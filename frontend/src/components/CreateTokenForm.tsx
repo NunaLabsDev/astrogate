@@ -451,9 +451,9 @@ export function CreateTokenForm({
 
   return (
     <section className="liquid-glass rounded-3xl p-5 sm:p-8 w-full max-w-full overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/[0.06] pb-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#A58BE0]/20 pb-3.5">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-slate-900">
+          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/80">
             <TokenArt
               id={symbol || name || 'ASTRO'}
               symbol={symbol || 'COIN'}
@@ -462,8 +462,8 @@ export function CreateTokenForm({
             />
           </div>
           <div className="min-w-0">
-            <h2 className="text-lg sm:text-xl font-bold text-white whitespace-nowrap">Create &amp; Launch</h2>
-            <p className="text-xs text-slate-400 truncate">
+            <h2 className="text-lg sm:text-xl font-bold text-[#F8FAFF] whitespace-nowrap">Create &amp; Launch</h2>
+            <p className="text-xs text-[#C8CBE8]/75 truncate">
               10M fixed supply · Fair-Flywheel v4.5 ({LP_LOCK_YEARS}Y LP Lock)
             </p>
           </div>
@@ -477,15 +477,15 @@ export function CreateTokenForm({
       {checkpointNote && (checkpointNote.tokenId || checkpointNote.txHash) ? (
         <div
           role="status"
-          className="mt-4 flex flex-col gap-2 rounded-xl border border-amber-500/60 bg-amber-950/20 p-4 text-amber-200"
+          className="mt-4 flex flex-col gap-2 rounded-xl border border-[#F5C928]/50 bg-[#172C69]/65 p-4 text-[#F5C928]"
         >
           <p className="text-sm font-semibold">⚠️ {incompleteMessageFor(checkpointNote)}</p>
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-[#C8CBE8]">
             The launch is a single atomic transaction: it either fully succeeded or reverted
             with no funds moved. Check its status before launching again.
           </p>
           {checkpointNote.txHash ? (
-            <p className="font-mono text-xs break-all text-slate-300">
+            <p className="font-mono text-xs break-all text-[#C8CBE8] tabular-nums">
               tx {checkpointNote.txHash}
             </p>
           ) : null}
@@ -495,7 +495,7 @@ export function CreateTokenForm({
                 href={explorerTxUrl(checkpointNote.txHash)}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-400"
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-[#F5C928] px-3.5 py-2 text-xs font-extrabold text-[#101D47] hover:brightness-105"
               >
                 Check transaction ↗
               </a>
@@ -503,7 +503,7 @@ export function CreateTokenForm({
             {checkpointNote.tokenId ? (
               <Link
                 to={`/token/${checkpointNote.tokenId}`}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:border-slate-500"
+                className="inline-flex min-h-[44px] items-center rounded-xl border border-[#A58BE0]/30 bg-[#0B1433]/80 px-3.5 py-2 text-xs text-[#F8FAFF] hover:border-[#A58BE0]/60"
               >
                 Go to token page →
               </Link>
@@ -514,7 +514,7 @@ export function CreateTokenForm({
                 clearCheckpoint(publicKey)
                 setCheckpointNote(null)
               }}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:border-slate-500"
+              className="min-h-[44px] rounded-xl border border-[#A58BE0]/30 bg-[#0B1433]/80 px-3.5 py-2 text-xs text-[#F8FAFF] hover:border-[#A58BE0]/60"
             >
               Dismiss notice
             </button>
@@ -525,7 +525,7 @@ export function CreateTokenForm({
       <form onSubmit={onSubmit} aria-busy={busy} className="mt-4 grid gap-3 sm:grid-cols-2">
         {/* 1. Token Name */}
         <label className="block text-sm">
-          <span className="text-slate-300 font-medium">Token Name *</span>
+          <span className="text-[#F8FAFF] font-medium">Token Name *</span>
           <input
             className={`${inputClass} mt-1`}
             value={name}
@@ -539,7 +539,7 @@ export function CreateTokenForm({
 
         {/* 2. Token Ticker */}
         <label className="block text-sm">
-          <span className="text-slate-300 font-medium">Ticker Symbol (A-Z, 0-9) *</span>
+          <span className="text-[#F8FAFF] font-medium">Ticker Symbol (A-Z, 0-9) *</span>
           <input
             className={`${inputClass} mt-1 font-mono uppercase`}
             value={symbol}
@@ -559,7 +559,7 @@ export function CreateTokenForm({
             type="button"
             onClick={() => setShowDetails(!showDetails)}
             aria-expanded={showDetails}
-            className="text-xs font-semibold text-sky-400 hover:text-sky-300 flex items-center gap-1"
+            className="min-h-[44px] text-xs font-semibold text-[#A58BE0] hover:text-[#F8FAFF] flex items-center gap-1"
           >
             <span>
               {showDetails ? '▼ Hide' : '▶ Add'} description, HTTPS logo & socials (stored on-chain)
@@ -567,24 +567,24 @@ export function CreateTokenForm({
           </button>
 
           {showDetails ? (
-            <div className="mt-2 grid gap-3 sm:grid-cols-2 rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5">
+            <div className="mt-2 grid gap-3 sm:grid-cols-2 rounded-2xl border border-[#A58BE0]/25 bg-[#0B1433]/80 p-3.5">
               <label className="block text-sm sm:col-span-2">
-                <span className="text-slate-300 font-medium">Description (max 240 chars)</span>
+                <span className="text-[#F8FAFF] font-medium">Description (max 240 chars)</span>
                 <textarea
                   rows={2}
                   value={description}
                   onChange={(e) => setDescription(e.target.value.slice(0, 240))}
                   placeholder="Short pitch stored on-chain for every trader…"
-                  className={`${inputClass} mt-1 resize-none text-sm`}
+                  className={`${inputClass} mt-1 resize-none`}
                   disabled={busy}
                 />
               </label>
 
               <div className="block text-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-400">HTTPS Logo URL</span>
+                  <span className="text-[#C8CBE8]">HTTPS Logo URL</span>
                   <label
-                    className={`cursor-pointer rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] font-medium text-cyan-300 transition hover:border-cyan-500/60 ${
+                    className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-xl border border-[#A58BE0]/30 bg-[#172C69]/65 px-3 py-1.5 text-xs font-semibold text-[#F8FAFF] transition hover:border-[#A58BE0]/65 ${
                       busy || logoUploading ? 'pointer-events-none opacity-50' : ''
                     }`}
                   >
@@ -606,48 +606,48 @@ export function CreateTokenForm({
                     if (logoUploadHint) setLogoUploadHint(null)
                   }}
                   placeholder="https://example.com/logo.png"
-                  className={`${inputClass} mt-1 text-sm`}
+                  className={`${inputClass} mt-1`}
                   disabled={busy}
                 />
                 {logoUploadHint ? (
-                  <p className="mt-1 text-[11px] text-slate-400">{logoUploadHint}</p>
+                  <p className="mt-1 text-[11px] text-[#C8CBE8]/75">{logoUploadHint}</p>
                 ) : null}
               </div>
 
               <label className="block text-sm">
-                <span className="text-slate-400">Telegram</span>
+                <span className="text-[#C8CBE8]">Telegram</span>
                 <input
                   value={telegram}
                   onChange={(e) => setTelegram(e.target.value)}
                   placeholder="https://t.me/yourgroup or @handle"
-                  className={`${inputClass} mt-1 text-sm`}
+                  className={`${inputClass} mt-1`}
                   disabled={busy}
                 />
               </label>
 
               <label className="block text-sm">
-                <span className="text-slate-400">Website URL</span>
+                <span className="text-[#C8CBE8]">Website URL</span>
                 <input
                   value={website}
                   onChange={(e) => setWebsite(e.target.value)}
                   placeholder="https://yourtoken.xyz"
-                  className={`${inputClass} mt-1 text-sm`}
+                  className={`${inputClass} mt-1`}
                   disabled={busy}
                 />
               </label>
 
               <label className="block text-sm">
-                <span className="text-slate-400">Twitter / X</span>
+                <span className="text-[#C8CBE8]">Twitter / X</span>
                 <input
                   value={twitter}
                   onChange={(e) => setTwitter(e.target.value)}
                   placeholder="https://x.com/yourhandle"
-                  className={`${inputClass} mt-1 text-sm`}
+                  className={`${inputClass} mt-1`}
                   disabled={busy}
                 />
               </label>
 
-              <p className="text-[11px] font-mono text-slate-500 sm:col-span-2 text-right">
+              <p className="text-[11px] font-mono tabular-nums text-[#A58BE0]/75 sm:col-span-2 text-right">
                 On-chain payload: {encodedMetaBytes}/{ONCHAIN_META_MAX_BYTES} bytes
               </p>
             </div>
@@ -657,7 +657,7 @@ export function CreateTokenForm({
         {error ? (
           <div
             role="alert"
-            className="rounded-lg border border-rose-900 bg-rose-950/40 px-3 py-2 text-xs text-rose-300 sm:col-span-2"
+            className="rounded-xl border border-rose-900 bg-rose-950/40 px-3 py-2 text-xs text-rose-300 sm:col-span-2"
           >
             {error}
           </div>
@@ -679,12 +679,12 @@ export function CreateTokenForm({
         ) : null}
 
         {/* Seed Liquidity Selection (Presets + Custom XLM Input) */}
-        <div className="sm:col-span-2 space-y-2.5 pt-2 border-t border-white/[0.06]">
+        <div className="sm:col-span-2 space-y-2.5 pt-2 border-t border-[#A58BE0]/20">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-medium text-slate-300">
+            <span className="font-medium text-[#F8FAFF]">
               Initial Liquidity (XLM Seed, min {MIN_SEED_XLM} XLM)
             </span>
-            <span className="font-mono text-emerald-400 font-bold">
+            <span className="font-mono text-emerald-400 font-bold tabular-nums">
               {seedXlmStroops > 0n
                 ? `${formatAmount(seedXlmStroops, XLM_DECIMALS)} XLM (≈ $${(seedXlmNumber * xlmUsd).toFixed(2)} USD)`
                 : `Enter ≥ ${MIN_SEED_XLM} XLM`}
@@ -702,17 +702,17 @@ export function CreateTokenForm({
                   disabled={busy}
                   title={`${preset.xlm} XLM (≈ $${(preset.xlm * xlmUsd).toFixed(2)} USD)`}
                   onClick={() => setSeedXlmInput(String(preset.xlm))}
-                  className={`py-2 px-2 rounded-xl border text-xs font-mono font-bold transition-all ${
+                  className={`min-h-[44px] py-2 px-2 rounded-xl border text-xs font-mono font-bold tabular-nums transition-all ${
                     active
                       ? 'border-emerald-500 bg-emerald-500/20 text-emerald-300 shadow-md shadow-emerald-500/10'
-                      : 'border-slate-800 bg-slate-900/60 text-slate-400 hover:text-white hover:border-slate-700'
+                      : 'border-[#A58BE0]/25 bg-[#172C69]/55 text-[#C8CBE8] hover:text-[#F8FAFF] hover:border-[#A58BE0]/55'
                   }`}
                 >
                   {preset.label}
                 </button>
               )
             })}
-            <label className="col-span-2 sm:col-span-1 flex items-center rounded-xl border border-slate-800 bg-slate-950 px-2.5 py-1.5 focus-within:border-emerald-500">
+            <label className="col-span-2 sm:col-span-1 flex min-h-[44px] items-center rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/80 px-2.5 py-1.5 focus-within:border-[#A58BE0]/65">
               <span className="sr-only">Custom XLM Seed</span>
               <input
                 type="text"
@@ -722,24 +722,24 @@ export function CreateTokenForm({
                 disabled={busy}
                 placeholder="Custom"
                 aria-label="Custom initial liquidity in XLM"
-                className="w-full bg-transparent text-base sm:text-xs font-mono tabular-nums text-white outline-none"
+                className="w-full bg-transparent text-base font-mono tabular-nums text-[#F8FAFF] outline-none"
               />
-              <span className="ml-1 text-xs font-mono text-slate-400">XLM</span>
+              <span className="ml-1 text-xs font-mono text-[#A58BE0]/75">XLM</span>
             </label>
           </div>
 
           {/* Collapsible Tokenomics Breakdown (clean by default on mobile) */}
-          <details className="rounded-2xl border border-slate-800/80 bg-slate-950/60 p-3.5 text-xs sm:text-sm">
-            <summary className="cursor-pointer select-none font-medium text-slate-300 flex items-center justify-between gap-2">
+          <details className="rounded-2xl border border-[#A58BE0]/25 bg-[#0B1433]/80 p-3.5 text-xs sm:text-sm">
+            <summary className="cursor-pointer select-none min-h-[44px] font-medium text-[#F8FAFF] flex items-center justify-between gap-2">
               <span>📊 View Fair-Flywheel Split &amp; Launch Price</span>
-              <span className="font-mono text-xs text-emerald-400">66 / 33 / 0.3 / 0.40 / 0.30</span>
+              <span className="font-mono text-xs text-emerald-400 tabular-nums">66 / 33 / 0.3 / 0.40 / 0.30</span>
             </summary>
 
-            <div className="mt-3 space-y-3 pt-3 border-t border-slate-800/80">
-              <div className="grid gap-2.5 sm:grid-cols-2 font-mono text-xs">
-                <div className="rounded-xl border border-slate-800/70 bg-slate-900/50 p-3">
-                  <p className="text-slate-400 font-sans">66% Curve + 33% Soroswap DEX</p>
-                  <p className="mt-1 font-bold text-white">
+            <div className="mt-3 space-y-3 pt-3 border-t border-[#A58BE0]/20">
+              <div className="grid gap-2.5 sm:grid-cols-2 font-mono text-xs tabular-nums">
+                <div className="metric-tile rounded-xl p-3">
+                  <p className="text-[#C8CBE8]/75 font-sans">66% Curve + 33% Soroswap DEX</p>
+                  <p className="mt-1 font-bold text-[#F8FAFF]">
                     {Number(curveTokensWhole).toLocaleString('en-US')} + {Number(dexTokensWhole).toLocaleString('en-US')} ${symbol || 'TOKEN'}
                   </p>
                   <p className="mt-1 text-emerald-300">
@@ -747,28 +747,28 @@ export function CreateTokenForm({
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-slate-800/70 bg-slate-900/50 p-3">
-                  <p className="text-slate-400 font-sans">0.3% Vesting · 40K Jackpots · 0.30% Eco</p>
-                  <p className="mt-1 font-bold text-amber-300">
+                <div className="metric-tile rounded-xl p-3">
+                  <p className="text-[#C8CBE8]/75 font-sans">0.3% Vesting · 40K Jackpots · 0.30% Eco</p>
+                  <p className="mt-1 font-bold text-[#F5C928]">
                     {Number(creatorVestingTokensWhole).toLocaleString('en-US')} ⏳ + 40,000 🏆 (+5K/+10K/+25K) + {Number(devTokensWhole).toLocaleString('en-US')} 🛸
                   </p>
-                  <p className="mt-1 text-slate-400 truncate">
+                  <p className="mt-1 text-[#C8CBE8]/75 truncate">
                     100% LP time-locked {LP_LOCK_YEARS} years in contract
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-slate-800/70 bg-slate-900/50 p-3 sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="metric-tile rounded-xl p-3 sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-slate-400 font-sans">Launch Price &amp; MCap</p>
-                    <p className="mt-0.5 font-bold text-sky-300">
+                    <p className="text-[#C8CBE8]/75 font-sans">Launch Price &amp; MCap</p>
+                    <p className="mt-0.5 font-bold text-[#A58BE0]">
                       {spotPriceXlm > 0
                         ? `${formatTokenPrice(spotPriceXlm)} XLM (~$${formatUsdPrice(spotPriceUsd)})`
                         : '—'}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-slate-400 font-sans">Initial MCap</p>
-                    <p className="mt-0.5 font-bold text-slate-200">
+                    <p className="text-[#C8CBE8]/75 font-sans">Initial MCap</p>
+                    <p className="mt-0.5 font-bold text-[#F8FAFF]">
                       {initialMarketCapXlm > 0
                         ? `${initialMarketCapXlm.toFixed(1)} XLM (~$${formatUsdPrice(initialMarketCapUsd)})`
                         : '—'}
@@ -777,12 +777,12 @@ export function CreateTokenForm({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#C8CBE8]/75">
                 <span>
                   {LAUNCH_CREATION_FEE_XLM} XLM network maintenance fee → Treasury · 1 XLM reserve stays yours.
                 </span>
                 {sniperCost10PctXlm > 0 ? (
-                  <span className="font-mono text-sky-300">
+                  <span className="font-mono text-[#A58BE0] tabular-nums">
                     🛡️ 10% Supply Cost: <strong>{sniperCost10PctXlm.toFixed(1)} XLM</strong> (≈ ${sniperCost10PctUsd.toFixed(2)})
                   </span>
                 ) : null}
@@ -791,16 +791,16 @@ export function CreateTokenForm({
           </details>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-3 sm:col-span-2 pt-4 border-t border-white/[0.06]">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3 sm:col-span-2 pt-4 border-t border-[#A58BE0]/20">
           <div
-            className="text-sm text-slate-300 font-mono"
+            className="text-sm text-[#C8CBE8] font-mono tabular-nums"
             title={`${formatAmount(seedXlmStroops, XLM_DECIMALS)} XLM buy + ${LAUNCH_CREATION_FEE_XLM} XLM fee + ${feeBufferXlm} XLM reserve`}
           >
             Total:{' '}
             <strong className="text-emerald-300">
               {formatAmount(totalRequiredStroops, XLM_DECIMALS)} XLM
             </strong>{' '}
-            <span className="text-xs text-slate-400 font-sans">
+            <span className="text-xs text-[#C8CBE8]/75 font-sans">
               ({seedXlmStroops > 0n ? formatAmount(seedXlmStroops, XLM_DECIMALS) : '0'} buy + {LAUNCH_CREATION_FEE_XLM} fee + {feeBufferXlm} reserve)
             </span>
           </div>
@@ -812,7 +812,7 @@ export function CreateTokenForm({
                   type="button"
                   disabled={demoPending || pending}
                   onClick={() => void startDemo().catch((err) => toast.error('Failed to start demo', { message: errorMessage(err) }))}
-                  className="min-h-[44px] rounded-xl border border-sky-500/40 bg-sky-500/10 px-4 py-2.5 text-sm font-semibold text-sky-200 hover:bg-sky-500/20 disabled:opacity-60"
+                  className="min-h-[44px] rounded-2xl border border-[#A58BE0]/40 bg-[#8050C8]/20 px-4 py-2.5 text-sm font-semibold text-[#F8FAFF] hover:bg-[#8050C8]/35 disabled:opacity-60"
                 >
                   {demoPending ? 'Funding Demo…' : 'Testnet Demo'}
                 </button>
@@ -821,7 +821,7 @@ export function CreateTokenForm({
                 type="button"
                 disabled={pending}
                 onClick={() => openWalletModal('connect')}
-                className="min-h-[44px] rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 px-6 py-2.5 text-sm font-bold text-slate-950 transition-all shadow-md shadow-amber-500/20 active:scale-[0.99] cursor-pointer disabled:opacity-60"
+                className="astro-cta-primary min-h-[44px] px-6 py-2.5 text-sm font-bold cursor-pointer"
               >
                 {pending ? 'Connecting…' : '⚡ Connect / Create Wallet'}
               </button>
@@ -830,7 +830,7 @@ export function CreateTokenForm({
             <button
               type="submit"
               disabled={busy || seedXlmStroops < MIN_SEED_XLM_STROOPS}
-              className="min-h-[44px] rounded-xl bg-emerald-500 px-6 py-2.5 text-sm font-black text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50 shadow-md shadow-emerald-500/20 cursor-pointer active:scale-[0.99]"
+              className="min-h-[44px] rounded-2xl bg-emerald-500 px-6 py-2.5 text-sm font-black text-[#0B1433] transition hover:bg-emerald-400 disabled:opacity-50 shadow-md shadow-emerald-500/20 cursor-pointer active:scale-[0.99]"
             >
               {busy
                 ? 'Launching Token…'

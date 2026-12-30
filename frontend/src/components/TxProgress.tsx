@@ -14,8 +14,8 @@ const stepIcon: Record<TxStepStatus, string> = {
 }
 
 const stepColor: Record<TxStepStatus, string> = {
-  pending: 'text-slate-400',
-  active: 'text-amber-300',
+  pending: 'text-[#A58BE0]/60',
+  active: 'text-[#F5C928]',
   done: 'text-emerald-400',
   error: 'text-rose-400',
 }
@@ -41,19 +41,19 @@ export function TxProgress({
       role="status"
       aria-live="polite"
       aria-atomic="true"
-      className="rounded-lg border border-slate-800 bg-slate-950/70 p-3"
+      className="rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/80 p-3"
     >
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+        <p className="text-xs font-medium uppercase tracking-wide text-[#A58BE0]/80">
           {title}
         </p>
         <p
-          className={`text-xs font-medium ${
+          className={`text-xs font-semibold ${
             hasError
               ? 'text-rose-300'
               : allDone
                 ? 'text-emerald-300'
-                : 'text-amber-300'
+                : 'text-[#F5C928]'
           }`}
         >
           {summary}
@@ -76,12 +76,12 @@ export function TxProgress({
             </span>
             <span
               className={
-                step.status === 'pending' ? 'text-slate-400' : 'text-slate-200'
+                step.status === 'pending' ? 'text-[#A58BE0]/65' : 'text-[#F8FAFF]'
               }
             >
               {step.label}
               {step.detail ? (
-                <span className="mt-0.5 block text-xs text-slate-400">
+                <span className="mt-0.5 block text-xs text-[#A58BE0]/75">
                   {step.detail}
                 </span>
               ) : null}

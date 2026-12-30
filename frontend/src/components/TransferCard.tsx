@@ -22,7 +22,7 @@ import { toast } from '../lib/toast'
 import { TxProgress } from './TxProgress'
 
 const inputClass =
-  'mt-1 w-full rounded-lg border border-slate-800 bg-slate-950 px-3.5 py-3 text-base text-slate-100 outline-none focus:border-emerald-500'
+  'mt-1 w-full rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/85 px-3.5 py-3 text-base text-slate-100 outline-none focus:border-[#A58BE0]'
 
 const AMOUNT_PERCENTS = [25, 50, 75, 100] as const
 
@@ -220,7 +220,7 @@ export function TransferCard({ token }: { token: LaunchpadToken }) {
   }
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 sm:p-6">
+    <section className="liquid-glass-card rounded-2xl p-4 sm:p-6">
       <h2 className="text-lg font-semibold">Transfer {token.symbol ?? 'token'}</h2>
       <p className="mt-1 text-sm text-slate-400">
         Send tokens to another Stellar account. Direct peer-to-peer on-chain transfer.
@@ -273,7 +273,7 @@ export function TransferCard({ token }: { token: LaunchpadToken }) {
                   key={acc.publicKey}
                   type="button"
                   onClick={() => setTo(acc.publicKey)}
-                  className="inline-flex min-h-[36px] items-center rounded-md border border-slate-700 bg-slate-950/60 px-3 py-1.5 text-xs text-emerald-300 hover:border-emerald-500"
+                  className="inline-flex min-h-[44px] items-center rounded-xl border border-[#A58BE0]/25 bg-[#172C69]/55 px-3.5 py-2 text-xs text-emerald-300 hover:border-emerald-400/60"
                 >
                   Account {acc.label} ({shortAddress(acc.publicKey)})
                 </button>
@@ -298,12 +298,12 @@ export function TransferCard({ token }: { token: LaunchpadToken }) {
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
             <span>
               Balance:{' '}
-              <span className="font-mono text-slate-300">
+              <span className="font-mono tabular-nums text-slate-200">
                 {formatAmount(balance.data, token.decimals)}
               </span>{' '}
               {token.symbol ?? 'token'}
             </span>
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-1.5">
               {AMOUNT_PERCENTS.map((pct) => {
                 const slice = ((balance.data ?? 0n) * BigInt(pct)) / 100n
                 return (
@@ -314,7 +314,7 @@ export function TransferCard({ token }: { token: LaunchpadToken }) {
                     onClick={() =>
                       setAmount(formatAmount(slice, token.decimals))
                     }
-                    className="inline-flex min-h-[36px] items-center rounded-md border border-slate-800 bg-slate-950/60 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:border-emerald-500 disabled:opacity-50"
+                    className="inline-flex min-h-[44px] items-center rounded-xl border border-[#A58BE0]/25 bg-[#172C69]/55 px-3.5 py-2 text-xs font-medium text-emerald-300 hover:border-emerald-400/60 disabled:opacity-50"
                   >
                     {pct === 100 ? 'MAX' : `${pct}%`}
                   </button>
@@ -327,7 +327,7 @@ export function TransferCard({ token }: { token: LaunchpadToken }) {
         <button
           type="submit"
           disabled={busy || !publicKey}
-          className="min-h-[44px] w-full rounded-lg bg-emerald-500 px-6 py-3 text-base font-medium text-slate-950 hover:bg-emerald-400 disabled:opacity-60 sm:w-auto"
+          className="astro-cta-primary w-full px-6 py-3 text-base sm:w-auto"
         >
           {busy ? 'Sending…' : 'Send Tokens'}
         </button>

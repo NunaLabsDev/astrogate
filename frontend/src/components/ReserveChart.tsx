@@ -214,10 +214,10 @@ export function ReserveChart({
   }
 
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 sm:p-5 shadow-sm w-full max-w-full min-w-0 overflow-hidden space-y-3">
+    <section className="liquid-glass-card rounded-2xl p-4 sm:p-5 shadow-sm w-full max-w-full min-w-0 overflow-hidden space-y-3">
       <h2 className="sr-only">Pair History</h2>
       {/* Sleek Chart Header */}
-      <div className="flex flex-wrap items-start justify-between gap-2.5 border-b border-slate-800/80 pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-2.5 border-b border-[#A58BE0]/20 pb-3">
         <div className="min-w-0 space-y-0.5">
           <div className="flex flex-wrap items-baseline gap-2 tabular-nums">
             <span className="font-mono text-xl sm:text-2xl font-black text-white">
@@ -258,7 +258,7 @@ export function ReserveChart({
         </div>
 
         <div
-          className="flex rounded-xl border border-slate-800 p-0.5 bg-slate-950/70"
+          className="flex rounded-xl border border-[#A58BE0]/25 p-0.5 bg-[#0B1433]/80"
           role="tablist"
           aria-label="Chart metric"
         >
@@ -271,10 +271,10 @@ export function ReserveChart({
                 setSelectedMetric('mcap')
                 setSelectedPointIndex(null)
               }}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+              className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 metric === 'mcap'
-                  ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#F5C928] text-[#101D47] font-bold shadow-sm'
+                  : 'text-slate-300 hover:text-white'
               }`}
             >
               MCap ($)
@@ -288,10 +288,10 @@ export function ReserveChart({
               setSelectedMetric('price')
               setSelectedPointIndex(null)
             }}
-            className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+            className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               metric === 'price'
-                ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-[#F5C928] text-[#101D47] font-bold shadow-sm'
+                : 'text-slate-300 hover:text-white'
             }`}
           >
             Price
@@ -304,10 +304,10 @@ export function ReserveChart({
               setSelectedMetric('liquidity')
               setSelectedPointIndex(null)
             }}
-            className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+            className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               metric === 'liquidity'
-                ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-[#F5C928] text-[#101D47] font-bold shadow-sm'
+                : 'text-slate-300 hover:text-white'
             }`}
           >
             TVL (XLM)
@@ -317,7 +317,7 @@ export function ReserveChart({
 
       {values.length >= 2 ? (
         <>
-          <div className="flex items-center justify-between font-mono text-[10px] text-slate-400">
+          <div className="flex items-center justify-between font-mono tabular-nums text-[10px] text-slate-400">
             <span>High: {formatMetric(series.max, metric)}</span>
             <span>Low: {formatMetric(series.min, metric)}</span>
           </div>
@@ -330,7 +330,7 @@ export function ReserveChart({
               const touch = e.touches[0]
               if (touch) selectNearestPoint(touch.clientX)
             }}
-            className="relative mt-1 overflow-hidden rounded-xl border border-slate-800/80 bg-slate-950/80 p-2 w-full max-w-full min-w-0"
+            className="relative mt-1 overflow-hidden rounded-xl border border-[#A58BE0]/20 bg-[#0B1433]/85 p-2 w-full max-w-full min-w-0"
           >
             <svg
               viewBox={`0 0 ${chartWidth} ${HEIGHT}`}
@@ -359,14 +359,14 @@ export function ReserveChart({
                     y1={targetY}
                     x2={chartWidth - seriesPadding}
                     y2={targetY}
-                    stroke="#f59e0b"
+                    stroke="#F5C928"
                     strokeWidth="1.5"
                     strokeDasharray="4 4"
                   />
                   <text
                     x={chartWidth - seriesPadding - 4}
                     y={Math.max(9, targetY - 3)}
-                    fill="#f59e0b"
+                    fill="#F5C928"
                     fontSize="9"
                     fontFamily="monospace"
                     textAnchor="end"
@@ -383,7 +383,7 @@ export function ReserveChart({
                   y1={seriesPadding}
                   x2={selectedPoint.point.x}
                   y2={HEIGHT - seriesPadding}
-                  stroke="#38bdf8"
+                  stroke="#A58BE0"
                   strokeWidth="1"
                   strokeDasharray="3 3"
                   opacity="0.7"
@@ -418,7 +418,7 @@ export function ReserveChart({
                     cy={pt.y}
                     r={isSelected ? 5.5 : 3}
                     fill={isUp ? '#10b981' : '#f43f5e'}
-                    stroke={isSelected ? '#38bdf8' : '#0f172a'}
+                    stroke={isSelected ? '#A58BE0' : '#0B1433'}
                     strokeWidth={isSelected ? '2' : '1.5'}
                     className="cursor-pointer transition-transform hover:scale-150"
                     onClick={() => setSelectedPointIndex(idx)}
@@ -435,7 +435,7 @@ export function ReserveChart({
           </div>
         </>
       ) : (
-        <div className="h-[222px] rounded-xl border border-dashed border-slate-800 bg-slate-950/40 p-6 flex items-center justify-center text-center">
+        <div className="h-[222px] rounded-xl border border-dashed border-[#A58BE0]/25 bg-[#0B1433]/60 p-6 flex items-center justify-center text-center">
           <p className="text-xs text-slate-400">
             Awaiting trades · Swaps on Soroswap are plotted live automatically
           </p>
@@ -443,7 +443,7 @@ export function ReserveChart({
       )}
 
       {/* Clean Telemetry Status Row + Graduation Mini-Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/80 font-mono text-[11px] text-slate-400">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#A58BE0]/20 font-mono tabular-nums text-[11px] text-slate-400">
         <div className="flex items-center gap-3">
           <span className="text-emerald-400 font-bold">🟢 {buyCount} buys</span>
           <span className="text-rose-400 font-bold">🔴 {sellCount} sells</span>
@@ -451,7 +451,7 @@ export function ReserveChart({
         <div className="flex items-center gap-2">
           <span>
             Graduation:{' '}
-            <strong className="text-amber-300 font-bold">
+            <strong className="text-[#F5C928] font-bold">
               {grad.percent.toFixed(1)}%
             </strong>{' '}
             ({grad.currentXlm.toFixed(1)}/{grad.targetXlm} XLM)

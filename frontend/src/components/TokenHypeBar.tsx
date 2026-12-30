@@ -172,12 +172,12 @@ export function TokenHypeBar({
     burnAmountBase > balance.data
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 shadow-sm space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
+    <div className="liquid-glass-card rounded-2xl border border-[#A58BE0]/25 bg-[#0B1433]/80 p-4 shadow-sm space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#A58BE0]/20">
         <div>
-          <p className="text-sm font-semibold text-white">🔥 3-Tier Burn-to-Chat &amp; 👑 King Shout</p>
-          <p className="text-xs text-slate-400">
-            Burns shrink supply via <code className="text-amber-300">token.burn()</code>. ≥ {KING_SHOUT_BURN.toLocaleString('en-US')} ${symbol} takes King (24h half-life).
+          <p className="text-sm font-semibold text-[#F8FAFF]">🔥 3-Tier Burn-to-Chat &amp; 👑 King Shout</p>
+          <p className="text-xs text-[#C8CBE8]/75 tabular-nums">
+            Burns shrink supply via <code className="text-[#F5C928]">token.burn()</code>. ≥ {KING_SHOUT_BURN.toLocaleString('en-US')} ${symbol} takes King (24h half-life).
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -192,27 +192,27 @@ export function TokenHypeBar({
                 tg.openTelegramLink(TELEGRAM_COMMUNITY_URL)
               }
             }}
-            className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-xs font-medium text-sky-300 hover:bg-sky-500/20 transition"
+            className="astro-pill-cosmic min-h-[44px] px-3.5 py-1.5 text-xs hover:bg-[#8050C8]/40 transition"
           >
             💬 Telegram Chat
           </a>
-          <span className="rounded-full border border-slate-800 bg-slate-950 px-2.5 py-0.5 font-mono text-xs text-slate-400">
+          <span className="rounded-full border border-[#A58BE0]/25 bg-[#0B1433]/85 px-2.5 py-1 font-mono text-xs tabular-nums text-[#C8CBE8]">
             {list.length} {list.length === 1 ? 'shout' : 'shouts'}
           </span>
         </div>
       </div>
 
       {kingShout.data ? (
-        <div className="rounded-xl border border-amber-400/50 bg-gradient-to-r from-amber-500/15 via-amber-950/30 to-slate-950 px-3 py-2.5 text-xs">
+        <div className="rounded-xl border border-[#F5C928]/50 bg-gradient-to-r from-[#F5C928]/15 via-[#172C69]/70 to-[#0B1433]/90 px-3 py-2.5 text-xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-bold text-amber-300">
+            <span className="font-bold text-[#F5C928]">
               👑 KING SHOUT · {shortAddress(kingShout.data.sender)}
             </span>
-            <span className="font-mono font-bold text-amber-200">
+            <span className="font-mono font-bold tabular-nums text-[#F8FAFF]">
               🔥 {formatAmount(kingShout.data.amount, decimals)} ${symbol} burned
             </span>
           </div>
-          <p className="mt-1 font-medium text-amber-50 break-words">
+          <p className="mt-1 font-medium text-[#F8FAFF] break-words">
             {kingShout.data.message}
           </p>
         </div>
@@ -221,7 +221,7 @@ export function TokenHypeBar({
       <form onSubmit={onSubmit} className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-slate-400">Burn:</span>
+            <span className="text-[#C8CBE8]/75">Burn:</span>
             {BURN_PRESETS.map((preset) => {
               const presetXlm = spotPriceXlm > 0 ? Number(preset.amount) * spotPriceXlm : 0
               return (
@@ -233,10 +233,10 @@ export function TokenHypeBar({
                     setBurnAmountInput(preset.amount)
                     setConfirmHighBurnKey(null)
                   }}
-                  className={`min-h-[34px] rounded-lg border px-2.5 py-1.5 font-mono text-xs transition ${
+                  className={`min-h-[44px] rounded-xl border px-3 py-1.5 font-mono text-xs tabular-nums transition ${
                     burnAmountInput === preset.amount
-                      ? 'border-amber-500/60 bg-amber-500/15 text-amber-300 font-bold'
-                      : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
+                      ? 'border-[#F5C928]/65 bg-[#F5C928]/15 text-[#F5C928] font-bold'
+                      : 'border-[#A58BE0]/25 bg-[#0B1433]/80 text-[#C8CBE8]/80 hover:border-[#A58BE0]/50 hover:text-[#F8FAFF]'
                   }`}
                 >
                   {preset.tier} · {preset.amount}
@@ -245,9 +245,9 @@ export function TokenHypeBar({
               )
             })}
           </div>
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-400">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-xs tabular-nums text-[#C8CBE8]/75">
             {burnCostXlm > 0 ? (
-              <span className="text-amber-300/90">
+              <span className="text-[#F5C928]">
                 ≈ {burnCostXlm.toFixed(2)} XLM (${burnCostUsd.toFixed(2)})
               </span>
             ) : null}
@@ -271,13 +271,13 @@ export function TokenHypeBar({
                 ? `Burn ${burnAmountInput || String(MIN_SHOUT_BURN)} $${symbol} to post permanently…`
                 : `Connect wallet to burn ≥ ${MIN_SHOUT_BURN} $${symbol} & shout…`
             }
-            className="min-w-0 flex-1 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-base sm:text-sm text-slate-100 outline-none focus:border-amber-500"
+            className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/80 px-3.5 py-2 text-base text-[#F8FAFF] placeholder:text-[#C8CBE8]/50 outline-none focus:border-[#F5C928]/70"
           />
           {missingBalance && onBuyClick ? (
             <button
               type="button"
               onClick={onBuyClick}
-              className="min-h-[40px] shrink-0 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950 hover:bg-emerald-400 transition"
+              className="min-h-[44px] shrink-0 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-[#0B1433] hover:bg-emerald-400 transition"
             >
               Buy ${symbol} to Shout →
             </button>
@@ -286,7 +286,7 @@ export function TokenHypeBar({
               <button
                 type="submit"
                 disabled={busy}
-                className="min-h-[40px] rounded-xl bg-rose-500 px-3.5 py-2 text-xs font-black text-white hover:bg-rose-400 transition disabled:opacity-50"
+                className="min-h-[44px] rounded-xl bg-rose-500 px-3.5 py-2 text-xs font-black text-white hover:bg-rose-400 transition disabled:opacity-50"
               >
                 {busy
                   ? 'Burning…'
@@ -296,7 +296,7 @@ export function TokenHypeBar({
                 type="button"
                 disabled={busy}
                 onClick={() => setConfirmHighBurnKey(null)}
-                className="min-h-[40px] rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300 hover:text-white transition"
+                className="min-h-[44px] rounded-xl border border-[#A58BE0]/30 bg-[#172C69]/55 px-3 py-2 text-xs text-[#F8FAFF] hover:border-[#A58BE0]/60 transition"
               >
                 Cancel
               </button>
@@ -305,7 +305,7 @@ export function TokenHypeBar({
             <button
               type="submit"
               disabled={busy || (Boolean(publicKey) && !message.trim())}
-              className="min-h-[40px] shrink-0 rounded-xl bg-amber-500 px-4 py-2 text-xs font-black text-slate-950 hover:bg-amber-400 transition disabled:opacity-50"
+              className="min-h-[44px] shrink-0 rounded-xl bg-[#F5C928] px-4 py-2 text-xs font-black text-[#101D47] hover:brightness-105 transition disabled:opacity-50"
             >
               {busy
                 ? 'Burning…'
@@ -324,34 +324,34 @@ export function TokenHypeBar({
       </form>
 
       {shouts.isPending ? (
-        <p className="py-4 text-center text-xs text-slate-500">
+        <p className="py-4 text-center text-xs text-[#A58BE0]/70">
           Loading on-chain shouts…
         </p>
       ) : list.length === 0 ? (
-        <p className="py-4 text-center text-xs text-slate-500">
+        <p className="py-4 text-center text-xs text-[#A58BE0]/70">
           No on-chain shouts yet. Burn ${symbol} to post the first permanent message.
         </p>
       ) : (
-        <ul className="divide-y divide-slate-800/60 max-h-72 overflow-y-auto">
+        <ul className="divide-y divide-[#A58BE0]/15 max-h-72 overflow-y-auto">
           {list.map((shout, idx) => (
             <li
               key={`${shout.sender}-${shout.ledger}-${idx}`}
               className="py-2.5 space-y-1 text-xs"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 font-mono">
-                  <span className="font-semibold text-slate-200">
+                <div className="flex items-center gap-2 font-mono tabular-nums">
+                  <span className="font-semibold text-[#F8FAFF]">
                     {shortAddress(shout.sender)}
                   </span>
-                  <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                  <span className="rounded bg-[#F5C928]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#F5C928]">
                     🔥 -{formatAmount(shout.amount, decimals)} ${symbol}
                   </span>
                 </div>
-                <span className="font-mono text-[10px] text-slate-500">
+                <span className="font-mono text-[10px] tabular-nums text-[#A58BE0]/65">
                   #{shout.ledger}
                 </span>
               </div>
-              <p className="text-slate-200 break-words leading-relaxed">
+              <p className="text-[#C8CBE8] break-words leading-relaxed">
                 {shout.message}
               </p>
             </li>

@@ -202,15 +202,15 @@ export function PortfolioPage() {
   return (
     <>
       <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">Your Portfolio</h1>
-        <p className="mt-1 max-w-2xl text-slate-400">
+        <h1 className="text-2xl font-bold text-[#F8FAFF] sm:text-3xl">Your Portfolio</h1>
+        <p className="mt-1 max-w-2xl text-[#A58BE0]/85">
           On-chain launches created by your wallet and holdings from discovered pools.
           Everything is queried directly from Stellar Soroban without a backend.
         </p>
       </div>
 
       {!publicKey ? (
-        <section className="rounded-xl border border-amber-900 bg-amber-950/20 p-4 text-sm text-amber-200 sm:p-6">
+        <section className="rounded-2xl border border-[#F5C928]/35 bg-[#F5C928]/10 p-4 text-sm text-[#F8FAFF] sm:p-6">
           {NETWORK_NAME === 'mainnet'
             ? 'Connect your Stellar wallet to inspect your launches and balances.'
             : 'Connect your wallet or start a 1-click Testnet demo wallet to inspect your launches and balances.'}
@@ -220,7 +220,7 @@ export function PortfolioPage() {
                 type="button"
                 disabled={demoPending || pending}
                 onClick={() => void startDemo().catch((err) => toast.error('Failed to start demo', { message: errorMessage(err) }))}
-                className="inline-flex min-h-[44px] items-center rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-[#F5C928] px-4 py-2 text-sm font-extrabold text-[#101D47] hover:brightness-105 disabled:opacity-60"
               >
                 {demoPending ? 'Funding Demo…' : 'Testnet Demo (10k XLM)'}
               </button>
@@ -229,13 +229,13 @@ export function PortfolioPage() {
               type="button"
               disabled={pending}
               onClick={() => openWalletModal('connect')}
-              className="inline-flex min-h-[44px] items-center rounded-lg border border-amber-700 bg-slate-950/40 px-4 py-2 text-sm font-medium text-amber-100 hover:border-amber-500 disabled:opacity-60"
+              className="astro-cta-primary px-4 py-2 text-sm"
             >
               {pending ? 'Connecting…' : '⚡ Connect / Create Wallet'}
             </button>
             <Link
               to="/"
-              className="inline-flex min-h-[44px] items-center rounded-lg border border-amber-800 px-4 py-2 text-sm hover:border-amber-600"
+              className="inline-flex min-h-[44px] items-center rounded-xl border border-[#A58BE0]/30 bg-[#172C69]/55 px-4 py-2 text-sm font-semibold text-[#F8FAFF] hover:border-[#A58BE0]/55 hover:bg-[#172C69]/80"
             >
               Explore Market
             </Link>
@@ -244,48 +244,48 @@ export function PortfolioPage() {
       ) : (
         <>
           <section className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-4">
-            <p className="text-xs uppercase tracking-wide text-slate-500">
+          <div className="metric-tile rounded-2xl p-4">
+            <p className="text-xs uppercase tracking-wide text-[#A58BE0]/75">
               Wallet XLM Balance
             </p>
-            <p className="mt-1 font-mono text-2xl font-semibold text-white">
+            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#F8FAFF]">
               {xlmBalance.isPending
                 ? '…'
                 : `${formatAmount(walletXlmStroops, 7)} XLM`}
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs tabular-nums text-[#A58BE0]/80">
               {xlmBalance.isPending
                 ? 'Reading Horizon…'
                 : `≈ $${walletXlmUsd.toLocaleString('en-US', { maximumFractionDigits: 2 })} USD (native liquid XLM)`}
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-4">
-            <p className="text-xs uppercase tracking-wide text-slate-500">
+          <div className="metric-tile rounded-2xl p-4">
+            <p className="text-xs uppercase tracking-wide text-[#A58BE0]/75">
               Token Holdings Value
             </p>
-            <p className="mt-1 font-mono text-2xl font-semibold text-emerald-300">
+            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-emerald-300">
               {balancesPending
                 ? '…'
                 : `${formatAmount(totalXlm, 7)} XLM`}
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs tabular-nums text-[#A58BE0]/80">
               {balancesPending
                 ? 'Reading Soroswap pools…'
                 : `≈ $${totalUsd.toLocaleString('en-US', { maximumFractionDigits: 2 })} USD spot pool value`}
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-4">
-            <p className="text-xs uppercase tracking-wide text-slate-500">
+          <div className="metric-tile rounded-2xl p-4">
+            <p className="text-xs uppercase tracking-wide text-[#A58BE0]/75">
               Total Net Worth · Launches
             </p>
-            <p className="mt-1 font-mono text-2xl font-semibold text-amber-300">
+            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#F5C928]">
               {xlmBalance.isPending || balancesPending
                 ? '…'
                 : `$${netWorthUsd.toLocaleString('en-US', { maximumFractionDigits: 2 })}`}
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs tabular-nums text-[#A58BE0]/80">
               {`${formatAmount(netWorthStroops, 7)} XLM total · `}
               <Link
                 to="/create"
@@ -299,21 +299,21 @@ export function PortfolioPage() {
         </>
       )}
 
-      <section className="liquid-glass rounded-3xl p-5 sm:p-8 space-y-4">
-        <h2 className="text-lg font-semibold text-white">Your Launches</h2>
+      <section className="liquid-glass-card rounded-3xl p-5 sm:p-8 space-y-4">
+        <h2 className="text-lg font-semibold text-[#F8FAFF]">Your Launches</h2>
         {createdRows.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-300">
+          <p className="mt-2 text-sm text-[#A58BE0]/85">
             You have not launched any tokens in this browser yet.{' '}
             <Link
               to="/create"
-              className="text-sky-400 underline underline-offset-2 hover:text-sky-300"
+              className="text-[#F5C928] underline underline-offset-2 hover:brightness-110"
             >
               Launch your first token
             </Link>
             .
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-white/[0.08]">
+          <ul className="mt-3 divide-y divide-[#A58BE0]/15">
             {createdRows.map(({ token, balance }) => (
               <HoldingRow
                 key={token.id}
@@ -328,22 +328,22 @@ export function PortfolioPage() {
         )}
       </section>
 
-      <section className="liquid-glass rounded-3xl p-5 sm:p-8 space-y-4">
-        <h2 className="text-lg font-semibold text-white">Market Holdings</h2>
+      <section className="liquid-glass-card rounded-3xl p-5 sm:p-8 space-y-4">
+        <h2 className="text-lg font-semibold text-[#F8FAFF]">Market Holdings</h2>
         {!publicKey ? (
-          <p className="mt-2 text-sm text-slate-400">
+          <p className="mt-2 text-sm text-[#A58BE0]/80">
             Connect your wallet to inspect your on-chain token balances.
           </p>
         ) : tokenList.isPending || balancesPending ? (
-          <ul aria-hidden="true" className="mt-3 divide-y divide-white/[0.08]">
+          <ul aria-hidden="true" className="mt-3 divide-y divide-[#A58BE0]/15">
             {Array.from({ length: 3 }).map((_, i) => (
               <li key={i} className="flex min-h-[64px] items-center gap-3 py-3 animate-pulse">
-                <div className="h-10 w-10 shrink-0 rounded-lg bg-slate-800" />
+                <div className="h-10 w-10 shrink-0 rounded-lg bg-[#172C69]/80" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-4 w-24 rounded bg-slate-800" />
-                  <div className="h-3 w-40 rounded bg-slate-800/60" />
+                  <div className="h-4 w-24 rounded bg-[#172C69]/80" />
+                  <div className="h-3 w-40 rounded bg-[#172C69]/55" />
                 </div>
-                <div className="h-4 w-16 rounded bg-slate-800" />
+                <div className="h-4 w-16 rounded bg-[#172C69]/80" />
               </li>
             ))}
           </ul>
@@ -352,11 +352,11 @@ export function PortfolioPage() {
             Unable to read market: {tokenList.error.message}
           </p>
         ) : holdingRows.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-300">
+          <p className="mt-2 text-sm text-[#A58BE0]/85">
             You don't hold any tokens from discovered pairs yet. Receive a transfer or trade on market.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-white/[0.08]">
+          <ul className="mt-3 divide-y divide-[#A58BE0]/15">
             {holdingRows.map(({ token, balance }) => (
               <HoldingRow
                 key={token.id}
@@ -371,22 +371,22 @@ export function PortfolioPage() {
         )}
       </section>
 
-      <section className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 sm:p-6">
+      <section className="liquid-glass-card rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-white">
-              🧬 Sorobits (<code className="font-mono text-sky-300">SBIT</code>) · Pilot &amp; Quest NFTs
+            <h2 className="text-lg font-semibold text-[#F8FAFF]">
+              🧬 Sorobits (<code className="font-mono text-[#A58BE0]">SBIT</code>) · Pilot &amp; Quest NFTs
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#A58BE0]/80">
               {tgUser.username || tgUser.firstName ? (
-                <span className="text-sky-300 font-medium">
+                <span className="text-[#F5C928] font-medium">
                   {tgUser.username ? `@${tgUser.username}` : tgUser.firstName}
                 </span>
               ) : (
                 'Stellar Pilot'
               )}{' '}
               · {pilotPerks.chatTitle} ·{' '}
-              <span className="font-mono text-emerald-300">
+              <span className="font-mono tabular-nums text-emerald-300">
                 {questProgress.unlockedCount}/{ASTROGATE_QUEST_BADGES.length} Season-1 Quests
               </span>{' '}
               · Built by NunaLabs
@@ -401,22 +401,22 @@ export function PortfolioPage() {
                   telegramMiniAppUrl('portfolio'),
                 )
               }
-              className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-300 hover:bg-sky-500/20 transition"
+              className="min-h-[44px] rounded-xl border border-[#A58BE0]/35 bg-[#8050C8]/25 px-3.5 py-2 text-xs font-semibold text-[#F8FAFF] hover:bg-[#8050C8]/40 transition"
             >
               📤 Share Sorobits
             </button>
           ) : null}
         </div>
 
-        <div className="mt-3 rounded-xl border border-indigo-500/30 bg-slate-950/75 p-3">
+        <div className="mt-3 rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/80 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2">
-              <span className="rounded bg-indigo-500/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-indigo-300">
+              <span className="astro-pill-cosmic px-2 py-0.5 font-mono text-[10px]">
                 SEP-50 · 100% ON-CHAIN SVG
               </span>
-              <span className="text-slate-300">
+              <span className="text-[#F8FAFF]/90">
                 Minted:{' '}
-                <span className="font-mono font-semibold text-white">
+                <span className="font-mono font-semibold tabular-nums text-[#F8FAFF]">
                   {sorobitsSummary.data?.totalSupply ?? '…'}
                 </span>
                 {' · '}Season 1:{' '}
@@ -428,7 +428,7 @@ export function PortfolioPage() {
             <div className="flex items-center gap-3">
               <Link
                 to="/sorobits"
-                className="font-semibold text-sky-300 hover:underline"
+                className="inline-flex min-h-[44px] items-center font-semibold text-[#F5C928] hover:underline"
               >
                 Explore Sorobits Hub →
               </Link>
@@ -436,7 +436,7 @@ export function PortfolioPage() {
                 href={explorerContractUrl(SOROBITS_CONTRACT_ID)}
                 target="_blank"
                 rel="noreferrer"
-                className="font-mono text-[11px] text-slate-400 hover:text-sky-300 hover:underline"
+                className="inline-flex min-h-[44px] items-center font-mono text-[11px] text-[#A58BE0] hover:text-[#F8FAFF] hover:underline"
               >
                 {shortAddress(SOROBITS_CONTRACT_ID)} ↗
               </a>
@@ -447,7 +447,7 @@ export function PortfolioPage() {
             const onChainList = ownedSorobits.data ?? []
             if (onChainList.length === 0) {
               return (
-                <p className="mt-3 text-xs text-slate-400">
+                <p className="mt-3 text-xs text-[#A58BE0]/80">
                   {publicKey
                     ? 'You do not hold any minted Sorobits in this wallet yet. Claim your free AGQ01 Pilot in the Sorobits Hub.'
                     : 'Connect your wallet to inspect the Sorobits held by your address.'}
@@ -463,29 +463,29 @@ export function PortfolioPage() {
                     <Link
                       key={item.tokenId}
                       to={`/sorobits?token=${item.tokenId}`}
-                      className="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/70 p-2.5 hover:border-sky-400 transition"
+                      className="flex items-center gap-3 rounded-xl border border-[#A58BE0]/20 bg-[#172C69]/55 p-2.5 hover:border-[#A58BE0]/55 transition"
                     >
                       <img
                         src={item.animatedDataUrl}
                         alt={item.name}
-                        className="pixel-art h-16 w-16 shrink-0 rounded-lg border border-slate-700 bg-slate-950"
+                        className="pixel-art h-16 w-16 shrink-0 rounded-lg border border-[#A58BE0]/25 bg-[#0B1433]"
                       />
                       <div className="min-w-0 flex-1 text-xs">
-                        <p className="truncate font-semibold text-white">
+                        <p className="truncate font-semibold text-[#F8FAFF]">
                           {item.name}
                         </p>
-                        <p className="font-mono text-[10px] text-slate-400">
+                        <p className="font-mono text-[10px] tabular-nums text-[#A58BE0]/80">
                           {item.soulbound ? 'Starter' : `Gen ${item.generation}`} · Tier{' '}
                           {item.rankTier} · {item.xpScore} XP
                         </p>
-                        <p className="mt-0.5 truncate text-[11px] text-sky-300">
+                        <p className="mt-0.5 truncate text-[11px] text-[#F5C928]">
                           {realm.name}
                           {suitAttr
                             ? ` · ${formatCollectorTrait('Suit', suitAttr.value)}`
                             : ''}
                         </p>
                       </div>
-                      <span className="shrink-0 text-[11px] font-semibold text-sky-300">
+                      <span className="shrink-0 text-[11px] font-semibold text-[#A58BE0]">
                         View →
                       </span>
                     </Link>
@@ -496,19 +496,19 @@ export function PortfolioPage() {
           })()}
         </div>
 
-        <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-slate-800/80 bg-slate-950/60 p-2.5 text-center text-xs">
+        <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-[#A58BE0]/20 bg-[#0B1433]/80 p-2.5 text-center text-xs">
           <div>
-            <p className="text-[10px] uppercase tracking-wider text-slate-500">Sprint Boost</p>
-            <p className="font-mono font-bold text-amber-300">{pilotPerks.sprintMultiplier}</p>
+            <p className="text-[10px] uppercase tracking-wider text-[#A58BE0]/70">Sprint Boost</p>
+            <p className="font-mono font-bold tabular-nums text-[#F5C928]">{pilotPerks.sprintMultiplier}</p>
           </div>
           <div>
-            <p className="text-[10px] uppercase tracking-wider text-slate-500">Feed Priority</p>
-            <p className="font-mono font-bold text-sky-300">
+            <p className="text-[10px] uppercase tracking-wider text-[#A58BE0]/70">Feed Priority</p>
+            <p className="font-mono font-bold text-[#A58BE0]">
               {pilotPerks.feedPriority ? 'Active' : 'Launch Token'}
             </p>
           </div>
           <div>
-            <p className="text-[10px] uppercase tracking-wider text-slate-500">VIP Alpha</p>
+            <p className="text-[10px] uppercase tracking-wider text-[#A58BE0]/70">VIP Alpha</p>
             <p className="font-mono font-bold text-emerald-300">
               {pilotPerks.vipAlphaAccess ? 'Eligible' : 'Graduate Pool'}
             </p>
@@ -549,7 +549,7 @@ function HoldingRow({
     <li>
       <Link
         to={`/token/${token.id}`}
-        className="flex min-h-[64px] items-center gap-3 py-3 hover:bg-slate-950/30"
+        className="flex min-h-[64px] items-center gap-3 py-3 hover:bg-[#172C69]/35 transition rounded-lg px-1"
       >
         <TokenArt
           id={token.id}
@@ -558,20 +558,20 @@ function HoldingRow({
           className="h-10 w-10 shrink-0 rounded-lg"
         />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-slate-100">
+          <p className="truncate text-sm font-semibold text-[#F8FAFF]">
             {token.symbol}
             {token.created ? (
-              <span className="ml-2 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-emerald-300">
+              <span className="ml-2 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-emerald-300">
                 created
               </span>
             ) : null}
           </p>
-          <p className="truncate text-xs text-slate-500">
+          <p className="truncate text-xs text-[#A58BE0]/75">
             {token.name} · {shortAddress(token.id)}
           </p>
         </div>
         <div className="shrink-0 text-right">
-          <p className="font-mono text-sm text-slate-200">
+          <p className="font-mono text-sm tabular-nums text-[#F8FAFF]">
             {!hasAccount
               ? '—'
               : pending
@@ -581,7 +581,7 @@ function HoldingRow({
                   : `${formatAmount(balance ?? 0n, token.decimals)} ${token.symbol}`}
           </p>
           {hasAccount && !pending && !isError && token.pool ? (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs tabular-nums text-[#A58BE0]/75">
               {!hasLiquidity
                 ? 'no liquidity'
                 : value > 0n

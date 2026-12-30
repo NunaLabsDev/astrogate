@@ -1,7 +1,7 @@
 # AstroGate Protocol (`llms.txt`)
 > Decentralized Fair-Flywheel Token Launchpad, Soroswap AMM Interface, Sorobits SEP-50 NFTs & Telegram Mini App on Stellar / Soroban.
 
-AstroGate operates with zero custodial backend: authentication and transaction signing delegate exclusively to AstroWallet (`AstroID` 0-click Telegram SSO + `@astrowallet/connect` v1.0.0 Clear-Sign over `ASTROWALLET` Service Binding, with desktop `StellarWalletsKit` fallback and disposable Testnet `Demo` accounts only) directly against Stellar Soroban RPC & Horizon.
+AstroGate operates with zero custodial backend: authentication and transaction signing delegate exclusively to AstroWallet (`AstroID` 0-click Telegram SSO + `@astrowallet/connect` v1.0.0 Clear-Sign over `ASTROWALLET` Service Binding, with disposable Testnet `Demo` accounts only; zero desktop `StellarWalletsKit` fallback) directly against Stellar Soroban RPC & Horizon. Read-only browsing works immediately, with a Testnet-only Web-Audit Sandbox outside Telegram.
 
 ## Fair-Flywheel v4.5 Tokenomics
 - Standard Supply: `10,000,000` tokens (`7` decimals, `1 XLM = 10,000,000` stroops), hard-capped via OpenZeppelin `Capped`, ownership renounced atomically on launch.
@@ -19,13 +19,15 @@ AstroGate operates with zero custodial backend: authentication and transaction s
 - Network: Stellar Testnet (`Test SDF Network ; September 2015`)
 - RPC Endpoint: `https://soroban-testnet.stellar.org` (fallback `https://rpc-testnet.stellar.org`)
 - Horizon API: `https://horizon-testnet.stellar.org`
-- Launchpad Contract (v4.5 upgraded on Testnet): `CB5VMDAPQUK5LT5LH5L5THI6XYYUBTAXM7BJZLZYFGUJHZB64LZHFAPK`
-- Launchpad WASM Hash (v4.5): `9db8d446725715069d85c51c4fb1b897bb93d036507a6b95fe085c64f4aaa4e9`
+- Launchpad Contract (v4.5 live on Testnet): `CB5VMDAPQUK5LT5LH5L5THI6XYYUBTAXM7BJZLZYFGUJHZB64LZHFAPK`
+- Launchpad WASM Hash (live Testnet): `9db8d446725715069d85c51c4fb1b897bb93d036507a6b95fe085c64f4aaa4e9`
+- Launchpad WASM Hash (F3-2B pending 48h timelock upgrade): `9175f58ef844b2ee5e2d18e82ee32ba0e2e9bdffeb5c8cff1f8e23e7c77455f1`
 - Token WASM Hash (v4.2): `bc3ababa6a10d8385101ac29ecdac84e9375d628df190c0f4f88defe4544f0e6`
 - Genesis ASTRO Token: `CAI637WCEILQF3ZYOV6BRUCX532XQIVOOJ4CRWFPWHQRJHOH5OKHSXRE`
 - ASTRO/XLM Pair: `CA32TMZ2AODXI7K7B6T2YPZR52HJKFCY5GT2DNHMOL326DLSNPX55BUP`
-- Sorobits NFT Contract (SEP-50, v4.5 upgraded on Testnet): `CBVETCPLVAMNUUQRUJGH54XHVQT5ZOVB4FGGP2IGOGAZLUIYBBV7G3I3`
-- Sorobits WASM Hash (v4.5): `bc5c0d36b9add840685f734709a32945a88e0353d49b57b938d54ae68a7d5adf`
+- Sorobits NFT Contract (SEP-50, v4.5 live on Testnet): `CBVETCPLVAMNUUQRUJGH54XHVQT5ZOVB4FGGP2IGOGAZLUIYBBV7G3I3`
+- Sorobits WASM Hash (live Testnet): `bc5c0d36b9add840685f734709a32945a88e0353d49b57b938d54ae68a7d5adf`
+- Sorobits WASM Hash (F3-2B pending 48h timelock upgrade): `3e952520e899e52cd1e00f2693930d7a8a60de627029292e6e4d89172af3a4dd`
 - Soroswap Factory: `CDP3HMUH6SMS3S7NPGNDJLULCOXXEPSHY4JKUKMBNQMATHDHWXRRJTBY`
 - Soroswap Router: `CCJUD55AG6W5HAI5LRVNKAE5WDP5XGZBUDS5WNTIVDU7O264UZZE7BRD`
 - Native XLM SAC: `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`
@@ -51,8 +53,9 @@ AstroGate operates with zero custodial backend: authentication and transaction s
   - `/frontend/src/lib/tokenomics.ts`, `/frontend/src/lib/token.ts`, `/frontend/src/lib/soroswap.ts`
 - Cloudflare Pages Functions & Worker (`https://astrogate.pages.dev`):
   - `/frontend/functions/` (Service Binding `ASTROW` -> `astrogate-stellar` Worker for `/telegram/webhook`, `/api/*`, `/mcp`, `/openapi.json`, `/health`)
-  - `/frontend/worker/index.ts`, `/frontend/worker/api.ts`, `/frontend/worker/mcp.ts`, `/frontend/worker/events.ts`, `/frontend/worker/rpc.ts`, `/frontend/worker/quests.ts`, `/frontend/worker/wallet.ts`, `/frontend/worker/telegram-auth.ts`, `/frontend/worker/ai.ts`
-  - Telegram-Only Mini App gate (`POST /api/telegram/session`, `24h` HMAC `initData` TTL; external browsers see `TelegramLandingGate` redirecting to `@AstroGateSorobanBot`). Automated broadcasts route exclusively to `@AstroGateFeed` (community chat stays command-only and spam-free).
+  - `/frontend/worker/index.ts`, `/frontend/worker/telegram-client.ts`, `/frontend/worker/views.ts`, `/frontend/worker/views-utils.ts`, `/frontend/worker/api.ts`, `/frontend/worker/mcp.ts`, `/frontend/worker/events.ts`, `/frontend/worker/rpc.ts`, `/frontend/worker/quests.ts`, `/frontend/worker/wallet.ts`, `/frontend/worker/telegram-auth.ts`, `/frontend/worker/ai.ts`
+  - Strict CSP (`style-src 'self'`, zero `'unsafe-inline'`, zero WalletConnect/Reown).
+  - Mini App session gate (`POST /api/telegram/session`, `<= 300s` HMAC `initData` TTL; external browsers see `TelegramLandingGate` with a Testnet-only Web-Audit Sandbox option and deep link to `@AstroGateSorobanBot`). Hardened wallet APIs (`GET /api/v1/wallet/resolve` public `@username` only with `403` on unauth ID/reverse lookups, `POST /api/v1/wallet/connect/requests` with `X-Telegram-Init-Data` verification and `X-Astro-Network` routing; legacy custody routes `/api/v1/wallet/link` & `/api/v1/wallet/vault` retired with `410 Gone`). Automated broadcasts route exclusively to `@AstroGateFeed` (community chat `@AstroNunaCommunity` stays command-only and spam-free).
 
 ## SDK Integration (`frontend/src/sdk/index.ts`)
 Read-only and quoting functions for autonomous agents:

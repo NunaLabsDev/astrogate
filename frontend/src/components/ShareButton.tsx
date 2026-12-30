@@ -37,8 +37,8 @@ export function ShareButton({ text, url, label = 'Share 🎉', compact = false }
       onClick={() => void onShare()}
       className={
         compact
-          ? 'min-h-[36px] shrink-0 rounded-lg border border-emerald-800 bg-emerald-900/30 px-2.5 py-1 text-xs font-medium text-emerald-300 hover:border-emerald-600'
-          : 'min-h-[44px] rounded-lg border border-emerald-800 bg-emerald-900/30 px-3 py-2 text-xs font-medium text-emerald-300 hover:border-emerald-600'
+          ? 'min-h-[44px] shrink-0 rounded-xl border border-[#A58BE0]/35 bg-[#8050C8]/20 px-3 py-1.5 text-xs font-semibold text-[#F8FAFF] hover:border-[#A58BE0]/65 hover:bg-[#8050C8]/35 transition'
+          : 'min-h-[44px] rounded-xl border border-[#A58BE0]/35 bg-[#8050C8]/20 px-3.5 py-2 text-xs font-semibold text-[#F8FAFF] hover:border-[#A58BE0]/65 hover:bg-[#8050C8]/35 transition'
       }
     >
       {copied ? 'Link copied ✓' : label}

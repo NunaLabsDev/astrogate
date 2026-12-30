@@ -72,8 +72,8 @@ const QUICK_XLM_AMOUNTS = ['5', '10', '25', '100'] as const
 
 function impactClass(impact: number): string {
   if (impact >= 20) return 'text-rose-300'
-  if (impact >= 10) return 'text-amber-300'
-  return 'text-slate-300'
+  if (impact >= 10) return 'text-[#F5C928]'
+  return 'text-[#C8CBE8]'
 }
 
 /**
@@ -581,14 +581,14 @@ export function SwapCard({
   return (
     <section
       id="swap-card"
-      className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 sm:p-5"
+      className="liquid-glass-card rounded-2xl border border-[#A58BE0]/25 bg-[#0B1433]/80 p-4 sm:p-5"
     >
       <h2 className="sr-only">Swap with XLM</h2>
 
       <div
         role="group"
         aria-label="Swap direction"
-        className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-800 bg-slate-950/70 p-1.5"
+        className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/85 p-1.5"
       >
         <button
           type="button"
@@ -597,8 +597,8 @@ export function SwapCard({
           onClick={() => changeDirection('buy')}
           className={`min-h-[44px] rounded-lg text-sm font-bold transition-all ${
             isBuy
-              ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/25'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/50'
+              ? 'bg-emerald-500 text-[#0B1433] shadow-md shadow-emerald-500/25'
+              : 'text-[#C8CBE8]/75 hover:text-[#F8FAFF] hover:bg-[#172C69]/55'
           }`}
         >
           Buy with XLM 🟢
@@ -610,8 +610,8 @@ export function SwapCard({
           onClick={() => changeDirection('sell')}
           className={`min-h-[44px] rounded-lg text-sm font-bold transition-all ${
             !isBuy
-              ? 'bg-rose-500 text-slate-950 shadow-md shadow-rose-500/25'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/50'
+              ? 'bg-rose-500 text-[#0B1433] shadow-md shadow-rose-500/25'
+              : 'text-[#C8CBE8]/75 hover:text-[#F8FAFF] hover:bg-[#172C69]/55'
           }`}
         >
           Sell Token 🔴
@@ -619,39 +619,39 @@ export function SwapCard({
       </div>
 
       {isBondingCurve && curve.data && curveReserves ? (
-        <p className="mt-3 h-5 text-xs text-slate-400 flex items-center justify-between gap-2 tabular-nums whitespace-nowrap">
-          <span className="inline-flex shrink-0 items-center gap-1 text-sky-300 font-semibold">
+        <p className="mt-3 h-5 text-xs text-[#C8CBE8]/75 flex items-center justify-between gap-2 tabular-nums whitespace-nowrap">
+          <span className="inline-flex shrink-0 items-center gap-1 text-[#A58BE0] font-semibold">
             ⚡ Bonding Curve
           </span>
-          <span className="font-mono text-slate-300 truncate">
+          <span className="font-mono text-[#F8FAFF] truncate">
             {(Number(curve.data.curve_xlm_net) / 1e7).toFixed(1)}/{GRADUATION_TARGET_XLM} XLM ·{' '}
             {(Number(curveReserves.remainingCurveTokens) / 10 ** token.decimals).toLocaleString('en-US', { maximumFractionDigits: 0 })} {tokenSymbol}
           </span>
         </p>
       ) : effectivePool?.exists ? (
-        <p className="mt-3 h-5 text-xs text-slate-400 flex items-center justify-between gap-2 tabular-nums whitespace-nowrap">
+        <p className="mt-3 h-5 text-xs text-[#C8CBE8]/75 flex items-center justify-between gap-2 tabular-nums whitespace-nowrap">
           <span className="shrink-0">Reserves</span>
-          <span className="font-mono text-slate-300 truncate">
+          <span className="font-mono text-[#F8FAFF] truncate">
             {(Number(effectivePool.reserveToken) / 10 ** token.decimals).toLocaleString('en-US', { maximumFractionDigits: 2 })} {tokenSymbol} ·{' '}
             {(Number(effectivePool.reserveXlm) / 1e7).toFixed(1)} XLM
           </span>
         </p>
       ) : pool.isPending || curve.isPending ? (
-        <p className="mt-3 h-5 text-xs text-slate-400 animate-pulse truncate">
+        <p className="mt-3 h-5 text-xs text-[#C8CBE8]/75 animate-pulse truncate">
           Syncing curve &amp; Soroswap reserves…
         </p>
       ) : (
-        <div className="mt-3 rounded-xl border border-amber-500/30 bg-amber-950/20 p-3 text-center">
-          <p className="text-xs font-semibold text-amber-200">
+        <div className="mt-3 rounded-xl border border-[#F5C928]/35 bg-[#172C69]/55 p-3 text-center">
+          <p className="text-xs font-semibold text-[#F5C928]">
             This token has no pair with XLM yet: seed liquidity first.
           </p>
-          <p className="mt-1 text-[11px] text-slate-400">
+          <p className="mt-1 text-[11px] text-[#C8CBE8]/75">
             Be the first participant to initialize the AMM pool.
           </p>
           <a
             href="#advanced-tools"
             onClick={() => onOpenLiquidityTools?.()}
-            className="mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-1 text-xs font-bold text-slate-950 hover:bg-amber-300"
+            className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#F5C928] px-4 py-2 text-xs font-extrabold text-[#101D47] hover:brightness-105"
           >
             ⚡ Open Seed Liquidity Tool
           </a>
@@ -661,12 +661,12 @@ export function SwapCard({
       <form onSubmit={onSwap} aria-busy={busy} className="mt-4 grid gap-3">
         <label className="block text-sm">
           <div className="flex items-center justify-between">
-            <span className="text-slate-300 font-medium">
+            <span className="text-[#F8FAFF] font-medium">
               {isBuy ? 'Amount in XLM' : `Amount in ${tokenSymbol}`}
             </span>
             <div className="flex items-center gap-2">
               {inputUsd > 0 ? (
-                <span className="font-mono text-xs text-slate-400">
+                <span className="font-mono text-xs text-[#C8CBE8]/75 tabular-nums">
                   ≈ ${formatUsdPrice(inputUsd)} USD
                 </span>
               ) : null}
@@ -674,7 +674,7 @@ export function SwapCard({
                 <button
                   type="button"
                   onClick={() => updateBuyOrSellAmount('')}
-                  className="text-xs text-slate-400 hover:text-slate-200 underline"
+                  className="inline-flex min-h-[44px] items-center px-1 text-xs text-[#A58BE0] hover:text-[#F8FAFF] underline"
                 >
                   Clear
                 </button>
@@ -689,17 +689,17 @@ export function SwapCard({
             inputMode="decimal"
           />
           {cappedNotice && maxBuyStroops !== null ? (
-            <p className="mt-1 text-[11px] font-medium text-amber-300">
+            <p className="mt-1 text-[11px] font-medium text-[#F5C928] tabular-nums">
               Capped to {formatAmount(maxBuyStroops, XLM_DECIMALS)} XLM (exact remaining amount to graduate &amp; win +{GRADUATION_JACKPOT_TOKENS.toLocaleString('en-US')} ${tokenSymbol}).
             </p>
           ) : null}
         </label>
 
         {/* Quick Amount Chips — Buy uses safe XLM presets + exact Graduation cap chip */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-          <span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#C8CBE8]/75">
+          <span className="tabular-nums">
             {isBuy ? 'Balance' : 'Your Token'}:{' '}
-            <span className="font-mono text-slate-200 font-semibold">
+            <span className="font-mono text-[#F8FAFF] font-semibold">
               {publicKey && inputBalanceBase !== undefined
                 ? formatAmount(inputBalanceBase, inputDecimals)
                 : '—'}
@@ -715,7 +715,7 @@ export function SwapCard({
                     type="button"
                     disabled={busy}
                     onClick={() => updateBuyOrSellAmount(quickXlm)}
-                    className="inline-flex min-h-[34px] items-center rounded-lg border border-slate-800 bg-slate-950/80 px-2.5 py-1 text-xs font-semibold text-emerald-300 hover:border-emerald-500 hover:bg-emerald-950/30 transition-colors"
+                    className="inline-flex min-h-[44px] items-center rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/80 px-3 py-1.5 text-xs font-semibold tabular-nums text-emerald-300 hover:border-emerald-400/60 hover:bg-emerald-950/30 transition-colors"
                   >
                     {quickXlm} XLM
                   </button>
@@ -732,7 +732,7 @@ export function SwapCard({
                         formatAmount(nextCheckpoint.grossXlmNeededStroops, XLM_DECIMALS),
                       )
                     }}
-                    className="inline-flex min-h-[34px] items-center rounded-lg border border-sky-400/50 bg-sky-500/15 px-2.5 py-1 text-xs font-bold text-sky-200 hover:bg-sky-500/25 transition-colors"
+                    className="inline-flex min-h-[44px] items-center rounded-xl border border-[#A58BE0]/45 bg-[#8050C8]/25 px-3 py-1.5 text-xs font-bold tabular-nums text-[#F8FAFF] hover:bg-[#8050C8]/40 transition-colors"
                     title={`Break ${nextCheckpoint.targetXlm} XLM checkpoint & escrow +${nextCheckpoint.rewardTokens.toLocaleString('en-US')} ${tokenSymbol} until graduation`}
                   >
                     {nextCheckpoint.targetXlm === 250 ? '⚡' : '👑'} Win +
@@ -752,7 +752,7 @@ export function SwapCard({
                       setCappedNotice(false)
                       setAmount(formatAmount(maxBuyStroops, XLM_DECIMALS))
                     }}
-                    className="inline-flex min-h-[34px] items-center rounded-lg border border-amber-500/50 bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-300 hover:bg-amber-500/25 transition-colors"
+                    className="inline-flex min-h-[44px] items-center rounded-xl border border-[#F5C928]/55 bg-[#F5C928]/15 px-3 py-1.5 text-xs font-bold tabular-nums text-[#F5C928] hover:bg-[#F5C928]/25 transition-colors"
                     title={`Buy exact remaining curve & win +${GRADUATION_JACKPOT_TOKENS.toLocaleString('en-US')} ${tokenSymbol} jackpot`}
                   >
                     🎓 Graduate +25K ({Number(formatAmount(maxBuyStroops, XLM_DECIMALS)).toFixed(1)} XLM)
@@ -773,7 +773,7 @@ export function SwapCard({
                         updateBuyOrSellAmount(formatAmount(slice, inputDecimals))
                       }
                     }}
-                    className="inline-flex min-h-[34px] items-center rounded-lg border border-slate-800 bg-slate-950/80 px-2.5 py-1 text-xs font-semibold text-rose-300 hover:border-rose-500 hover:bg-rose-950/30 transition-colors disabled:opacity-50"
+                    className="inline-flex min-h-[44px] items-center rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/80 px-3 py-1.5 text-xs font-semibold tabular-nums text-rose-300 hover:border-rose-500 hover:bg-rose-950/30 transition-colors disabled:opacity-50"
                   >
                     {pct === 100 ? 'MAX' : `${pct}%`}
                   </button>
@@ -784,7 +784,7 @@ export function SwapCard({
         </div>
 
         {/* Compact Slippage Control */}
-        <div className="space-y-2 text-xs text-slate-400">
+        <div className="space-y-2 text-xs text-[#C8CBE8]/75">
           <div className="flex items-center justify-between gap-2">
             <span>Slippage</span>
             <button
@@ -792,15 +792,15 @@ export function SwapCard({
               aria-expanded={showSlippage}
               disabled={busy}
               onClick={() => setShowSlippage((prev) => !prev)}
-              className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950/60 px-2.5 py-1 font-mono text-xs text-slate-200 hover:border-slate-600 transition-colors"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/80 px-3 py-1.5 font-mono text-xs tabular-nums text-[#F8FAFF] hover:border-[#A58BE0]/55 transition-colors"
             >
               <span>{slippage}%</span>
-              <span className="text-slate-400">{showSlippage ? '▴' : '⚙'}</span>
+              <span className="text-[#A58BE0]">{showSlippage ? '▴' : '⚙'}</span>
             </button>
           </div>
 
           {showSlippage ? (
-            <div className="space-y-1.5 rounded-xl border border-slate-800/80 bg-slate-950/50 p-2.5">
+            <div className="space-y-1.5 rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/80 p-2.5">
               <div
                 role="group"
                 aria-label="Slippage tolerance"
@@ -817,16 +817,16 @@ export function SwapCard({
                       setSlippageInput(String(option))
                       setConfirmHighRisk(false)
                     }}
-                    className={`min-h-[32px] rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
+                    className={`min-h-[44px] rounded-xl border px-3 py-1.5 font-mono text-xs tabular-nums transition-colors ${
                       slippage === option
-                        ? 'border-emerald-500 bg-emerald-500/15 font-medium text-emerald-300'
-                        : 'border-slate-800 bg-slate-950/40 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                        ? 'border-[#A58BE0]/65 bg-[#8050C8]/30 font-semibold text-[#F8FAFF]'
+                        : 'border-[#A58BE0]/20 bg-[#172C69]/40 text-[#C8CBE8]/75 hover:border-[#A58BE0]/45 hover:text-[#F8FAFF]'
                     }`}
                   >
                     {option}%
                   </button>
                 ))}
-                <label className="flex items-center rounded-md border border-slate-800 bg-slate-950/60 px-2 py-1 min-h-[32px] focus-within:border-emerald-500">
+                <label className="flex items-center rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/85 px-2.5 py-1.5 min-h-[44px] focus-within:border-[#A58BE0]/65">
                   <span className="sr-only">Custom slippage percent</span>
                   <input
                     type="text"
@@ -836,13 +836,13 @@ export function SwapCard({
                     disabled={busy}
                     onChange={(e) => handleSlippageInput(e.target.value)}
                     onBlur={() => setSlippageInput(String(slippage))}
-                    className="w-12 bg-transparent text-right font-mono text-base sm:text-xs text-slate-200 outline-none"
+                    className="w-14 bg-transparent text-right font-mono text-base tabular-nums text-[#F8FAFF] outline-none"
                   />
-                  <span className="ml-0.5 font-mono text-xs text-slate-500">%</span>
+                  <span className="ml-0.5 font-mono text-xs text-[#A58BE0]/70">%</span>
                 </label>
               </div>
               {slippage >= 10 ? (
-                <p className="text-xs text-amber-300">
+                <p className="text-xs text-[#F5C928] tabular-nums">
                   High slippage ({slippage}%) — your order may execute at a worse price.
                 </p>
               ) : null}
@@ -851,7 +851,7 @@ export function SwapCard({
         </div>
 
         {amountIn > 0n && (effectivePool?.exists || pool.isPending || curve.isPending) ? (
-          <div className="min-h-[82px] grid gap-1.5 text-sm text-slate-300 tabular-nums">
+          <div className="min-h-[82px] grid gap-1.5 text-sm text-[#C8CBE8] tabular-nums">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p>
                 You receive ≈{' '}
@@ -862,25 +862,25 @@ export function SwapCard({
                 </span>
               </p>
               {outputUsd > 0 ? (
-                <span className="font-mono text-xs text-slate-400">
+                <span className="font-mono text-xs text-[#C8CBE8]/75">
                   ≈ ${formatUsdPrice(outputUsd)} USD
                 </span>
               ) : null}
             </div>
 
-            <div className="min-h-[38px] space-y-1.5 rounded-xl border border-slate-800/80 bg-slate-950/40 px-3 py-2 text-xs">
+            <div className="min-h-[38px] space-y-1.5 rounded-xl border border-[#A58BE0]/20 bg-[#172C69]/45 px-3 py-2 text-xs">
               {quoted !== undefined && quoted > 0n ? (
                 <>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-slate-400">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[#C8CBE8]/80">
                     <span>
                       Min. received:{' '}
-                      <strong className="font-mono text-slate-200">
+                      <strong className="font-mono text-[#F8FAFF]">
                         {formatAmount(minimum ?? 0n, outputDecimals)} {outputSymbol}
                       </strong>
                     </span>
                     <span>
                       Fee:{' '}
-                      <strong className="font-mono text-slate-200">
+                      <strong className="font-mono text-[#F8FAFF]">
                         {isBondingCurve
                           ? `${(Number(curveFeeBps) / 100).toFixed(2)}%`
                           : `${SOROSWAP_SWAP_FEE_PERCENT.toFixed(2)}%`}
@@ -918,11 +918,11 @@ export function SwapCard({
                       (wonGrad ? GRADUATION_JACKPOT_TOKENS : 0)
                     if (totalBonus <= 0 && !curveBuyQuote.will_graduate) return null
                     return (
-                      <div className="mt-1 rounded-lg border border-amber-400/50 bg-gradient-to-r from-emerald-950/40 to-amber-950/30 px-2.5 py-2 text-xs font-semibold text-emerald-200 space-y-0.5">
+                      <div className="mt-1 rounded-lg border border-[#F5C928]/50 bg-gradient-to-r from-emerald-950/40 to-[#8050C8]/30 px-2.5 py-2 text-xs font-semibold text-emerald-200 space-y-0.5">
                         {curveBuyQuote.will_graduate ? (
                           <div>
                             🎓 This buy graduates ${tokenSymbol} to Soroswap DEX &amp; wins{' '}
-                            <span className="text-amber-300">
+                            <span className="text-[#F5C928]">
                               +{totalBonus.toLocaleString('en-US')} ${tokenSymbol} Jackpot
                             </span>{' '}
                             (24h post-grad lock)!
@@ -930,14 +930,14 @@ export function SwapCard({
                         ) : (
                           <div>
                             🎯 Checkpoint unlocked! This buy (&ge; 10 XLM) escrows{' '}
-                            <span className="text-amber-300">
+                            <span className="text-[#F5C928]">
                               +{totalBonus.toLocaleString('en-US')} ${tokenSymbol} bonus
                             </span>{' '}
                             on-chain!
                           </div>
                         )}
                         {effectiveAmountIn < amountIn ? (
-                          <div className="font-mono text-[11px] text-emerald-300">
+                          <div className="font-mono text-[11px] text-emerald-300 tabular-nums">
                             Exact XLM needed: {formatAmount(effectiveAmountIn, XLM_DECIMALS)} XLM
                           </div>
                         ) : null}
@@ -946,7 +946,7 @@ export function SwapCard({
                   })()}
                 </>
               ) : (
-                <p className="text-slate-500 animate-pulse">Calculating live on-chain quote…</p>
+                <p className="text-[#A58BE0]/70 animate-pulse">Calculating live on-chain quote…</p>
               )}
             </div>
           </div>
@@ -969,14 +969,14 @@ export function SwapCard({
                   e.preventDefault()
                   openTelegramDeepLink(buildAstroWalletBridgeUrl())
                 }}
-                className="inline-flex min-h-[36px] items-center rounded-lg bg-[#F5C928] px-3 text-[11px] font-extrabold text-[#101D47] hover:brightness-105"
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-[#F5C928] px-3.5 text-xs font-extrabold text-[#101D47] hover:brightness-105"
               >
                 🌉 Bridge USDC via AstroWallet ↗
               </a>
             </div>
           ) : null}
           {confirmHighRisk ? (
-            <p className="mb-2 rounded-lg border border-amber-500/40 bg-amber-950/30 px-3 py-2 text-xs font-medium text-amber-200">
+            <p className="mb-2 rounded-xl border border-[#F5C928]/45 bg-[#F5C928]/12 px-3 py-2 text-xs font-medium text-[#F5C928] tabular-nums">
               {slippage >= 10
                 ? `Wide slippage tolerance (${slippage}%).`
                 : `High price impact (~${(impact ?? 0).toFixed(1)}%).`}{' '}
@@ -989,7 +989,7 @@ export function SwapCard({
                 type="button"
                 disabled={pending}
                 onClick={() => openWalletModal('connect')}
-                className="min-h-[48px] w-full rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 px-6 py-3.5 text-base font-black text-slate-950 shadow-lg shadow-amber-500/25 transition-all active:scale-[0.99] disabled:opacity-60"
+                className="astro-cta-primary min-h-[48px] w-full px-6 py-3.5 text-base font-black"
               >
                 {pending ? 'Connecting…' : '⚡ Connect / Create Wallet to Trade'}
               </button>
@@ -998,7 +998,7 @@ export function SwapCard({
                   type="button"
                   disabled={demoPending || pending}
                   onClick={() => void startDemo().catch((err) => toast.error('Failed to start demo', { message: errorMessage(err) }))}
-                  className="min-h-[48px] rounded-xl border border-sky-500/40 bg-sky-500/10 px-4 py-3 text-xs font-bold text-sky-200 hover:bg-sky-500/20 disabled:opacity-60"
+                  className="min-h-[48px] rounded-2xl border border-[#A58BE0]/40 bg-[#8050C8]/20 px-4 py-3 text-xs font-bold text-[#F8FAFF] hover:bg-[#8050C8]/35 disabled:opacity-60"
                 >
                   {demoPending ? 'Funding…' : 'Testnet Demo'}
                 </button>
@@ -1008,12 +1008,12 @@ export function SwapCard({
             <button
               type="submit"
               disabled={busy || amountIn <= 0n}
-              className={`min-h-[48px] w-full rounded-xl px-6 py-3.5 text-base font-black transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed ${
+              className={`min-h-[48px] w-full rounded-2xl px-6 py-3.5 text-base font-black transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed ${
                 confirmHighRisk
-                  ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-amber-400/25 active:scale-[0.99]'
+                  ? 'bg-[#F5C928] hover:brightness-105 text-[#101D47] shadow-[#F5C928]/25 active:scale-[0.99]'
                   : isBuy
-                    ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-500/25 active:scale-[0.99]'
-                    : 'bg-rose-500 hover:bg-rose-400 text-slate-950 shadow-rose-500/25 active:scale-[0.99]'
+                    ? 'bg-emerald-500 hover:bg-emerald-400 text-[#0B1433] shadow-emerald-500/25 active:scale-[0.99]'
+                    : 'bg-rose-500 hover:bg-rose-400 text-[#0B1433] shadow-rose-500/25 active:scale-[0.99]'
               }`}
             >
               {busy
@@ -1025,7 +1025,7 @@ export function SwapCard({
                     : `💰 Quick Sell ${tokenSymbol} for XLM`}
             </button>
           )}
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#C8CBE8]/75 tabular-nums">
             <span>Slippage: {slippage}%</span>
             <span className="text-emerald-400 font-medium">
               {isBondingCurve && stageInfo
@@ -1054,14 +1054,14 @@ export function SwapCard({
       {error ? (
         <p
           role="alert"
-          className="mt-4 rounded-lg border border-rose-900 bg-rose-950/40 px-3 py-2 text-sm text-rose-300"
+          className="mt-4 rounded-xl border border-rose-900 bg-rose-950/40 px-3 py-2 text-sm text-rose-300"
         >
           {error}
         </p>
       ) : null}
 
       {swapped ? (
-        <div className="mt-4 rounded-xl border border-emerald-900 bg-emerald-950/40 px-3.5 py-2.5 text-sm text-emerald-300 space-y-2">
+        <div className="mt-4 rounded-xl border border-emerald-900 bg-emerald-950/40 px-3.5 py-2.5 text-sm text-emerald-300 space-y-2 tabular-nums">
           <p>
             Swap executed ✓{' '}
             {formatAmount(
@@ -1076,24 +1076,24 @@ export function SwapCard({
             {swapped.direction === 'buy' ? tokenSymbol : 'XLM'}
           </p>
           {swapped.celebration && swapped.celebration.rewardTokens > 0 ? (
-            <div className="flex items-center gap-2.5 rounded-xl border border-amber-400/50 bg-amber-950/35 px-3 py-2 text-xs">
+            <div className="flex items-center gap-2.5 rounded-xl border border-[#F5C928]/50 bg-[#172C69]/75 px-3 py-2 text-xs">
               <div className="animate-mascot-wave relative shrink-0 flex items-end">
                 <img
                   src="/badges/pioneer.png"
                   alt="Reward Mascot"
                   width={34}
                   height={34}
-                  className="pixel-art h-8 w-8 rounded-lg border border-amber-400/60 bg-slate-950"
+                  className="pixel-art h-8 w-8 rounded-lg border border-[#F5C928]/60 bg-[#0B1433]"
                 />
                 <span aria-hidden="true" className="animate-flag-flutter -ml-1.5 text-sm">
                   🏁
                 </span>
               </div>
               <div className="min-w-0">
-                <p className="font-black text-amber-300">
+                <p className="font-black text-[#F5C928]">
                   +{swapped.celebration.rewardTokens.toLocaleString('en-US')} ${tokenSymbol} Reward!
                 </p>
-                <p className="text-[11px] text-slate-200 truncate">
+                <p className="text-[11px] text-[#F8FAFF] truncate">
                   {swapped.celebration.reasonTitle}
                 </p>
               </div>
@@ -1104,7 +1104,7 @@ export function SwapCard({
               href={explorerTxUrl(swapped.hash)}
               target="_blank"
               rel="noreferrer"
-              className="mt-1 inline-block text-xs underline underline-offset-2"
+              className="mt-1 inline-flex min-h-[44px] items-center text-xs underline underline-offset-2"
             >
               View on Stellar Explorer ↗
             </a>

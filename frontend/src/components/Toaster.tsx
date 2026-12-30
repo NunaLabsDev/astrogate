@@ -22,9 +22,9 @@ const styles: Record<
     title: 'text-rose-200',
   },
   info: {
-    container: 'border-slate-700 bg-slate-900/95 text-slate-100',
+    container: 'border-[#A58BE0]/35 bg-[#172C69]/90 text-[#F8FAFF]',
     icon: 'i',
-    title: 'text-slate-200',
+    title: 'text-[#F8FAFF]',
   },
 }
 
@@ -48,7 +48,7 @@ export function Toaster() {
             role={toast.kind === 'error' ? 'alert' : 'status'}
             aria-live={toast.kind === 'error' ? 'assertive' : 'polite'}
             aria-atomic="true"
-            className={`pointer-events-auto flex w-full items-start gap-3 rounded-xl border p-3 shadow-2xl shadow-black/40 ${style.container}`}
+            className={`pointer-events-auto flex w-full items-start gap-3 rounded-2xl border p-3 shadow-2xl shadow-[#0B1433]/70 backdrop-blur-md ${style.container}`}
           >
             <span
               aria-hidden="true"

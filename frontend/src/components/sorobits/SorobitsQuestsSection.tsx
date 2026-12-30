@@ -32,19 +32,19 @@ export function SorobitsQuestsSection({
   return (
     <>
       {/* Compact Bonus Milestone Unlocks */}
-      <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
+      <div className="pt-2 border-t border-[#A58BE0]/20 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="text-sm font-semibold text-[#F8FAFF]">
               ✨ Bonus Milestone Sorobits
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#A58BE0]/80">
               Earn extra free on-chain Sorobits automatically as you launch and trade on AstroGate.
             </p>
           </div>
           <Link
             to="/market"
-            className="text-xs font-semibold text-sky-400 hover:underline"
+            className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#F5C928] hover:underline"
           >
             Explore Market →
           </Link>
@@ -63,15 +63,15 @@ export function SorobitsQuestsSection({
                 key={badge.id}
                 className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-xs ${
                   claimedOnChain || unlocked
-                    ? 'border-emerald-500/35 bg-emerald-950/15'
-                    : 'border-slate-800 bg-slate-950/60'
+                    ? 'border-emerald-500/35 bg-emerald-950/20'
+                    : 'border-[#A58BE0]/20 bg-[#0B1433]/80'
                 }`}
               >
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-white">
+                  <p className="truncate font-semibold text-[#F8FAFF]">
                     {badge.emoji} {badge.title}
                   </p>
-                  <p className="truncate text-[11px] text-slate-400">
+                  <p className="truncate text-[11px] text-[#A58BE0]/75">
                     {badge.criteria}
                   </p>
                 </div>
@@ -84,12 +84,12 @@ export function SorobitsQuestsSection({
                     type="button"
                     disabled={anyBusy}
                     onClick={() => onClaimQuestBadge(archetypeId, badge.title)}
-                    className="min-h-[36px] shrink-0 rounded-lg bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50 transition"
+                    className="min-h-[44px] shrink-0 rounded-xl bg-[#F5C928] px-3 py-1.5 text-[11px] font-extrabold text-[#101D47] hover:brightness-105 disabled:opacity-50 transition"
                   >
                     {claimingArchetype === archetypeId ? '…' : 'Claim'}
                   </button>
                 ) : (
-                  <span className="shrink-0 text-[10px] text-slate-500">
+                  <span className="shrink-0 text-[10px] text-[#A58BE0]/60">
                     {unlocked ? 'Ready' : 'Locked'}
                   </span>
                 )}
@@ -121,12 +121,12 @@ export function SorobitsPendingCommitBanner({
   return (
     <section
       role="status"
-      className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 space-y-2.5"
+      className="rounded-2xl border border-[#F5C928]/40 bg-[#F5C928]/10 p-4 space-y-2.5"
     >
-      <p className="text-sm font-bold text-amber-200">
+      <p className="text-sm font-bold text-[#F5C928]">
         Pending Sorobits Commit Detected
       </p>
-      <p className="text-xs text-amber-100/90 leading-relaxed">
+      <p className="text-xs text-[#F8FAFF]/90 leading-relaxed">
         An interrupted {hasCapsule ? 'Capsule' : 'Forge'} commit is active on-chain.
         Finalize it after expiry (or resume from the same device if local entropy is saved) so nothing stays locked.
       </p>
@@ -136,7 +136,7 @@ export function SorobitsPendingCommitBanner({
             type="button"
             disabled={anyBusy}
             onClick={() => onFinalize('capsule')}
-            className="min-h-[44px] rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
+            className="min-h-[44px] rounded-xl bg-[#F5C928] px-3.5 py-2 text-xs font-extrabold text-[#101D47] hover:brightness-105 disabled:opacity-60"
           >
             {hasCapsuleEntropy
               ? 'Finalize / Recover Capsule Commit'
@@ -148,7 +148,7 @@ export function SorobitsPendingCommitBanner({
             type="button"
             disabled={anyBusy}
             onClick={() => onFinalize('forge')}
-            className="min-h-[44px] rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
+            className="min-h-[44px] rounded-xl bg-[#F5C928] px-3.5 py-2 text-xs font-extrabold text-[#101D47] hover:brightness-105 disabled:opacity-60"
           >
             {hasForgeEntropy
               ? 'Finalize / Recover Forge Commit'
@@ -162,11 +162,11 @@ export function SorobitsPendingCommitBanner({
 
 export function SorobitsRealmsSection() {
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 sm:p-6">
-      <h2 className="text-lg font-semibold text-white">
+    <section className="liquid-glass-card rounded-2xl p-4 sm:p-6">
+      <h2 className="text-lg font-semibold text-[#F8FAFF]">
         ✨ 7 Cosmic Realms (Collector Lore)
       </h2>
-      <p className="mt-1 text-xs text-slate-400">
+      <p className="mt-1 text-xs text-[#A58BE0]/80">
         Every Sorobit belongs to one of seven timeless Stellar realms — shaping its starlight palette, rare gear, and destiny in the cosmos.
       </p>
 
@@ -177,17 +177,17 @@ export function SorobitsRealmsSection() {
             className={`rounded-xl border bg-gradient-to-br p-3 ${realm.accent}`}
           >
             <p className={`text-xs font-bold ${realm.badge}`}>{realm.name}</p>
-            <p className="mt-0.5 text-[11px] font-medium text-white/90">
+            <p className="mt-0.5 text-[11px] font-medium text-[#F8FAFF]/90">
               {realm.tagline}
             </p>
-            <p className="mt-1.5 text-[11px] text-slate-300/80 leading-snug">
+            <p className="mt-1.5 text-[11px] text-[#A58BE0]/85 leading-snug">
               {realm.description}
             </p>
           </div>
         ))}
       </div>
 
-      <p className="mt-4 font-mono text-[11px] text-slate-500 break-all">
+      <p className="mt-4 font-mono text-[11px] text-[#A58BE0]/70 break-all">
         Sorobits Contract: {SOROBITS_CONTRACT_ID} · WASM: {SOROBITS_WASM_HASH}
       </p>
     </section>

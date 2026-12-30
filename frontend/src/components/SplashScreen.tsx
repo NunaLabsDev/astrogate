@@ -50,19 +50,19 @@ export function SplashScreen() {
       aria-live="polite"
       aria-label="Loading AstroGate Mini App"
       onClick={() => setPhase('done')}
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/95 backdrop-blur-2xl px-6 transition-opacity duration-300 ${
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0B1433]/95 backdrop-blur-md px-6 transition-opacity duration-300 ${
         phase === 'fade' ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
-      <div className="relative flex w-full max-w-sm flex-col items-center rounded-3xl border border-sky-400/25 bg-slate-900/80 p-6 text-center shadow-2xl shadow-sky-500/20">
+      <div className="liquid-glass-card relative flex w-full max-w-sm flex-col items-center rounded-3xl p-6 text-center shadow-2xl shadow-[#8050C8]/25">
         <div className="mb-4 flex items-center justify-center gap-3">
           {SHOWCASE_NFTS.map((nft, index) => (
             <div
               key={nft.label}
-              className={`rounded-2xl border bg-slate-950/90 p-1.5 shadow-lg ${
+              className={`rounded-2xl border bg-[#0B1433]/90 p-1.5 shadow-lg ${
                 index === 1
-                  ? 'scale-110 border-cyan-400/60 shadow-cyan-500/25'
-                  : 'border-white/10 opacity-90'
+                  ? 'scale-110 border-[#F5C928]/60 shadow-[#F5C928]/20'
+                  : 'border-[#A58BE0]/20 opacity-90'
               }`}
             >
               <img
@@ -76,18 +76,18 @@ export function SplashScreen() {
           ))}
         </div>
 
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-300">
+        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#A58BE0]">
           Sorobits · SEP-50 · Stellar Soroban
         </p>
-        <h2 className="mt-1.5 text-2xl font-black tracking-tight text-white">
+        <h2 className="mt-1.5 text-2xl font-black tracking-tight text-[#F8FAFF]">
           AstroGate
         </h2>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-[#A58BE0]/80">
           Fair-Flywheel v4.5 · 7Y LP Lock · Stellar Soroban
         </p>
 
-        <div className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-          <div className="h-full w-2/3 animate-pulse rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-amber-300" />
+        <div className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-[#172C69]/80">
+          <div className="h-full w-2/3 animate-pulse rounded-full bg-gradient-to-r from-[#8050C8] via-[#F5C928] to-[#F15A24]" />
         </div>
 
         <button
@@ -96,7 +96,7 @@ export function SplashScreen() {
             e.stopPropagation()
             setPhase('done')
           }}
-          className="mt-4 text-[11px] font-semibold text-slate-400 hover:text-white transition-colors"
+          className="mt-4 inline-flex min-h-[44px] items-center rounded-xl px-4 text-xs font-semibold text-[#A58BE0] hover:text-[#F8FAFF] transition-colors"
         >
           Tap anywhere to enter →
         </button>

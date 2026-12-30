@@ -88,7 +88,7 @@ export function TokenSupplyAuditSection({
 }: TokenSupplyAuditSectionProps) {
   if (activeTab === 'holders') {
     return (
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 shadow-sm space-y-4 text-xs">
+      <div className="liquid-glass-card rounded-2xl p-4 shadow-sm space-y-4 text-xs">
         <div
           className={`rounded-xl border p-3.5 space-y-1.5 ${
             holderAnalysis.riskLevel === 'low'
@@ -107,7 +107,7 @@ export function TokenSupplyAuditSection({
                   : '🔴'}{' '}
               {holderAnalysis.riskLabel}
             </span>
-            <span className="font-mono text-[11px] opacity-90">
+            <span className="font-mono tabular-nums text-[11px] opacity-90">
               Top Wallet: {holderAnalysis.topSingleWalletPercent.toFixed(2)}% · Top 10:{' '}
               {holderAnalysis.top10WalletsPercent.toFixed(2)}%
             </span>
@@ -119,7 +119,7 @@ export function TokenSupplyAuditSection({
 
         {/* Supply Distribution Bar (CSP-safe SVG) */}
         <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-300">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-slate-300">
             <span>
               🟩 {isBondingCurve ? 'Launchpad Vault' : 'Pool AMM'}:{' '}
               <strong>{poolSupplyPct.toFixed(1)}%</strong>
@@ -159,25 +159,25 @@ export function TokenSupplyAuditSection({
 
         {/* Top Observed Addresses */}
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 border-b border-slate-800/80 pb-1.5">
+          <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 border-b border-[#A58BE0]/20 pb-1.5">
             <span>Observed Custody &amp; Top Wallets</span>
             <span>Balance · Supply %</span>
           </div>
           {holderAnalysis.holders.length === 0 ? (
-            <p className="py-4 text-center text-slate-500">
+            <p className="py-4 text-center text-slate-400">
               No holder movements observed in recent ledger window.
             </p>
           ) : (
-            <div className="divide-y divide-slate-800/50 max-h-64 overflow-y-auto font-mono">
+            <div className="divide-y divide-[#A58BE0]/15 max-h-64 overflow-y-auto font-mono tabular-nums">
               {holderAnalysis.holders.slice(0, 15).map((entry) => {
                 const tagBadge =
                   entry.tag === 'pool'
                     ? { text: 'AMM Pool', cls: 'bg-emerald-500/20 text-emerald-300' }
                     : entry.tag === 'creator'
-                      ? { text: 'Creator', cls: 'bg-amber-500/20 text-amber-300' }
+                      ? { text: 'Creator', cls: 'bg-[#F5C928] text-[#101D47]' }
                       : entry.tag === 'burn'
-                        ? { text: 'Burned', cls: 'bg-slate-700/40 text-slate-300' }
-                        : { text: 'Wallet', cls: 'bg-sky-500/20 text-sky-300' }
+                        ? { text: 'Burned', cls: 'bg-[#172C69]/70 text-slate-300' }
+                        : { text: 'Wallet', cls: 'bg-[#8050C8]/25 text-[#A58BE0]' }
                 const url = entry.address.startsWith('C')
                   ? explorerContractUrl(entry.address)
                   : explorerAccountUrl(entry.address)
@@ -194,7 +194,7 @@ export function TokenSupplyAuditSection({
                         href={url}
                         target="_blank"
                         rel="noreferrer"
-                        className="truncate text-sky-400 hover:underline"
+                        className="truncate text-[#A58BE0] hover:underline"
                       >
                         {shortAddress(entry.address)} ↗
                       </a>
@@ -223,9 +223,9 @@ export function TokenSupplyAuditSection({
 
   if (activeTab === 'audit') {
     return (
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 shadow-sm space-y-4 text-xs">
+      <div className="liquid-glass-card rounded-2xl p-4 shadow-sm space-y-4 text-xs">
         <div className="grid gap-2.5 sm:grid-cols-2">
-          <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-3">
+          <div className="metric-tile rounded-xl p-3">
             <p className="text-slate-400">Launchpad Registry</p>
             <p className="mt-1 font-semibold text-white">
               {verifiedLaunchpad
@@ -237,14 +237,14 @@ export function TokenSupplyAuditSection({
                 href={explorerAccountUrl(creator)}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-1 inline-block font-mono text-[11px] text-sky-400 hover:underline"
+                className="mt-1 inline-block font-mono text-[11px] text-[#A58BE0] hover:underline"
               >
                 Creator {shortAddress(creator)} ↗
               </a>
             ) : null}
           </div>
 
-          <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-3">
+          <div className="metric-tile rounded-xl p-3">
             <p className="text-slate-400">Mint Ownership</p>
             <p className="mt-1 font-semibold text-white">
               {!ownerSupported
@@ -255,7 +255,7 @@ export function TokenSupplyAuditSection({
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-3">
+          <div className="metric-tile rounded-xl p-3">
             <p className="text-slate-400">Soroswap LP Lock</p>
             <p className="mt-1 font-semibold text-white">
               {lpBurnPending
@@ -278,7 +278,7 @@ export function TokenSupplyAuditSection({
                     lpBurnData.fullyBurned ? 'astro-progress--emerald' : 'astro-progress--gold'
                   }`}
                 />
-                <p className="font-mono text-[10px] text-slate-400">
+                <p className="font-mono tabular-nums text-[10px] text-slate-400">
                   {formatAmount(lpBurnData.burnedLp, XLM_DECIMALS)} /{' '}
                   {formatAmount(lpBurnData.totalSupply, XLM_DECIMALS)} LP @{' '}
                   {lpBurnData.lpProtection === 'locked-7y' ? (
@@ -286,7 +286,7 @@ export function TokenSupplyAuditSection({
                       href={explorerContractUrl(LAUNCHPAD_CONTRACT_ID)}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-sky-400 hover:underline"
+                      className="text-[#A58BE0] hover:underline"
                     >
                       {shortAddress(LAUNCHPAD_CONTRACT_ID)} ↗
                     </a>
@@ -295,26 +295,26 @@ export function TokenSupplyAuditSection({
                       href={explorerAccountUrl(STELLAR_BURN_ADDRESS)}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-sky-400 hover:underline"
+                      className="text-[#A58BE0] hover:underline"
                     >
                       {shortAddress(STELLAR_BURN_ADDRESS)} ↗
                     </a>
                   )}
                 </p>
-                <p className="font-mono text-[10px] text-slate-500">
+                <p className="font-mono text-[10px] text-slate-400">
                   + {SOROSWAP_MINIMUM_LIQUIDITY.toString()} stroops locked permanently in Pair
                 </p>
               </div>
             ) : null}
           </div>
 
-          <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-3">
+          <div className="metric-tile rounded-xl p-3">
             <p className="text-slate-400">Live Supply &amp; Contracts</p>
-            <p className="mt-1 font-mono font-semibold text-white">
+            <p className="mt-1 font-mono tabular-nums font-semibold text-white">
               {formatGroupedAmount(totalSupply, tokenDecimals)} ${tokenSymbol}
             </p>
             {burnedSupplyBase > 0n ? (
-              <p className="mt-0.5 font-mono text-[10px] text-amber-300">
+              <p className="mt-0.5 font-mono tabular-nums text-[10px] text-[#F5C928]">
                 🔥 {formatGroupedAmount(burnedSupplyBase, tokenDecimals)} burned permanently
               </p>
             ) : null}
@@ -323,7 +323,7 @@ export function TokenSupplyAuditSection({
                 href={explorerContractUrl(pairId)}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-1 inline-block font-mono text-[11px] text-sky-400 hover:underline"
+                className="mt-1 inline-block font-mono text-[11px] text-[#A58BE0] hover:underline"
               >
                 Pair {shortAddress(pairId)} ↗
               </a>
@@ -331,19 +331,19 @@ export function TokenSupplyAuditSection({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-3.5 space-y-2.5">
+        <div className="rounded-xl border border-[#A58BE0]/20 bg-[#0B1433]/80 p-3.5 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-semibold text-slate-200">
               📊 Token &amp; XLM Custody Breakdown
             </p>
             {initialSupply ? (
-              <span className="font-mono text-[11px] text-slate-400">
+              <span className="font-mono tabular-nums text-[11px] text-slate-400">
                 Initial Cap: {formatGroupedAmount(initialSupply, tokenDecimals)}
               </span>
             ) : null}
           </div>
 
-          <div className="space-y-1.5 font-mono text-[11px]">
+          <div className="space-y-1.5 font-mono tabular-nums text-[11px]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-slate-400">
                 {isBondingCurve
@@ -361,7 +361,7 @@ export function TokenSupplyAuditSection({
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-slate-400">Holder Wallets (Creator + Buyers)</span>
-              <span className="text-sky-300 font-semibold">
+              <span className="text-[#A58BE0] font-semibold">
                 {formatGroupedAmount(circulatingWalletsBase, tokenDecimals)} ${tokenSymbol} (
                 {walletsSupplyPct.toFixed(2)}%)
               </span>
@@ -389,7 +389,7 @@ export function TokenSupplyAuditSection({
                 href={explorerAccountUrl(DEVELOPER_TREASURY_ADDRESS)}
                 target="_blank"
                 rel="noreferrer"
-                className="font-mono text-sky-400 hover:text-sky-300"
+                className="font-mono text-[#A58BE0] hover:text-white hover:underline"
               >
                 {shortAddress(DEVELOPER_TREASURY_ADDRESS)} ↗
               </a>
@@ -397,7 +397,7 @@ export function TokenSupplyAuditSection({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#A58BE0]/20">
           <span className="text-[11px] text-slate-400">
             Keep Soroban token &amp; registry state alive for 90 days.
           </span>
@@ -405,7 +405,7 @@ export function TokenSupplyAuditSection({
             type="button"
             disabled={extendingTtl}
             onClick={onExtendTtl}
-            className="min-h-[44px] rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-sky-500 hover:text-sky-300 disabled:opacity-50"
+            className="min-h-[44px] rounded-xl border border-[#A58BE0]/25 bg-[#172C69]/55 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-[#A58BE0]/60 hover:text-white disabled:opacity-50"
           >
             {extendingTtl ? 'Extending TTL…' : '⏳ Refresh 90-Day TTL'}
           </button>
@@ -415,24 +415,24 @@ export function TokenSupplyAuditSection({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 shadow-sm space-y-2">
-      <div className="flex items-center justify-between pb-2 border-b border-slate-800/80 text-[11px] font-mono text-slate-400">
+    <div className="liquid-glass-card rounded-2xl p-4 shadow-sm space-y-2">
+      <div className="flex items-center justify-between pb-2 border-b border-[#A58BE0]/20 text-[11px] font-mono text-slate-400">
         <span>Action · Amount</span>
         <span>Trader · Ledger · Tx</span>
       </div>
       {trades.length === 0 ? (
-        <p className="text-xs text-slate-500 text-center py-6">
+        <p className="text-xs text-slate-400 text-center py-6">
           No on-chain swaps recorded yet. Trade to initiate the curve!
         </p>
       ) : (
-        <div className="divide-y divide-slate-800/50 max-h-72 overflow-y-auto">
+        <div className="divide-y divide-[#A58BE0]/15 max-h-72 overflow-y-auto">
           {trades.map((ev) => {
             const isBuy = classifyTokenEvent(ev, tradePairScope) === 'buy'
             const isWhale = ev.amount >= whaleThreshold
             return (
               <div
                 key={ev.id}
-                className="py-2 flex items-center justify-between gap-2 text-xs font-mono"
+                className="py-2 flex items-center justify-between gap-2 text-xs font-mono tabular-nums"
               >
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span
@@ -449,7 +449,7 @@ export function TokenSupplyAuditSection({
                   </span>
                   {isWhale ? (
                     <span
-                      className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300"
+                      className="rounded bg-[#F5C928] px-1.5 py-0.5 text-[10px] font-bold text-[#101D47]"
                       title="Trade ≥ 1% of fair-launch supply"
                     >
                       🐋 Whale
@@ -458,13 +458,13 @@ export function TokenSupplyAuditSection({
                 </div>
                 <div className="flex items-center gap-2 text-slate-400 text-[11px] shrink-0">
                   <span>by {shortAddress((isBuy ? ev.to : ev.from) ?? '')}</span>
-                  <span className="text-slate-500">#{ev.ledger}</span>
+                  <span className="text-slate-400">#{ev.ledger}</span>
                   {ev.txHash ? (
                     <a
                       href={explorerTxUrl(ev.txHash)}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-sky-400 hover:text-sky-300 underline"
+                      className="text-[#A58BE0] hover:text-white underline"
                     >
                       tx ↗
                     </a>

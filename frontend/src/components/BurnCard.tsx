@@ -15,7 +15,7 @@ import { toast } from '../lib/toast'
 import { TxProgress } from './TxProgress'
 
 const inputClass =
-  'mt-1 w-full rounded-lg border border-slate-800 bg-slate-950 px-3.5 py-3 text-base text-slate-100 outline-none focus:border-emerald-500'
+  'mt-1 w-full rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/85 px-3.5 py-3 text-base text-slate-100 outline-none focus:border-[#A58BE0]'
 
 const AMOUNT_PERCENTS = [25, 50, 75, 100] as const
 
@@ -118,7 +118,7 @@ export function BurnCard({ token }: { token: LaunchpadToken }) {
   }
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 sm:p-6">
+    <section className="liquid-glass-card rounded-2xl p-4 sm:p-6">
       <h2 className="text-lg font-semibold">Burn {token.symbol ?? 'token'}</h2>
       <p className="mt-1 text-sm text-slate-400">
         Destroy tokens from your own balance. Reduces total circulating supply permanently.
@@ -149,12 +149,12 @@ export function BurnCard({ token }: { token: LaunchpadToken }) {
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
             <span>
               Balance:{' '}
-              <span className="font-mono text-slate-300">
+              <span className="font-mono tabular-nums text-slate-200">
                 {formatAmount(balance.data, token.decimals)}
               </span>{' '}
               {token.symbol ?? 'token'}
             </span>
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-1.5">
               {AMOUNT_PERCENTS.map((pct) => {
                 const slice = ((balance.data ?? 0n) * BigInt(pct)) / 100n
                 return (
@@ -166,7 +166,7 @@ export function BurnCard({ token }: { token: LaunchpadToken }) {
                       setAmount(formatAmount(slice, token.decimals))
                       setConfirmAmount(null)
                     }}
-                    className="inline-flex min-h-[36px] items-center rounded-md border border-slate-800 bg-slate-950/60 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:border-emerald-500 disabled:opacity-50"
+                    className="inline-flex min-h-[44px] items-center rounded-xl border border-[#A58BE0]/25 bg-[#172C69]/55 px-3.5 py-2 text-xs font-medium text-emerald-300 hover:border-emerald-400/60 disabled:opacity-50"
                   >
                     {pct === 100 ? 'MAX' : `${pct}%`}
                   </button>
@@ -190,7 +190,7 @@ export function BurnCard({ token }: { token: LaunchpadToken }) {
               <button
                 type="submit"
                 disabled={busy || !publicKey}
-                className="min-h-[40px] rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-60"
+                className="min-h-[44px] rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-60"
               >
                 {busy ? 'Burning…' : 'Confirm Permanent Burn'}
               </button>
@@ -198,7 +198,7 @@ export function BurnCard({ token }: { token: LaunchpadToken }) {
                 type="button"
                 disabled={busy}
                 onClick={() => setConfirmAmount(null)}
-                className="min-h-[40px] rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300 hover:text-white"
+                className="min-h-[44px] rounded-xl border border-[#A58BE0]/25 bg-[#172C69]/55 px-3.5 py-2 text-xs text-slate-200 hover:border-[#A58BE0]/50 hover:text-white"
               >
                 Cancel
               </button>

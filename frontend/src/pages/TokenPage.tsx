@@ -527,24 +527,24 @@ export function TokenPage() {
       <div className="space-y-4 animate-pulse">
         <p className="sr-only">Reading token {shortAddress(id)} on testnet…</p>
         {/* Matched Hero Skeleton (exact internal structure for 0 CLS) */}
-        <div className="liquid-glass rounded-2xl p-3.5 sm:p-5 border border-sky-500/20 space-y-3">
+        <div className="liquid-glass rounded-2xl p-3.5 sm:p-5 border border-[#A58BE0]/25 space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="h-12 w-12 shrink-0 rounded-xl bg-slate-800" />
+              <div className="h-12 w-12 shrink-0 rounded-xl bg-[#172C69]/70" />
               <div className="space-y-1.5">
-                <div className="h-7 w-36 rounded bg-slate-800" />
-                <div className="h-4 w-28 rounded bg-slate-800/70" />
+                <div className="h-7 w-36 rounded bg-[#172C69]/70" />
+                <div className="h-4 w-28 rounded bg-[#172C69]/55" />
               </div>
             </div>
             <div className="space-y-1.5 text-right">
-              <div className="h-6 w-24 rounded bg-slate-800 ml-auto" />
-              <div className="h-4 w-16 rounded bg-slate-800/70 ml-auto" />
+              <div className="h-6 w-24 rounded bg-[#172C69]/70 ml-auto" />
+              <div className="h-4 w-16 rounded bg-[#172C69]/55 ml-auto" />
             </div>
           </div>
-          <div className="min-h-[60px] sm:min-h-[28px] w-full rounded-lg bg-slate-800/50" />
-          <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
-            <div className="h-4 w-full rounded bg-slate-800/60" />
-            <div className="h-1.5 w-full rounded-full bg-slate-800/60" />
+          <div className="min-h-[60px] sm:min-h-[44px] w-full rounded-lg bg-[#172C69]/45" />
+          <div className="pt-2 border-t border-[#A58BE0]/20 space-y-1.5">
+            <div className="h-4 w-full rounded bg-[#172C69]/50" />
+            <div className="h-1.5 w-full rounded-full bg-[#172C69]/50" />
           </div>
         </div>
 
@@ -553,19 +553,19 @@ export function TokenPage() {
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="h-[86px] sm:h-[96px] rounded-2xl border border-slate-800/80 bg-slate-900/40 p-3 sm:p-4"
+              className="h-[86px] sm:h-[96px] metric-tile rounded-2xl p-3 sm:p-4"
             >
-              <div className="h-3 w-16 rounded bg-slate-800" />
-              <div className="mt-2 h-5 w-24 rounded bg-slate-800/80" />
-              <div className="mt-1.5 h-3 w-14 rounded bg-slate-800/50" />
+              <div className="h-3 w-16 rounded bg-[#172C69]/70" />
+              <div className="mt-2 h-5 w-24 rounded bg-[#172C69]/60" />
+              <div className="mt-1.5 h-3 w-14 rounded bg-[#172C69]/45" />
             </div>
           ))}
         </div>
 
         {/* Matched Main Arena Skeleton */}
         <div className="grid gap-4 lg:grid-cols-12 items-start">
-          <div className="h-[468px] rounded-2xl border border-slate-800 bg-slate-900/40 lg:col-span-5 order-first lg:order-last" />
-          <div className="h-[340px] rounded-2xl border border-slate-800 bg-slate-900/40 lg:col-span-7" />
+          <div className="h-[468px] liquid-glass-card rounded-2xl lg:col-span-5 order-first lg:order-last" />
+          <div className="h-[340px] liquid-glass-card rounded-2xl lg:col-span-7" />
         </div>
       </div>
     )
@@ -584,13 +584,13 @@ export function TokenPage() {
           <button
             type="button"
             onClick={() => void info.refetch()}
-            className="min-h-[40px] rounded-xl bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-emerald-400"
+            className="astro-cta-primary px-4 py-2 text-sm"
           >
             Retry
           </button>
           <Link
             to="/market"
-            className="inline-flex min-h-[40px] items-center rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:text-white"
+            className="inline-flex min-h-[44px] items-center rounded-xl border border-[#A58BE0]/25 bg-[#172C69]/55 px-4 py-2 text-sm text-slate-200 hover:border-[#A58BE0]/50 hover:text-white"
           >
             Back to Market
           </Link>
@@ -682,7 +682,7 @@ export function TokenPage() {
       (rewardCelebration && rewardCelebration.rewardTokens > 0) ? (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/60 bg-gradient-to-r from-emerald-950/70 via-slate-900/90 to-amber-950/60 p-4 shadow-xl"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F5C928]/55 bg-gradient-to-r from-emerald-950/70 via-[#0B1433]/90 to-[#172C69]/80 p-4 shadow-xl"
         >
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <div className="animate-mascot-wave relative shrink-0 flex items-end">
@@ -691,7 +691,7 @@ export function TokenPage() {
                 alt="Sorobits Pioneer Mascot"
                 width={44}
                 height={44}
-                className="pixel-art h-11 w-11 rounded-xl border border-amber-400/70 bg-slate-950"
+                className="pixel-art h-11 w-11 rounded-xl border border-[#F5C928]/70 bg-[#0B1433]"
               />
               <span aria-hidden="true" className="animate-flag-flutter -ml-2 text-lg">
                 🏁
@@ -713,7 +713,7 @@ export function TokenPage() {
               <button
                 type="button"
                 onClick={() => setShowRewardModal(true)}
-                className="rounded-xl border border-amber-400/60 bg-amber-500/20 px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/30 transition"
+                className="min-h-[44px] rounded-xl border border-[#F5C928]/60 bg-[#F5C928] px-3.5 py-2 text-xs font-bold text-[#101D47] hover:brightness-105 transition"
               >
                 🎉 Replay Reward
               </button>
@@ -721,7 +721,7 @@ export function TokenPage() {
             {!isBondingCurve ? (
               <Link
                 to="/dex"
-                className="rounded-xl bg-emerald-400 px-3.5 py-2 text-xs font-black text-slate-950 hover:bg-emerald-300 transition"
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-emerald-400 px-3.5 py-2 text-xs font-black text-[#0B1433] hover:bg-emerald-300 transition"
               >
                 Explore Soroswap DEX Market →
               </Link>
@@ -734,14 +734,14 @@ export function TokenPage() {
       <div
         className={`liquid-glass rounded-2xl p-3.5 sm:p-5 shadow-xl space-y-3 border ${
           isBondingCurve
-            ? 'border-sky-500/25'
-            : 'border-emerald-500/35 bg-gradient-to-br from-emerald-950/20 via-slate-900/70 to-slate-950/80'
+            ? 'border-[#A58BE0]/25'
+            : 'border-emerald-500/35 bg-gradient-to-br from-emerald-950/20 via-[#172C69]/55 to-[#0B1433]/85'
         }`}
       >
         {/* Top Row: Avatar + Name/Symbol + Spot Price */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="relative h-12 w-12 shrink-0 rounded-xl overflow-hidden bg-slate-950 border border-sky-500/30 shadow-md">
+            <div className="relative h-12 w-12 shrink-0 rounded-xl overflow-hidden bg-[#0B1433] border border-[#A58BE0]/30 shadow-md">
               <TokenArt
                 id={id}
                 symbol={token.symbol}
@@ -755,7 +755,7 @@ export function TokenPage() {
                 <h1 className="truncate text-lg sm:text-2xl font-black text-white tracking-tight">
                   {info.data.name}
                 </h1>
-                <span className="shrink-0 rounded-md bg-sky-500/20 border border-sky-500/30 px-1.5 py-0.5 font-mono text-xs font-bold text-sky-300">
+                <span className="shrink-0 rounded-md bg-[#8050C8]/25 border border-[#A58BE0]/35 px-1.5 py-0.5 font-mono text-xs font-bold text-[#A58BE0]">
                   ${token.symbol}
                 </span>
               </div>
@@ -782,11 +782,11 @@ export function TokenPage() {
           pairId={pool.data?.pairId ?? null}
           isGraduated={!isBondingCurve}
         />
-        <div className="min-h-[60px] sm:min-h-[28px] flex flex-wrap items-center gap-1.5 text-xs">
+        <div className="min-h-[60px] sm:min-h-[44px] flex flex-wrap items-center gap-1.5 text-xs">
           <button
             type="button"
             onClick={() => void copy(id)}
-            className="h-7 shrink-0 font-mono text-slate-300 hover:text-white transition inline-flex items-center gap-1 bg-slate-900/60 px-2 py-0.5 rounded-lg border border-slate-800 text-xs whitespace-nowrap"
+            className="min-h-[44px] shrink-0 font-mono text-slate-200 hover:text-white transition inline-flex items-center gap-1 bg-[#0B1433]/80 px-3 py-1.5 rounded-xl border border-[#A58BE0]/25 text-xs whitespace-nowrap"
             title="Copy full contract address"
           >
             <span>{shortAddress(id)}</span>
@@ -797,10 +797,10 @@ export function TokenPage() {
             type="button"
             aria-pressed={isFav}
             onClick={() => toggleFav(id)}
-            className={`h-7 shrink-0 rounded-lg border px-2 py-0.5 text-xs whitespace-nowrap transition ${
+            className={`min-h-[44px] shrink-0 rounded-xl border px-3 py-1.5 text-xs whitespace-nowrap transition ${
               isFav
-                ? 'border-amber-400/60 bg-amber-500/15 text-amber-300 font-semibold'
-                : 'border-slate-800 bg-slate-900/60 text-slate-400 hover:text-amber-200'
+                ? 'border-[#F5C928]/70 bg-[#F5C928] text-[#101D47] font-bold'
+                : 'border-[#A58BE0]/25 bg-[#0B1433]/80 text-slate-300 hover:text-[#F5C928]'
             }`}
             title={isFav ? 'Remove from watchlist' : 'Add to watchlist'}
           >
@@ -828,7 +828,7 @@ export function TokenPage() {
           </span>
           {isBondingCurve && info.data.verifiedLaunchpad && owner === null ? (
             <span
-              className="shrink-0 rounded-full bg-sky-500/15 border border-sky-500/30 px-2 py-0.5 text-[11px] font-semibold text-sky-300 flex items-center gap-1 whitespace-nowrap"
+              className="shrink-0 astro-pill-cosmic px-2 py-0.5 text-[11px] whitespace-nowrap"
               title="Mint renounced & reserves locked in Launchpad v4.5 Virtual Bonding Curve"
             >
               ⚡ Fair Curve
@@ -842,7 +842,7 @@ export function TokenPage() {
             />
           </span>
           {isOwner ? (
-            <span className="shrink-0 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[11px] font-semibold text-amber-300 whitespace-nowrap">
+            <span className="shrink-0 astro-pill-gold px-2 py-0.5 text-[11px] whitespace-nowrap">
               Creator
             </span>
           ) : null}
@@ -852,7 +852,7 @@ export function TokenPage() {
               href={safeTelegram}
               target="_blank"
               rel="noreferrer"
-              className="shrink-0 text-sky-400 hover:text-sky-300 hover:underline px-1 whitespace-nowrap"
+              className="shrink-0 text-[#A58BE0] hover:text-white hover:underline px-1 whitespace-nowrap"
             >
               TG ↗
             </a>
@@ -872,7 +872,7 @@ export function TokenPage() {
               href={safeWebsite}
               target="_blank"
               rel="noreferrer"
-              className="shrink-0 text-cyan-300 hover:text-cyan-200 hover:underline px-1 whitespace-nowrap"
+              className="shrink-0 text-[#F5C928] hover:underline px-1 whitespace-nowrap"
             >
               Web ↗
             </a>
@@ -880,7 +880,7 @@ export function TokenPage() {
         </div>
 
         {/* Bottom Row: Fixed-height Graduation Bar (absorbs status without mounting extra banner cards) */}
-        <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+        <div className="pt-2 border-t border-[#A58BE0]/20 space-y-1.5">
           <div className="flex items-center justify-between gap-2 text-xs font-mono tabular-nums">
             <span className="truncate font-sans font-medium text-slate-300">
               {grad.graduated
@@ -891,7 +891,7 @@ export function TokenPage() {
             </span>
             <span
               className={`shrink-0 font-bold ${
-                grad.graduated ? 'text-emerald-300' : 'text-amber-300'
+                grad.graduated ? 'text-emerald-300' : 'text-[#F5C928]'
               }`}
             >
               {graduationPercent}% · {grad.currentXlm.toFixed(0)}/{GRADUATION_TARGET_XLM.toLocaleString('en-US')} XLM
@@ -910,7 +910,7 @@ export function TokenPage() {
 
       {/* Market Telemetry Strip (strict tabular-nums + uniform compact tiles) */}
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4 font-mono tabular-nums">
-        <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-3 sm:p-4">
+        <div className="metric-tile rounded-2xl p-3 sm:p-4">
           <p className="text-xs font-medium text-slate-400 font-sans">
             Market Cap
           </p>
@@ -922,7 +922,7 @@ export function TokenPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-3 sm:p-4">
+        <div className="metric-tile rounded-2xl p-3 sm:p-4">
           <p className="text-xs font-medium text-slate-400 font-sans">
             {isBondingCurve ? 'Curve Vault' : 'Liquidity'}
           </p>
@@ -936,11 +936,11 @@ export function TokenPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-3 sm:p-4">
+        <div className="metric-tile rounded-2xl p-3 sm:p-4">
           <p className="text-xs font-medium text-slate-400 font-sans">
             {isBondingCurve ? 'Remaining Supply' : 'Pool Reserve'}
           </p>
-          <p className="mt-1 truncate text-base sm:text-lg font-bold text-sky-300">
+          <p className="mt-1 truncate text-base sm:text-lg font-bold text-[#A58BE0]">
             {isBondingCurve && curve.data
               ? `${formatGroupedAmount(
                   curveVirtualReserves(curve.data.curve_xlm_net, curve.data.tokens_sold)
@@ -960,7 +960,7 @@ export function TokenPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-3 sm:p-4">
+        <div className="metric-tile rounded-2xl p-3 sm:p-4">
           <p className="text-xs font-medium text-slate-400 font-sans">
             Your Balance
           </p>
@@ -1008,7 +1008,7 @@ export function TokenPage() {
 
           {/* Stalled Launch Creator Rescue (shown only to creator after 7 days with 0 external holders) */}
           {isBondingCurve && canRefundStalled && curve.data ? (
-            <div className="rounded-2xl border border-emerald-500/30 bg-slate-900/50 p-4 space-y-2 text-xs">
+            <div className="liquid-glass-card rounded-2xl border-emerald-500/30 p-4 space-y-2 text-xs">
               <p className="font-bold text-emerald-300">
                 🌊 Stalled Launch Refund Available (7d)
               </p>
@@ -1022,7 +1022,7 @@ export function TokenPage() {
                       type="button"
                       disabled={busyFlywheel !== null}
                       onClick={() => void onRefundStalledLaunch()}
-                      className="min-h-[38px] rounded-xl bg-rose-500 px-3 py-2 font-bold text-white hover:bg-rose-400 disabled:opacity-50"
+                      className="min-h-[44px] rounded-xl bg-rose-500 px-3.5 py-2 font-bold text-white hover:bg-rose-400 disabled:opacity-50"
                     >
                       {busyFlywheel === 'refund'
                         ? 'Refunding Vault…'
@@ -1032,7 +1032,7 @@ export function TokenPage() {
                       type="button"
                       disabled={busyFlywheel !== null}
                       onClick={() => setConfirmRefund(false)}
-                      className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 font-semibold text-slate-300 hover:bg-slate-800 disabled:opacity-50"
+                      className="min-h-[44px] rounded-xl border border-[#A58BE0]/25 bg-[#172C69]/55 px-3.5 py-2 font-semibold text-slate-200 hover:border-[#A58BE0]/50 disabled:opacity-50"
                     >
                       Cancel
                     </button>
@@ -1042,7 +1042,7 @@ export function TokenPage() {
                     type="button"
                     disabled={busyFlywheel !== null}
                     onClick={() => void onRefundStalledLaunch()}
-                    className="min-h-[38px] rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 font-bold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-50"
+                    className="min-h-[44px] rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 font-bold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-50"
                   >
                     {busyFlywheel === 'refund'
                       ? 'Refunding Vault…'
@@ -1053,7 +1053,7 @@ export function TokenPage() {
                   type="button"
                   disabled={busyFlywheel !== null}
                   onClick={() => void onClaimCreatorVesting()}
-                  className="min-h-[38px] rounded-xl bg-sky-500 px-3 py-2 font-bold text-slate-950 hover:bg-sky-400 disabled:opacity-50"
+                  className="astro-cta-primary px-3.5 py-2 text-xs"
                 >
                   {busyFlywheel === 'vesting' ? 'Rescuing…' : '⏳ Rescue Seed Tokens'}
                 </button>
@@ -1063,12 +1063,12 @@ export function TokenPage() {
 
           {/* Graduated Token Section: Creator 15d Vesting (0.3%) shown only after graduation */}
           {!isBondingCurve && curve.data?.graduated ? (
-            <div className="rounded-2xl border border-sky-500/30 bg-slate-900/50 p-4 space-y-2 text-xs sm:text-sm">
+            <div className="liquid-glass-card rounded-2xl border-[#A58BE0]/30 p-4 space-y-2 text-xs sm:text-sm">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-bold text-sky-300">
+                <span className="font-bold text-[#A58BE0]">
                   ⏳ Creator 15d Vesting (0.3%)
                 </span>
-                <span className="font-mono text-slate-400">
+                <span className="font-mono tabular-nums text-slate-300">
                   {formatAmount(curve.data.creator_claimed, token.decimals)} /{' '}
                   {formatAmount(curve.data.creator_vesting_total, token.decimals)}
                 </span>
@@ -1083,7 +1083,7 @@ export function TokenPage() {
                   type="button"
                   disabled={busyFlywheel !== null}
                   onClick={() => void onClaimCreatorVesting()}
-                  className="w-full min-h-[40px] rounded-xl bg-sky-500 px-3 py-2 text-xs font-black text-slate-950 hover:bg-sky-400 disabled:opacity-50 transition"
+                  className="w-full min-h-[44px] rounded-xl bg-[#F5C928] px-3 py-2 text-xs font-black text-[#101D47] hover:brightness-105 disabled:opacity-50 transition"
                 >
                   {busyFlywheel === 'vesting'
                     ? 'Claiming Tranche…'
@@ -1099,12 +1099,12 @@ export function TokenPage() {
           {!isBondingCurve &&
           curve.data?.graduated &&
           (pendingJackpot.data ?? 0n) > 0n ? (
-            <div className="rounded-2xl border border-amber-400/40 bg-amber-950/20 p-4 space-y-2 text-xs sm:text-sm">
+            <div className="liquid-glass-card rounded-2xl border-[#F5C928]/45 p-4 space-y-2 text-xs sm:text-sm">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-bold text-amber-300">
+                <span className="font-bold text-[#F5C928]">
                   🏆 Escrowed Checkpoint Jackpot Ready!
                 </span>
-                <span className="font-mono font-semibold text-amber-200">
+                <span className="font-mono tabular-nums font-semibold text-white">
                   +{formatAmount(pendingJackpot.data!, token.decimals)} ${token.symbol}
                 </span>
               </div>
@@ -1115,7 +1115,7 @@ export function TokenPage() {
                 type="button"
                 disabled={busyFlywheel !== null}
                 onClick={() => void onClaimJackpot()}
-                className="w-full min-h-[40px] rounded-xl bg-amber-400 px-3 py-2 text-xs font-black text-slate-950 hover:bg-amber-300 disabled:opacity-50 transition"
+                className="w-full min-h-[44px] rounded-xl bg-[#F5C928] px-3 py-2 text-xs font-black text-[#101D47] hover:brightness-105 disabled:opacity-50 transition"
               >
                 {busyFlywheel === 'jackpot'
                   ? 'Claiming Jackpot…'
@@ -1128,12 +1128,12 @@ export function TokenPage() {
           {!isBondingCurve &&
           curve.data?.graduated &&
           curve.data.buyback_xlm_reserve >= BUYBACK_MIN_DUST_STROOPS ? (
-            <div className="rounded-2xl border border-emerald-500/35 bg-slate-900/50 p-4 space-y-2 text-xs sm:text-sm">
+            <div className="liquid-glass-card rounded-2xl border-emerald-500/35 p-4 space-y-2 text-xs sm:text-sm">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-bold text-emerald-300">
                   🔥 Permissionless Buyback &amp; Burn Keeper
                 </span>
-                <span className="font-mono text-emerald-200">
+                <span className="font-mono tabular-nums text-emerald-200">
                   {formatAmount(curve.data.buyback_xlm_reserve, XLM_DECIMALS)} XLM Vault
                 </span>
               </div>
@@ -1144,7 +1144,7 @@ export function TokenPage() {
                 type="button"
                 disabled={busyFlywheel !== null}
                 onClick={() => void onTriggerBuybackBurn()}
-                className="w-full min-h-[40px] rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-45 transition"
+                className="w-full min-h-[44px] rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-45 transition"
               >
                 {busyFlywheel === 'buyback'
                   ? 'Executing Buyback & Burn…'
@@ -1163,16 +1163,16 @@ export function TokenPage() {
                   pool.data.reserveXlm >=
                     BigInt(MILESTONE_2_PAIR_XLM) * STROOPS_PER_UNIT,
               )}
-              className="rounded-2xl border border-amber-500/35 bg-slate-900/60 p-4 text-xs"
+              className="liquid-glass-card rounded-2xl border-[#F5C928]/35 p-4 text-xs"
             >
-              <summary className="cursor-pointer select-none font-semibold text-amber-300 flex items-center justify-between gap-2">
+              <summary className="cursor-pointer select-none font-semibold text-[#F5C928] flex items-center justify-between gap-2">
                 <span>🛡️ Developer Console · 7Y LP Lock &amp; Milestone</span>
-                <span className="font-mono text-xs text-slate-400">
+                <span className="font-mono text-xs text-slate-300">
                   7Y LP Locked ✓
                 </span>
               </summary>
 
-              <div className="mt-3 pt-3 border-t border-slate-800/80 space-y-2">
+              <div className="mt-3 pt-3 border-t border-[#A58BE0]/20 space-y-2">
                 <p className="text-xs text-slate-300 leading-relaxed">
                   66% curve / 33% Soroswap DEX (LP contract-locked 7 years at graduation) / 0.30% creator / 0.25% graduation jackpot / 0.45% ecosystem.
                 </p>
@@ -1187,7 +1187,7 @@ export function TokenPage() {
                       pool.data.reserveXlm < BigInt(MILESTONE_2_PAIR_XLM) * STROOPS_PER_UNIT
                     }
                     onClick={() => void onTriggerMilestoneBurn()}
-                    className="w-full min-h-[40px] rounded-xl bg-amber-500 px-3 py-2 text-xs font-black text-slate-950 hover:bg-amber-400 disabled:opacity-45 transition"
+                    className="w-full min-h-[44px] rounded-xl bg-[#F5C928] px-3 py-2 text-xs font-black text-[#101D47] hover:brightness-105 disabled:opacity-45 transition"
                   >
                     {busyFlywheel === 'milestone'
                       ? 'Burning Milestone 2…'
@@ -1206,22 +1206,22 @@ export function TokenPage() {
             <div
               role="tablist"
               aria-label="Token detail sections"
-              className="flex flex-wrap items-center gap-2 border-b border-slate-800/80 pb-2"
+              className="flex flex-wrap items-center gap-2 border-b border-[#A58BE0]/20 pb-2"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={activeTab === 'thread'}
                 onClick={() => setActiveTab('thread')}
-                className={`rounded-xl px-3.5 py-2 min-h-[38px] text-xs font-bold transition flex items-center gap-1.5 ${
+                className={`rounded-xl px-3.5 py-2 min-h-[44px] text-xs font-bold transition flex items-center gap-1.5 ${
                   activeTab === 'thread'
-                    ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30 shadow-sm'
+                    ? 'bg-[#8050C8]/25 text-white border border-[#A58BE0]/40 shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
                 <span>💬 Thread</span>
                 {shouts.data && shouts.data.length > 0 ? (
-                  <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-mono text-amber-300">
+                  <span className="rounded-full bg-[#F5C928] px-1.5 py-0.5 text-[10px] font-mono font-bold text-[#101D47]">
                     {shouts.data.length}
                   </span>
                 ) : null}
@@ -1231,14 +1231,14 @@ export function TokenPage() {
                 role="tab"
                 aria-selected={activeTab === 'trades'}
                 onClick={() => setActiveTab('trades')}
-                className={`rounded-xl px-3.5 py-2 min-h-[38px] text-xs font-bold transition flex items-center gap-1.5 ${
+                className={`rounded-xl px-3.5 py-2 min-h-[44px] text-xs font-bold transition flex items-center gap-1.5 ${
                   activeTab === 'trades'
-                    ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30 shadow-sm'
+                    ? 'bg-[#8050C8]/25 text-white border border-[#A58BE0]/40 shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
                 <span>⚡ Live Trades</span>
-                <span className="rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-300">
+                <span className="rounded-full bg-[#172C69]/80 px-1.5 py-0.5 text-[10px] font-mono text-slate-200">
                   {trades.length}
                 </span>
               </button>
@@ -1247,9 +1247,9 @@ export function TokenPage() {
                 role="tab"
                 aria-selected={activeTab === 'holders'}
                 onClick={() => setActiveTab('holders')}
-                className={`rounded-xl px-3.5 py-2 min-h-[38px] text-xs font-bold transition flex items-center gap-1.5 ${
+                className={`rounded-xl px-3.5 py-2 min-h-[44px] text-xs font-bold transition flex items-center gap-1.5 ${
                   activeTab === 'holders'
-                    ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30 shadow-sm'
+                    ? 'bg-[#8050C8]/25 text-white border border-[#A58BE0]/40 shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -1259,7 +1259,7 @@ export function TokenPage() {
                     holderAnalysis.riskLevel === 'low'
                       ? 'bg-emerald-400'
                       : holderAnalysis.riskLevel === 'medium'
-                        ? 'bg-amber-400'
+                        ? 'bg-[#F5C928]'
                         : 'bg-rose-400'
                   }`}
                 />
@@ -1269,7 +1269,7 @@ export function TokenPage() {
                 role="tab"
                 aria-selected={activeTab === 'audit'}
                 onClick={() => setActiveTab('audit')}
-                className={`rounded-xl px-3.5 py-2 min-h-[38px] text-xs font-bold transition flex items-center gap-1.5 ${
+                className={`rounded-xl px-3.5 py-2 min-h-[44px] text-xs font-bold transition flex items-center gap-1.5 ${
                   activeTab === 'audit'
                     ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shadow-sm'
                     : 'text-slate-400 hover:text-white'
@@ -1338,7 +1338,7 @@ export function TokenPage() {
                 </span>
                 <Link
                   to="/dex"
-                  className="font-semibold text-sky-300 hover:underline"
+                  className="font-semibold text-[#A58BE0] hover:text-white hover:underline"
                 >
                   Open DEX Market →
                 </Link>
@@ -1346,17 +1346,17 @@ export function TokenPage() {
               <div
                 role="tablist"
                 aria-label="Graduated Soroswap DEX tools"
-                className="grid grid-cols-3 gap-1.5 rounded-2xl border border-emerald-500/30 bg-slate-900/75 p-1.5"
+                className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#A58BE0]/25 bg-[#0B1433]/80 p-1.5"
               >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={dexPanelTab === 'swap'}
                   onClick={() => setDexPanelTab('swap')}
-                  className={`min-h-[40px] rounded-xl px-2.5 py-2 text-xs font-bold transition ${
+                  className={`min-h-[44px] rounded-xl px-2.5 py-2 text-xs font-bold transition ${
                     dexPanelTab === 'swap'
-                      ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                      : 'text-slate-300 hover:bg-slate-800/70'
+                      ? 'bg-emerald-500 text-[#0B1433] shadow-sm'
+                      : 'text-slate-300 hover:bg-[#172C69]/55'
                   }`}
                 >
                   ⚡ Swap DEX
@@ -1366,10 +1366,10 @@ export function TokenPage() {
                   role="tab"
                   aria-selected={dexPanelTab === 'liquidity'}
                   onClick={() => setDexPanelTab('liquidity')}
-                  className={`min-h-[40px] rounded-xl px-2.5 py-2 text-xs font-bold transition ${
+                  className={`min-h-[44px] rounded-xl px-2.5 py-2 text-xs font-bold transition ${
                     dexPanelTab === 'liquidity'
-                      ? 'bg-sky-500 text-slate-950 shadow-sm'
-                      : 'text-slate-300 hover:bg-slate-800/70'
+                      ? 'bg-[#8050C8] text-white shadow-sm'
+                      : 'text-slate-300 hover:bg-[#172C69]/55'
                   }`}
                 >
                   💧 Pool &amp; LP
@@ -1379,10 +1379,10 @@ export function TokenPage() {
                   role="tab"
                   aria-selected={dexPanelTab === 'tools'}
                   onClick={() => setDexPanelTab('tools')}
-                  className={`min-h-[40px] rounded-xl px-2.5 py-2 text-xs font-bold transition ${
+                  className={`min-h-[44px] rounded-xl px-2.5 py-2 text-xs font-bold transition ${
                     dexPanelTab === 'tools'
-                      ? 'bg-amber-500 text-slate-950 shadow-sm'
-                      : 'text-slate-300 hover:bg-slate-800/70'
+                      ? 'bg-[#F5C928] text-[#101D47] shadow-sm'
+                      : 'text-slate-300 hover:bg-[#172C69]/55'
                   }`}
                 >
                   🔥 Send &amp; Burn
@@ -1400,7 +1400,7 @@ export function TokenPage() {
               ) : dexPanelTab === 'liquidity' ? (
                 <div className="space-y-3">
                   <LiquidityPosition token={token} />
-                  <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 space-y-3">
+                  <div className="liquid-glass-card rounded-2xl p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-emerald-300">
                         💧 Add Soroswap Pool Liquidity
@@ -1433,8 +1433,8 @@ export function TokenPage() {
                 }}
                 onOpenLiquidityTools={() => setOpenAdvanced(true)}
               />
-              <div className="rounded-2xl border border-sky-500/25 bg-slate-900/60 px-3.5 py-3 text-xs text-slate-300 leading-relaxed space-y-1">
-                <p className="font-bold text-sky-300">
+              <div className="liquid-glass-card rounded-2xl border-[#A58BE0]/25 px-3.5 py-3 text-xs text-slate-300 leading-relaxed space-y-1">
+                <p className="font-bold text-[#A58BE0]">
                   🔒 Closed Launchpad System · Goal: 1,000 XLM (≈ ${formatUsdPrice(1_000 * xlmUsd)} USDC)
                 </p>
                 <p>
@@ -1445,19 +1445,19 @@ export function TokenPage() {
                 id="advanced-tools"
                 open={openAdvanced}
                 onToggle={(e) => setOpenAdvanced(e.currentTarget.open)}
-                className="group rounded-2xl border border-slate-800/80 bg-slate-950/40 p-3.5 transition-all"
+                className="group rounded-2xl border border-[#A58BE0]/20 bg-[#0B1433]/65 p-3.5 transition-all"
               >
-                <summary className="flex cursor-pointer select-none items-center justify-between text-xs font-bold text-slate-400 hover:text-white">
+                <summary className="flex min-h-[44px] cursor-pointer select-none items-center justify-between text-xs font-bold text-slate-300 hover:text-white">
                   <span className="flex items-center gap-1.5">
                     <span>🔥</span> Burn Tokens
                   </span>
-                  <span className="text-[10px] text-slate-500 transition-transform group-open:rotate-180">
+                  <span className="text-[10px] text-[#A58BE0] transition-transform group-open:rotate-180">
                     ▼
                   </span>
                 </summary>
 
-                <div className="mt-4 space-y-4 border-t border-slate-800/80 pt-4">
-                  <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 p-3 text-xs text-amber-200 leading-relaxed">
+                <div className="mt-4 space-y-4 border-t border-[#A58BE0]/20 pt-4">
+                  <div className="rounded-xl border border-[#F5C928]/35 bg-[#172C69]/55 p-3 text-xs text-[#F5C928] leading-relaxed">
                     🔒 <strong>Closed Curve Mode:</strong> P2P transfers and Soroswap LP pools unlock automatically upon graduation at{' '}
                     <span className="font-mono font-semibold">1,000 XLM</span>.
                   </div>
@@ -1471,7 +1471,7 @@ export function TokenPage() {
           )}
 
           {owner ? (
-            <div className="text-[11px] font-mono text-slate-500 px-1">
+            <div className="text-[11px] font-mono text-slate-400 px-1">
               Owner:{' '}
               <a
                 href={
@@ -1481,7 +1481,7 @@ export function TokenPage() {
                 }
                 target="_blank"
                 rel="noreferrer"
-                className="underline text-slate-400"
+                className="underline text-[#A58BE0] hover:text-white"
               >
                 {shortAddress(owner)}
               </a>

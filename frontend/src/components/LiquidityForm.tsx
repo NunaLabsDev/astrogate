@@ -24,7 +24,7 @@ import { toast } from '../lib/toast'
 import { TxProgress } from './TxProgress'
 
 const inputClass =
-  'w-full rounded-lg border border-slate-800 bg-slate-950 px-3.5 py-3 text-base text-slate-100 outline-none focus:border-emerald-500'
+  'w-full rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/85 px-3.5 py-3 text-base text-slate-100 outline-none focus:border-[#A58BE0]'
 
 const AMOUNT_PERCENTS = [25, 50, 75, 100] as const
 
@@ -214,7 +214,7 @@ export function LiquidityForm({
   }
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 sm:p-6">
+    <section className="liquid-glass-card rounded-2xl p-4 sm:p-6">
       <h2 className="text-lg font-semibold">
         Add Liquidity · {shortAddress(token.id)}
       </h2>
@@ -226,24 +226,24 @@ export function LiquidityForm({
       </p>
 
       {hasExistingPool && pool.data ? (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2 text-xs text-slate-400">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#A58BE0]/20 bg-[#0B1433]/80 px-3 py-2 text-xs text-slate-300 tabular-nums">
           <span>
             Active Pool:{' '}
-            <span className="font-mono text-slate-300">
+            <span className="font-mono text-slate-200">
               {formatAmount(pool.data.reserveToken, token.decimals)}{' '}
               {token.symbol ?? 'TOKEN'}
             </span>{' '}
             ·{' '}
-            <span className="font-mono text-slate-300">
+            <span className="font-mono text-slate-200">
               {formatAmount(pool.data.reserveXlm, XLM_DECIMALS)} XLM
             </span>
           </span>
-          <label className="inline-flex cursor-pointer items-center gap-1.5 text-emerald-300">
+          <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-emerald-300">
             <input
               type="checkbox"
               checked={syncRatio}
               onChange={(e) => setSyncRatio(e.target.checked)}
-              className="rounded border-slate-700 bg-slate-900 text-emerald-500"
+              className="rounded border-[#A58BE0]/40 bg-[#0B1433] text-emerald-500"
             />
             <span>Maintain pool ratio</span>
           </label>
@@ -273,11 +273,11 @@ export function LiquidityForm({
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
               <span>
                 Balance:{' '}
-                <span className="font-mono text-slate-300">
+                <span className="font-mono tabular-nums text-slate-200">
                   {formatAmount(balance.data, token.decimals)}
                 </span>
               </span>
-              <div className="flex flex-wrap gap-1">
+              <div className="flex flex-wrap gap-1.5">
                 {AMOUNT_PERCENTS.map((pct) => {
                   const slice = ((balance.data ?? 0n) * BigInt(pct)) / 100n
                   return (
@@ -288,7 +288,7 @@ export function LiquidityForm({
                       onClick={() =>
                         updateTokenAmount(formatAmount(slice, token.decimals))
                       }
-                      className="inline-flex min-h-[36px] items-center rounded-md border border-slate-800 bg-slate-950/60 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:border-emerald-500 disabled:opacity-50"
+                      className="inline-flex min-h-[44px] items-center rounded-xl border border-[#A58BE0]/25 bg-[#172C69]/55 px-3 py-2 text-xs font-medium text-emerald-300 hover:border-emerald-400/60 disabled:opacity-50"
                     >
                       {pct === 100 ? 'MAX' : `${pct}%`}
                     </button>
@@ -315,11 +315,11 @@ export function LiquidityForm({
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
               <span>
                 Your XLM:{' '}
-                <span className="font-mono text-slate-300">
+                <span className="font-mono tabular-nums text-slate-200">
                   {formatAmount(xlmBase, XLM_DECIMALS)}
                 </span>
               </span>
-              <div className="flex flex-wrap gap-1">
+              <div className="flex flex-wrap gap-1.5">
                 {AMOUNT_PERCENTS.map((pct) => {
                   const slice =
                     maxXlm !== undefined ? (maxXlm * BigInt(pct)) / 100n : 0n
@@ -331,7 +331,7 @@ export function LiquidityForm({
                       onClick={() =>
                         updateXlmAmount(formatAmount(slice, XLM_DECIMALS))
                       }
-                      className="inline-flex min-h-[36px] items-center rounded-md border border-slate-800 bg-slate-950/60 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:border-emerald-500 disabled:opacity-50"
+                      className="inline-flex min-h-[44px] items-center rounded-xl border border-[#A58BE0]/25 bg-[#172C69]/55 px-3 py-2 text-xs font-medium text-emerald-300 hover:border-emerald-400/60 disabled:opacity-50"
                     >
                       {pct === 100 ? 'MAX' : `${pct}%`}
                     </button>
@@ -346,7 +346,7 @@ export function LiquidityForm({
           <button
             type="submit"
             disabled={busy || !publicKey}
-            className="w-full rounded-lg bg-emerald-500 px-6 py-3 text-base font-medium text-slate-950 hover:bg-emerald-400 disabled:opacity-60 sm:w-auto"
+            className="astro-cta-primary w-full px-6 py-3 text-base sm:w-auto"
           >
             {busy ? 'Adding liquidity…' : 'Create Pair + Deposit Liquidity'}
           </button>

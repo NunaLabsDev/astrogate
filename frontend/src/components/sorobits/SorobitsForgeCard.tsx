@@ -26,13 +26,13 @@ export function SorobitsForgeCard({
   return (
     <div
       id="astral-forge"
-      className="rounded-xl border border-amber-500/35 bg-amber-950/15 p-4 space-y-3"
+      className="rounded-2xl border border-[#F5C928]/35 bg-[#F5C928]/10 p-4 space-y-3"
     >
       <div>
-        <p className="text-sm font-bold text-amber-200">
+        <p className="text-sm font-bold text-[#F5C928]">
           ⚒️ Astral Forge (2 → 1 Ascended Gen+1)
         </p>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-[#A58BE0]/85">
           Combine any 2 tradeable Sorobits to forge 1 higher-generation pilot (+500 bonus XP, +1 Shield Tier, and 1 freed Capsule slot).
         </p>
       </div>
@@ -45,7 +45,7 @@ export function SorobitsForgeCard({
             onChangeSelection([e.target.value, forgeSelection[1]])
             onClearConfirm()
           }}
-          className="min-h-[44px] min-w-[160px] flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 disabled:opacity-50"
+          className="min-h-[44px] min-w-[160px] flex-1 rounded-xl border border-[#A58BE0]/30 bg-[#0B1433]/90 px-3 py-2 font-mono text-base sm:text-xs text-[#F8FAFF] disabled:opacity-50"
         >
           {tradeableOwned.map((t) => (
             <option
@@ -57,7 +57,7 @@ export function SorobitsForgeCard({
             </option>
           ))}
         </select>
-        <span className="font-mono text-xs font-bold text-amber-300">+</span>
+        <span className="font-mono text-xs font-bold text-[#F5C928]">+</span>
         <select
           aria-label="Second Sorobit to burn"
           disabled={anyBusy}
@@ -66,7 +66,7 @@ export function SorobitsForgeCard({
             onChangeSelection([forgeSelection[0], e.target.value])
             onClearConfirm()
           }}
-          className="min-h-[44px] min-w-[160px] flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 disabled:opacity-50"
+          className="min-h-[44px] min-w-[160px] flex-1 rounded-xl border border-[#A58BE0]/30 bg-[#0B1433]/90 px-3 py-2 font-mono text-base sm:text-xs text-[#F8FAFF] disabled:opacity-50"
         >
           {tradeableOwned.map((t) => (
             <option
@@ -96,7 +96,7 @@ export function SorobitsForgeCard({
               type="button"
               disabled={anyBusy}
               onClick={onClearConfirm}
-              className="min-h-[44px] rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800 disabled:opacity-50 transition"
+              className="min-h-[44px] rounded-xl border border-[#A58BE0]/30 bg-[#172C69]/55 px-3 py-2 text-xs font-semibold text-[#F8FAFF] hover:bg-[#172C69]/80 disabled:opacity-50 transition"
             >
               Cancel
             </button>
@@ -111,7 +111,7 @@ export function SorobitsForgeCard({
               resolvedForgeIds[0] === resolvedForgeIds[1]
             }
             onClick={onForgeAscend}
-            className="min-h-[44px] rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 disabled:opacity-50 transition"
+            className="min-h-[44px] rounded-xl bg-[#F5C928] px-4 py-2 text-xs font-extrabold text-[#101D47] hover:brightness-105 disabled:opacity-50 transition"
           >
             {forging ? 'Forging…' : '🔥 Burn 2 & Forge Gen+1'}
           </button>
