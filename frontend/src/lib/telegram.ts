@@ -376,8 +376,8 @@ export function initTelegramMiniApp(): {
     tg.disableVerticalSwipes?.()
     tg.requestSafeArea?.()
     tg.requestContentSafeArea?.()
-    tg.setHeaderColor?.('#030712')
-    tg.setBackgroundColor?.('#030712')
+    tg.setHeaderColor?.('#0B1433')
+    tg.setBackgroundColor?.('#0B1433')
   } catch {
     // Older Telegram clients ignore unsupported styling calls
   }

@@ -52,17 +52,17 @@ const API_ENDPOINTS = [
   {
     method: 'GET',
     path: '/api/v1/wallet/resolve?q=@username',
-    desc: 'Resolves a Telegram @username, numeric user ID, or Stellar G... address to its linked primary wallet.',
+    desc: 'Resolves public @username handles via AstroID; numeric IDs and reverse address lookups require verified self-auth.',
   },
   {
     method: 'POST',
-    path: '/api/v1/wallet/link',
-    desc: 'Binds a Telegram @username / initData to self-custodial Stellar wallet(s) via Ed25519 signature.',
+    path: '/api/v1/wallet/connect/requests',
+    desc: 'Proxies AstroConnect v1 signing requests to AstroWallet with server-pinned AstroGate app identity and X-Astro-Network.',
   },
   {
     method: 'GET',
-    path: '/api/v1/wallet/vault',
-    desc: 'Returns the authenticated Telegram user AES-GCM encrypted AGVAULT1 bundle and link metadata.',
+    path: '/api/v1/wallet/connect/requests/{id}',
+    desc: 'Polls AstroConnect v1 signing request status using X-Connect-Token.',
   },
   {
     method: 'GET',

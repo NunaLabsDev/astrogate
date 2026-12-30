@@ -111,7 +111,13 @@ export function LiquidityForm({
       setError('Connect your wallet or activate demo mode to add liquidity.')
       return
     }
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: `Add liquidity (${amountToken} $${token.symbol ?? 'TOKEN'} + ${amountXlm} XLM) to Soroswap`,
+      subAction: 'soroswap_add_liquidity',
+      fromAsset: 'XLM',
+      toAsset: token.symbol ?? 'TOKEN',
+      returnStartAppParam: token.id,
+    })
     if (!signer) {
       setError(UNSUPPORTED_SIGNER_MESSAGE)
       return

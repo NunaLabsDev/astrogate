@@ -25,8 +25,11 @@ function timeoutSignal(ms = 5_000): AbortSignal | undefined {
 }
 
 /**
- * Resolves either a direct Stellar `G...` address or a `@username` handle via
- * AstroWallet `AstroID` directory (primary) with AstroGate Worker fallback (`/api/v1/wallet/resolve`).
+ * Resolves either a direct Stellar `G...` address or a `@username` handle.
+ * Calls same-origin AstroGate Worker (`/api/v1/wallet/resolve`) FIRST so strict CSP
+ * and `X-Astro-Network` routing are preserved (Worker prioritizes `env.ASTROWALLET`).
+ * Only falls back to direct `resolveAstroWalletIdentity` if `VITE_ASTROWALLET_API_BASE_URL`
+ * is explicitly configured and no `options.baseUrl` override was provided.
  */
 export async function resolveUsernameOrAddress(
   input: string,
@@ -46,13 +49,6 @@ export async function resolveUsernameOrAddress(
 
   const fetchImpl = options?.fetchFn ?? globalThis.fetch
   if (typeof fetchImpl !== 'function') return null
-
-  const astroIdMatch = await resolveAstroWalletIdentity(cleanUsername, {
-    fetchFn: fetchImpl,
-  })
-  if (astroIdMatch) {
-    return astroIdMatch
-  }
 
   const queryPath = `/api/v1/wallet/resolve?q=${encodeURIComponent(cleanUsername)}`
   for (const endpoint of directoryEndpoints(queryPath, options?.baseUrl)) {
@@ -82,7 +78,20 @@ export async function resolveUsernameOrAddress(
         }
       }
     } catch {
-      // Try fallback endpoint
+      // Fall through to optional explicit override below
+    }
+  }
+
+  const explicitAstroWalletUrl = (
+    import.meta.env as Record<string, string | undefined> | undefined
+  )?.VITE_ASTROWALLET_API_BASE_URL?.trim()
+  if (!options?.baseUrl && explicitAstroWalletUrl) {
+    const astroIdMatch = await resolveAstroWalletIdentity(cleanUsername, {
+      baseUrl: explicitAstroWalletUrl,
+      fetchFn: fetchImpl,
+    })
+    if (astroIdMatch) {
+      return astroIdMatch
     }
   }
 

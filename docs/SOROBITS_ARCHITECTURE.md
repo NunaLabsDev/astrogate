@@ -94,7 +94,7 @@ Al invocar `token_uri(token_id)` o `raw_bitmap(token_id)`:
 3. **Soulbound selectivo vs. Tradeable:** Insignias de rango puro pueden marcarse intransferibles (`soulbound = true`) para preservar mérito anti-sybil, mientras coleccionables y piezas forjadas mantienen transferibilidad + `NonFungibleRoyalties`.
 4. **Memoria on-chain en cada token:** Telemetría acotada (`born_ledger`, `rank_tier`, `activity_score`) que añade historia verificable y actualiza el marco/aura epigenética sin tocar la identidad base del personaje.
 5. **Utilidad composable Zero-Trust:**
-   - Telegram (`@AstroGateCommunity` / `@AstroGateSorobanBot`): roles, prioridad en feed, multiplicador de sprints (`computePilotPerks`) y acceso VIP verificado contra RPC.
+   - Telegram (`@AstroNunaCommunity` / `@AstroGateSorobanBot`): roles, prioridad en feed, multiplicador de sprints (`computePilotPerks`) y acceso VIP verificado contra RPC.
    - Launchpad ([contract.rs](../contracts/launchpad/src/contract.rs)): futuros descuentos o acceso prioritario leyendo `owner_of` / balance directamente on-chain.
 
 ### 5.2 Controles técnicos obligatorios en implementación

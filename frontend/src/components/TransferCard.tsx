@@ -100,7 +100,12 @@ export function TransferCard({ token }: { token: LaunchpadToken }) {
       setError('Connect your wallet or activate demo mode to transfer tokens.')
       return
     }
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: `Transfer ${amount} $${token.symbol ?? 'TOKEN'} to ${to.trim()}`,
+      subAction: 'token_transfer',
+      fromAsset: token.symbol ?? 'TOKEN',
+      returnStartAppParam: token.id,
+    })
     if (!signer) {
       setError(UNSUPPORTED_SIGNER_MESSAGE)
       return

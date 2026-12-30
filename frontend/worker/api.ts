@@ -6,22 +6,20 @@ import {
   listMarketTokensApi,
   quoteTokenSwapApi,
 } from './protocol'
-import { fetchUserQuestStatus } from './rpc'
+import { fetchUserQuestStatus, resolveWorkerNetwork } from './rpc'
 import { parseTelegramInitDataUser, verifyTelegramInitData } from './telegram-auth'
 import type { Env } from './types'
 import { isAccountAddr } from './views'
 import {
-  getVerifiedWalletVault,
-  linkWalletIdentity,
   normalizeTelegramUsername,
   resolveWalletIdentity,
-  WalletLinkError,
 } from './wallet'
 
 const MAX_LOGO_BYTES = 32_768
+const MAX_JSON_BODY_BYTES = 131_072
 const MAX_MEMORY_LOGOS = 64
 const LOGO_RATE_LIMIT_PER_MIN = 10
-const WALLET_LINK_RATE_LIMIT_PER_MIN = 15
+const WALLET_RESOLVE_RATE_LIMIT_PER_MIN = 60
 const RATE_LIMIT_WINDOW_MS = 60_000
 const MAX_RATE_LIMIT_KEYS = 2_048
 const logoMemoryStore = new Map<string, { bytes: Uint8Array; contentType: string }>()
@@ -44,7 +42,11 @@ const PUBLIC_API_HEADERS: Record<string, string> = {
 function walletCorsHeaders(request: Request, env: Env): Record<string, string> {
   const url = new URL(request.url)
   const origin = request.headers.get('Origin')
-  const allowedOrigins = new Set<string>(['https://astrogate.pages.dev', url.origin])
+  const allowedOrigins = new Set<string>([
+    'https://astrogate.pages.dev',
+    'https://gate.astronuna.com',
+    url.origin,
+  ])
   if (env.APP_BASE_URL && env.APP_BASE_URL.startsWith('https://')) {
     allowedOrigins.add(env.APP_BASE_URL.replace(/\/+$/, ''))
   }
@@ -68,6 +70,14 @@ function walletCorsHeaders(request: Request, env: Env): Record<string, string> {
   }
 }
 
+function makeRequestId(): string {
+  try {
+    return crypto.randomUUID()
+  } catch {
+    return `req-${Date.now().toString(36)}`
+  }
+}
+
 function isIpRateLimited(bucket: string, request: Request, limit: number): boolean {
   const ip = request.headers.get('CF-Connecting-IP')?.trim() || 'unknown'
   const key = `${bucket}:${ip}`
@@ -88,20 +98,24 @@ function isIpRateLimited(bucket: string, request: Request, limit: number): boole
 }
 
 function jsonOk(data: unknown, status = 200, extraHeaders?: Record<string, string>): Response {
+  const reqId = makeRequestId()
   return Response.json(data, {
     status,
-    headers: extraHeaders ? { ...PUBLIC_API_HEADERS, ...extraHeaders } : PUBLIC_API_HEADERS,
+    headers: extraHeaders
+      ? { ...PUBLIC_API_HEADERS, 'X-Request-Id': reqId, ...extraHeaders }
+      : { ...PUBLIC_API_HEADERS, 'X-Request-Id': reqId },
   })
 }
 
 function jsonError(message: string, status = 400, extraHeaders?: Record<string, string>): Response {
+  const reqId = makeRequestId()
   return Response.json(
     { ok: false, error: message },
     {
       status,
       headers: extraHeaders
-        ? { ...PUBLIC_API_HEADERS, 'Cache-Control': 'no-store', ...extraHeaders }
-        : { ...PUBLIC_API_HEADERS, 'Cache-Control': 'no-store' },
+        ? { ...PUBLIC_API_HEADERS, 'Cache-Control': 'no-store', 'X-Request-Id': reqId, ...extraHeaders }
+        : { ...PUBLIC_API_HEADERS, 'Cache-Control': 'no-store', 'X-Request-Id': reqId },
     },
   )
 }
@@ -259,23 +273,36 @@ export function buildOpenApiSpec(origin: string) {
           responses: { '200': { description: 'Binary image bytes' }, '404': { description: 'Logo not found' } },
         },
       },
-      '/api/v1/wallet/link': {
-        post: {
-          summary: 'Bind a Telegram @username / user ID to self-custodial Stellar wallet(s) via Ed25519 signature',
-          responses: { '200': { description: 'Verified wallet directory link' }, '401': { description: 'Invalid initData or Ed25519 signature' } },
-        },
-      },
       '/api/v1/wallet/resolve': {
         get: {
-          summary: 'Resolve a Telegram @username, user ID, or Stellar address to its linked primary address',
+          summary: 'Resolve a public @username handle, or authenticated self-lookup by Telegram user ID / Stellar address via AstroID',
           parameters: [{ name: 'q', in: 'query', required: true, schema: { type: 'string' } }],
-          responses: { '200': { description: 'Linked wallet directory entry' }, '404': { description: 'Wallet link not found' } },
+          responses: {
+            '200': { description: 'Public handle mapping or verified self AstroID profile' },
+            '401': { description: 'Invalid X-Telegram-Init-Data' },
+            '403': { description: 'Reverse or numeric ID lookup requires verified self-auth' },
+            '404': { description: 'Wallet link not found' },
+          },
         },
       },
-      '/api/v1/wallet/vault': {
+      '/api/v1/wallet/connect/requests': {
+        post: {
+          summary: 'Proxy AstroConnect v1 signing requests to AstroWallet with server-pinned app identity',
+          responses: {
+            '201': { description: 'Created AstroConnect request handle' },
+            '401': { description: 'Invalid or missing Telegram initData' },
+            '413': { description: 'Payload exceeds 128 KB limit' },
+          },
+        },
+      },
+      '/api/v1/wallet/connect/requests/{id}': {
         get: {
-          summary: 'Fetch synced AES-GCM encrypted wallet vault for the authenticated Telegram Mini App user',
-          responses: { '200': { description: 'Encrypted AGVAULT1 bundle and link metadata' }, '401': { description: 'Valid X-Telegram-Init-Data required' } },
+          summary: 'Poll AstroConnect v1 signing request status using X-Connect-Token',
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: {
+            '200': { description: 'Request status' },
+            '401': { description: 'Missing X-Connect-Token' },
+          },
         },
       },
     },
@@ -296,6 +323,7 @@ export async function handlePublicApiRequest(
   const isRestrictedWalletRoute =
     path === '/api/v1/wallet/link' ||
     path === '/api/v1/wallet/vault' ||
+    path === '/api/v1/wallet/resolve' ||
     path === '/api/v1/wallet/connect/requests' ||
     path.startsWith('/api/v1/wallet/connect/requests/')
 
@@ -306,123 +334,18 @@ export async function handlePublicApiRequest(
     })
   }
 
-  if (path === '/api/v1/wallet/link' && request.method === 'POST') {
+  // Legacy local custody endpoints retired: custody lives exclusively in AstroWallet (@AstroNunaWalletBot).
+  if (path === '/api/v1/wallet/link' || path === '/api/v1/wallet/vault') {
     const walletCors = walletCorsHeaders(request, env)
-    if (isIpRateLimited('wallet-link', request, WALLET_LINK_RATE_LIMIT_PER_MIN)) {
-      return jsonError('Too many wallet link requests. Try again in a minute.', 429, {
-        ...walletCors,
-        'Retry-After': '60',
-      })
-    }
-    try {
-      const initData = request.headers.get('X-Telegram-Init-Data')?.trim()
-      let verifiedTelegram = false
-      let authTgUserId: number | null = null
-      let authTgUsername: string | null = null
-
-      if (initData) {
-        if (!env.TELEGRAM_BOT_TOKEN) {
-          return jsonOk(
-            { ok: false, error: 'Telegram bot verification is not configured on this worker.' },
-            503,
-            walletCors,
-          )
-        }
-        const validInit = await verifyTelegramInitData(
-          initData,
-          env.TELEGRAM_BOT_TOKEN,
-          300,
-        )
-        if (!validInit) {
-          return jsonOk(
-            { ok: false, error: 'Invalid or expired Telegram initData.' },
-            401,
-            walletCors,
-          )
-        }
-        const tgUser = parseTelegramInitDataUser(initData)
-        if (!tgUser) {
-          return jsonOk(
-            { ok: false, error: 'Missing Telegram user payload in initData.' },
-            401,
-            walletCors,
-          )
-        }
-        authTgUserId = tgUser.id
-        authTgUsername = tgUser.username
-          ? normalizeTelegramUsername(tgUser.username)
-          : null
-        verifiedTelegram = true
-      }
-
-      const body = (await request.json()) as {
-        username?: string
-        tgUserId?: number
-        primaryPublicKey?: string
-        wallets?: string[]
-        timestamp?: number
-        signatureHex?: string
-        encryptedVaultBundle?: string
-      }
-
-      if (!verifiedTelegram && body.tgUserId !== undefined && Number(body.tgUserId) > 0) {
-        return jsonOk(
-          { ok: false, error: 'Telegram user ID requires verified Telegram initData.' },
-          401,
-          walletCors,
-        )
-      }
-
-      const requestedUsername = body.username
-        ? normalizeTelegramUsername(body.username)
-        : ''
-      if (!verifiedTelegram && requestedUsername) {
-        return jsonOk(
-          { ok: false, error: 'Claiming a @username requires verified Telegram initData.' },
-          401,
-          walletCors,
-        )
-      }
-      if (authTgUsername && requestedUsername && requestedUsername !== authTgUsername) {
-        return jsonOk(
-          { ok: false, error: 'Username does not match verified Telegram profile.' },
-          403,
-          walletCors,
-        )
-      }
-
-      const effectiveTgUserId = authTgUserId ?? 0
-      const effectiveUsername =
-        authTgUsername ?? (requestedUsername || (authTgUserId ? `tg_${authTgUserId}` : ''))
-      const effectiveVerified =
-        verifiedTelegram &&
-        (Boolean(authTgUsername) || effectiveUsername === `tg_${authTgUserId}`)
-
-      const link = await linkWalletIdentity(
-        {
-          username: effectiveUsername,
-          tgUserId: effectiveTgUserId,
-          primaryPublicKey: body.primaryPublicKey ?? '',
-          wallets: Array.isArray(body.wallets) ? body.wallets : [],
-          timestamp: Number(body.timestamp ?? 0),
-          signatureHex: body.signatureHex ?? '',
-          verifiedTelegram: effectiveVerified,
-          canSyncVault: verifiedTelegram,
-          encryptedVaultBundle: body.encryptedVaultBundle,
-        },
-        env,
-      )
-      return jsonOk({ ok: true, link }, 200, walletCors)
-    } catch (err) {
-      if (err instanceof WalletLinkError) {
-        return jsonOk({ ok: false, error: err.message }, err.status, walletCors)
-      }
-      return jsonOk(
-        { ok: false, error: err instanceof Error ? err.message : 'Invalid wallet link request' },
-        400,
-        walletCors,
-      )
-    }
+    return jsonOk(
+      {
+        ok: false,
+        error:
+          'Wallet custody and vault sync moved exclusively to AstroWallet (@AstroNunaWalletBot).',
+      },
+      410,
+      walletCors,
+    )
   }
 
   // Content-addressed immutable token logo upload (no API key required; verified by magic bytes + SHA-256)
@@ -500,10 +423,59 @@ export async function handlePublicApiRequest(
         walletCors,
       )
     }
+    const { network } = resolveWorkerNetwork(env)
+    const initData = request.headers.get('X-Telegram-Init-Data')?.trim()
+    let verifiedTgUser: { id: number; username?: string } | null = null
+
+    if (initData) {
+      if (!env.TELEGRAM_BOT_TOKEN) {
+        return jsonOk(
+          { ok: false, error: 'Telegram bot verification is not configured on this worker.' },
+          503,
+          walletCors,
+        )
+      }
+      const validInit = await verifyTelegramInitData(initData, env.TELEGRAM_BOT_TOKEN, 300)
+      if (!validInit) {
+        return jsonOk(
+          { ok: false, error: 'Invalid or expired Telegram initData.' },
+          401,
+          walletCors,
+        )
+      }
+      const parsedUser = parseTelegramInitDataUser(initData)
+      if (!parsedUser) {
+        return jsonOk(
+          { ok: false, error: 'Missing Telegram user payload in initData.' },
+          401,
+          walletCors,
+        )
+      }
+      verifiedTgUser = parsedUser
+    } else if (network === 'mainnet') {
+      return jsonOk(
+        { ok: false, error: 'Verified Telegram initData required.' },
+        401,
+        walletCors,
+      )
+    }
+
     try {
+      const contentLen = Number(request.headers.get('Content-Length') ?? '0')
+      if (Number.isFinite(contentLen) && contentLen > MAX_JSON_BODY_BYTES) {
+        return jsonOk(
+          { ok: false, error: 'Connect request payload exceeds 128 KB limit' },
+          413,
+          walletCors,
+        )
+      }
       const bodyText = await request.text()
-      if (bodyText.length > 65_536) {
-        return jsonOk({ ok: false, error: 'Connect request payload exceeds 64 KB limit' }, 413, walletCors)
+      if (new TextEncoder().encode(bodyText).byteLength > MAX_JSON_BODY_BYTES) {
+        return jsonOk(
+          { ok: false, error: 'Connect request payload exceeds 128 KB limit' },
+          413,
+          walletCors,
+        )
       }
       let parsedBody: unknown
       try {
@@ -511,40 +483,88 @@ export async function handlePublicApiRequest(
       } catch {
         return jsonOk({ ok: false, error: 'Invalid JSON body' }, 400, walletCors)
       }
+      if (!parsedBody || typeof parsedBody !== 'object' || Array.isArray(parsedBody)) {
+        return jsonOk({ ok: false, error: 'Invalid connect request body' }, 400, walletCors)
+      }
+      const reqObj = parsedBody as {
+        action?: unknown
+        app?: Record<string, unknown> | null
+        payload?: Record<string, unknown> | null
+        ttlSeconds?: unknown
+      }
+      const validActions = new Set(['auth', 'sign_xdr', 'sign_message', 'sign_auth_entry'])
       if (
-        !parsedBody ||
-        typeof parsedBody !== 'object' ||
-        typeof (parsedBody as { action?: unknown }).action !== 'string' ||
-        typeof (parsedBody as { app?: unknown }).app !== 'object' ||
-        (parsedBody as { app?: unknown }).app === null ||
-        typeof (parsedBody as { payload?: unknown }).payload !== 'object' ||
-        (parsedBody as { payload?: unknown }).payload === null
+        typeof reqObj.action !== 'string' ||
+        !validActions.has(reqObj.action) ||
+        !reqObj.payload ||
+        typeof reqObj.payload !== 'object' ||
+        Array.isArray(reqObj.payload)
       ) {
         return jsonOk(
-          { ok: false, error: 'Invalid connect request: action, app, and payload are required' },
+          { ok: false, error: 'Invalid connect request: valid action and payload are required' },
           400,
           walletCors,
         )
       }
-      const initHeaders = new Headers({ 'Content-Type': 'application/json' })
-      const initData = request.headers.get('X-Telegram-Init-Data')?.trim()
-      if (initData) initHeaders.set('X-Telegram-Init-Data', initData)
-      if (env.ECOSYSTEM_SHARED_INTENT_SECRET?.trim()) {
-        initHeaders.set('X-Ecosystem-Secret', env.ECOSYSTEM_SHARED_INTENT_SECRET.trim())
+
+      const canonicalOrigin =
+        env.APP_BASE_URL && env.APP_BASE_URL.startsWith('https://')
+          ? env.APP_BASE_URL.replace(/\/+$/, '')
+          : url.origin
+      const rawReturnParam =
+        reqObj.app && typeof reqObj.app === 'object'
+          ? reqObj.app.returnStartAppParam
+          : undefined
+      const safeReturnParam =
+        typeof rawReturnParam === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(rawReturnParam)
+          ? rawReturnParam
+          : undefined
+
+      // Server-side canonical app identity & expectedTelegramUserId pinning
+      const sanitizedPayload: Record<string, unknown> = { ...reqObj.payload }
+      if (verifiedTgUser) {
+        sanitizedPayload.expectedTelegramUserId = String(verifiedTgUser.id)
+      }
+      const sanitizedBody: Record<string, unknown> = {
+        action: reqObj.action,
+        app: {
+          name: 'AstroGate',
+          botUsername: env.TELEGRAM_BOT_USERNAME?.trim() || 'AstroGateSorobanBot',
+          miniAppShortName: env.TELEGRAM_MINI_APP_SHORT_NAME?.trim() || 'app',
+          origin: canonicalOrigin,
+          ...(safeReturnParam ? { returnStartAppParam: safeReturnParam } : {}),
+        },
+        payload: sanitizedPayload,
+      }
+      if (typeof reqObj.ttlSeconds === 'number' && Number.isFinite(reqObj.ttlSeconds)) {
+        sanitizedBody.ttlSeconds = reqObj.ttlSeconds
       }
 
+      const initHeaders = new Headers({
+        'Content-Type': 'application/json',
+        'X-Astro-Network': network,
+      })
+      if (verifiedTgUser && initData) {
+        initHeaders.set('X-Telegram-Init-Data', initData)
+        // Only grant official Astro Nuna trustTier to cryptographically verified Telegram sessions
+        if (env.ECOSYSTEM_SHARED_INTENT_SECRET?.trim()) {
+          initHeaders.set('X-Ecosystem-Secret', env.ECOSYSTEM_SHARED_INTENT_SECRET.trim())
+        }
+      }
+
+      const serializedBody = JSON.stringify(sanitizedBody)
       const upstreamRes = env.ASTROWALLET
         ? await env.ASTROWALLET.fetch('https://astrowallet.internal/v1/connect/requests', {
             method: 'POST',
             headers: initHeaders,
-            body: bodyText,
+            body: serializedBody,
           })
         : await fetch(
             `${env.ASTROWALLET_API_BASE_URL!.replace(/\/+$/, '')}/v1/connect/requests`,
             {
               method: 'POST',
               headers: initHeaders,
-              body: bodyText,
+              body: serializedBody,
             },
           )
       const data = await upstreamRes.json().catch(() => ({}))
@@ -672,21 +692,113 @@ export async function handlePublicApiRequest(
     }
 
     if (path === '/api/v1/wallet/resolve') {
+      const initData = request.headers.get('X-Telegram-Init-Data')?.trim() ?? ''
+      const walletCors = walletCorsHeaders(request, env)
+      const respHeaders = initData
+        ? { ...walletCors, 'Cache-Control': 'no-store' }
+        : { 'Cache-Control': 'no-store' }
+
+      if (isIpRateLimited('wallet-resolve', request, WALLET_RESOLVE_RATE_LIMIT_PER_MIN)) {
+        return jsonError('Too many wallet resolve requests. Try again in a minute.', 429, {
+          ...respHeaders,
+          'Retry-After': '60',
+        })
+      }
+
       const q = (url.searchParams.get('q') ?? '').trim()
-      if (!q) {
-        return jsonOk({ ok: false, found: false, error: 'Missing query parameter q' }, 400, {
-          'Cache-Control': 'no-store',
-        })
+      if (!q || q.length > 64) {
+        return jsonOk({ ok: false, found: false, error: 'Missing query parameter q' }, 400, respHeaders)
       }
-      const link = await resolveWalletIdentity(q, env)
-      if (!link) {
-        return jsonOk({ ok: false, found: false, error: 'Wallet link not found' }, 404, {
-          'Cache-Control': 'no-store',
-        })
+
+      let verifiedTgUser: { id: number; username?: string } | null = null
+      if (initData) {
+        if (!env.TELEGRAM_BOT_TOKEN) {
+          return jsonOk(
+            { ok: false, found: false, error: 'Telegram bot verification is not configured' },
+            503,
+            respHeaders,
+          )
+        }
+        const validInit = await verifyTelegramInitData(initData, env.TELEGRAM_BOT_TOKEN, 300)
+        const parsedUser = validInit ? parseTelegramInitDataUser(initData) : null
+        if (!validInit || !parsedUser) {
+          return jsonOk(
+            { ok: false, found: false, error: 'Invalid or expired Telegram initData' },
+            401,
+            respHeaders,
+          )
+        }
+        verifiedTgUser = parsedUser
       }
-      return jsonOk({ ok: true, found: true, ...link }, 200, {
-        'Cache-Control': 'no-store',
-      })
+
+      const isNumericId = /^\d{1,20}$/.test(q)
+      const isStellarAddr = /^[GC][A-Z2-7]{55}$/.test(q)
+      const isUsername = /^@?[a-zA-Z0-9_]{3,32}$/.test(q)
+      if (!isNumericId && !isStellarAddr && !isUsername) {
+        return jsonOk({ ok: false, found: false, error: 'Unsupported AstroID query format' }, 400, respHeaders)
+      }
+
+      if (isNumericId) {
+        if (!verifiedTgUser || String(verifiedTgUser.id) !== q) {
+          return jsonOk(
+            { ok: false, found: false, error: 'Numeric Telegram ID lookup requires authenticated self-lookup' },
+            403,
+            respHeaders,
+          )
+        }
+        const link = await resolveWalletIdentity(q, env, { internal: true })
+        if (!link) {
+          return jsonOk({ ok: false, found: false, error: 'Wallet link not found' }, 404, respHeaders)
+        }
+        return jsonOk({ ok: true, found: true, ...link }, 200, respHeaders)
+      }
+
+      if (isStellarAddr) {
+        if (!verifiedTgUser) {
+          return jsonOk(
+            { ok: false, found: false, error: 'Reverse address lookup requires authenticated self-lookup' },
+            403,
+            respHeaders,
+          )
+        }
+        const link = await resolveWalletIdentity(q, env, { internal: true })
+        if (!link || link.tgUserId !== verifiedTgUser.id) {
+          return jsonOk(
+            { ok: false, found: false, error: 'Reverse address lookup forbidden for other accounts' },
+            403,
+            respHeaders,
+          )
+        }
+        return jsonOk({ ok: true, found: true, ...link }, 200, respHeaders)
+      }
+
+      // Username handle lookup
+      const cleanUname = normalizeTelegramUsername(q)
+      const isSelfUsername = Boolean(
+        verifiedTgUser?.username && normalizeTelegramUsername(verifiedTgUser.username) === cleanUname,
+      )
+      if (isSelfUsername) {
+        const link = await resolveWalletIdentity(cleanUname, env, { internal: true })
+        if (!link) {
+          return jsonOk({ ok: false, found: false, error: 'Wallet link not found' }, 404, respHeaders)
+        }
+        return jsonOk({ ok: true, found: true, ...link }, 200, respHeaders)
+      }
+
+      const publicLink = await resolveWalletIdentity(cleanUname, env, { internal: false })
+      if (!publicLink) {
+        return jsonOk({ ok: false, found: false, error: 'Wallet link not found' }, 404, respHeaders)
+      }
+      return jsonOk(
+        {
+          ok: true,
+          found: true,
+          username: publicLink.username,
+          primaryPublicKey: publicLink.primaryPublicKey,
+        },
+        200,
+        respHeaders,
+      )
     }
 
     const connectReqMatch = /^\/api\/v1\/wallet\/connect\/requests\/([A-Za-z0-9_-]{8,96})$/.exec(path)
@@ -709,37 +821,23 @@ export async function handlePublicApiRequest(
           walletCors,
         )
       }
+      const { network } = resolveWorkerNetwork(env)
       const reqId = connectReqMatch[1]
+      const pollHeaders = {
+        'X-Connect-Token': connectToken,
+        'X-Astro-Network': network,
+      }
       const upstreamRes = env.ASTROWALLET
         ? await env.ASTROWALLET.fetch(
             `https://astrowallet.internal/v1/connect/requests/${reqId}`,
-            { headers: { 'X-Connect-Token': connectToken } },
+            { headers: pollHeaders },
           )
         : await fetch(
             `${env.ASTROWALLET_API_BASE_URL!.replace(/\/+$/, '')}/v1/connect/requests/${reqId}`,
-            { headers: { 'X-Connect-Token': connectToken } },
+            { headers: pollHeaders },
           )
       const data = await upstreamRes.json().catch(() => ({}))
       return jsonOk(data, upstreamRes.status, walletCors)
-    }
-
-    if (path === '/api/v1/wallet/vault') {
-      const walletCors = walletCorsHeaders(request, env)
-      const initData = request.headers.get('X-Telegram-Init-Data')?.trim() ?? ''
-      if (!initData || !env.TELEGRAM_BOT_TOKEN) {
-        return jsonOk(
-          { ok: false, error: 'Verified X-Telegram-Init-Data header required' },
-          401,
-          walletCors,
-        )
-      }
-      const validInit = await verifyTelegramInitData(initData, env.TELEGRAM_BOT_TOKEN, 300)
-      const tgUser = validInit ? parseTelegramInitDataUser(initData) : null
-      if (!validInit || !tgUser) {
-        return jsonOk({ ok: false, error: 'Invalid or expired Telegram initData' }, 401, walletCors)
-      }
-      const res = await getVerifiedWalletVault(tgUser.id, env)
-      return jsonOk({ ok: true, ...res }, 200, walletCors)
     }
 
     const tokenDetailMatch = /^\/api\/v1\/tokens\/([A-Z0-9]+)$/.exec(path)

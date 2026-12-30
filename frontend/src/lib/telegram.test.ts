@@ -74,8 +74,8 @@ describe('telegram mini app bridge', () => {
     expect(ready).toHaveBeenCalledTimes(1)
     expect(expand).toHaveBeenCalledTimes(1)
     expect(disableVerticalSwipes).toHaveBeenCalledTimes(1)
-    expect(setHeaderColor).toHaveBeenCalledWith('#030712')
-    expect(setBackgroundColor).toHaveBeenCalledWith('#030712')
+    expect(setHeaderColor).toHaveBeenCalledWith('#0B1433')
+    expect(setBackgroundColor).toHaveBeenCalledWith('#0B1433')
     expect(onEvent).toHaveBeenCalledWith('viewportChanged', expect.any(Function))
 
     const onBack = vi.fn()

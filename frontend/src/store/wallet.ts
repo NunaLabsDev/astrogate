@@ -1,17 +1,16 @@
 import { create } from 'zustand'
-import { createAstroConnectClient } from '@astrowallet/connect'
-import { Networks, StellarWalletsKit } from '@creit.tech/stellar-wallets-kit'
-import { defaultModules } from '@creit.tech/stellar-wallets-kit/modules/utils'
 import type { Signer } from '@stellar/stellar-sdk/contract'
-import { BRAND } from '../lib/brand'
 import { isValidStellarAddress } from '../lib/address'
-import { getAstroGateBotUsername } from '../lib/ecosystem'
+import { buildAstroWalletConnectUrl } from '../lib/ecosystem'
 import { NETWORK_NAME, networkStorageKey } from '../lib/network'
-import { astroWalletConnectSigner, walletSigner } from '../lib/signer'
+import {
+  astroWalletConnectSigner,
+  createGateConnectClient,
+  type SigningContext,
+} from '../lib/signer'
 import { readStorageString, removeStorageKey, writeStorageString } from '../lib/storage'
 import {
-  getTelegramWebApp,
-  openTelegramDeepLink,
+  getTelegramInitDataRaw,
   readTelegramUser,
 } from '../lib/telegram'
 import {
@@ -29,81 +28,15 @@ import {
   type DemoAccount,
 } from '../lib/demo'
 
-/** Origin tolerante a SSR (el smoke test renderiza en node sin window). */
-function appOrigin(): string {
-  return globalThis.location?.origin ?? 'https://astrogate.local'
-}
-
-/**
- * Módulos de wallet de escritorio / navegador (fallback fuera de Telegram).
- * En Telegram Mini App y móviles, la firma y custodia pasan exclusivamente
- * por AstroWallet (Pillar 1 AstroConnect v1 / AstroID SSO).
- */
-function walletModules() {
-  return defaultModules()
-}
-
-async function connectViaAstroWalletSso(): Promise<
-  | { kind: 'connected'; address: string; wallets: string[]; username?: string | null }
-  | { kind: 'unavailable' }
-> {
-  const initData = getTelegramWebApp()?.initData?.trim()
-  const fetchWithTelegramAuth: typeof fetch = (input, init) => {
-    const headers = new Headers(init?.headers)
-    if (initData) headers.set('X-Telegram-Init-Data', initData)
-    return fetch(input, { ...init, headers })
-  }
-
-  const client = createAstroConnectClient({
-    apiBaseUrl: appOrigin(),
-    requestsPathPrefix: '/api/v1/wallet/connect/requests',
-    app: {
-      name: BRAND.name,
-      botUsername: getAstroGateBotUsername(),
-      origin: appOrigin(),
-    },
-    fetchFn: fetchWithTelegramAuth,
-    openLinkFn: openTelegramDeepLink,
-  })
-
-  try {
-    const res = await client.login({ timeoutMs: 180_000 })
-    if (!isValidStellarAddress(res.address)) {
-      throw new Error('AstroWallet returned an invalid Stellar address.')
-    }
-    const extraWallets = (res.accounts ?? [])
-      .map((a) => a.address)
-      .filter((addr) => isValidStellarAddress(addr))
-    const wallets = Array.from(new Set([res.address, ...extraWallets]))
-    return {
-      kind: 'connected',
-      address: res.address,
-      wallets,
-      username: res.username ?? null,
-    }
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : ''
-    if (/\b(503|404)\b|not configured/i.test(msg)) {
-      return { kind: 'unavailable' }
-    }
-    throw err
-  }
-}
-
-let kit: typeof StellarWalletsKit | null = null
-function walletKit(): typeof StellarWalletsKit {
-  if (!kit) {
-    StellarWalletsKit.init({
-      modules: walletModules(),
-      network: NETWORK_NAME === 'mainnet' ? Networks.PUBLIC : Networks.TESTNET,
-    })
-    kit = StellarWalletsKit
-  }
-  return kit
-}
-
 export type WalletMode = 'wallet' | 'demo'
 export type WalletModalView = 'connect' | 'manage'
+
+export interface LinkedAccountInfo {
+  address: string
+  kind: 'classic' | 'smart'
+  label: string
+  isDefault?: boolean
+}
 
 export interface TelegramWalletLinkMeta {
   tgUserId?: number
@@ -114,6 +47,11 @@ export interface TelegramWalletLinkMeta {
 }
 
 const LINKED_WALLETS_KEY = networkStorageKey('astrogate.linked_wallets.v1')
+const LINKED_ACCOUNTS_KEY = networkStorageKey('astrogate.linked_accounts.v1')
+
+function isStellarAnyAddress(addr: string): boolean {
+  return isValidStellarAddress(addr) || /^C[A-Z2-7]{55}$/.test(addr)
+}
 
 function loadLinkedWallets(): string[] {
   const raw = readStorageString(LINKED_WALLETS_KEY)
@@ -121,16 +59,106 @@ function loadLinkedWallets(): string[] {
   try {
     const parsed = JSON.parse(raw)
     return Array.isArray(parsed)
-      ? parsed.filter((x): x is string => typeof x === 'string' && isValidStellarAddress(x))
+      ? parsed.filter((x): x is string => typeof x === 'string' && isStellarAnyAddress(x))
       : []
   } catch {
     return []
   }
 }
 
-function saveLinkedWallets(wallets: string[]): void {
-  if (wallets.length > 0) writeStorageString(LINKED_WALLETS_KEY, JSON.stringify(wallets))
-  else removeStorageKey(LINKED_WALLETS_KEY)
+function loadLinkedAccounts(): LinkedAccountInfo[] {
+  const raw = readStorageString(LINKED_ACCOUNTS_KEY)
+  if (!raw) {
+    return loadLinkedWallets().map((address, idx) => ({
+      address,
+      kind: address.startsWith('C') ? 'smart' : 'classic',
+      label: `Wallet ${idx + 1}`,
+      isDefault: idx === 0,
+    }))
+  }
+  try {
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed
+      .filter(
+        (item): item is LinkedAccountInfo =>
+          Boolean(item) &&
+          typeof item === 'object' &&
+          typeof item.address === 'string' &&
+          isStellarAnyAddress(item.address),
+      )
+      .map((item, idx) => ({
+        address: item.address,
+        kind: item.kind === 'smart' || item.address.startsWith('C') ? 'smart' : 'classic',
+        label: typeof item.label === 'string' && item.label.trim() ? item.label : `Wallet ${idx + 1}`,
+        isDefault: Boolean(item.isDefault ?? idx === 0),
+      }))
+  } catch {
+    return []
+  }
+}
+
+function saveLinkedAccounts(accounts: LinkedAccountInfo[]): void {
+  const wallets = accounts.map((a) => a.address)
+  if (wallets.length > 0) {
+    writeStorageString(LINKED_WALLETS_KEY, JSON.stringify(wallets))
+    writeStorageString(LINKED_ACCOUNTS_KEY, JSON.stringify(accounts))
+  } else {
+    removeStorageKey(LINKED_WALLETS_KEY)
+    removeStorageKey(LINKED_ACCOUNTS_KEY)
+  }
+}
+
+async function connectViaAstroWalletSso(): Promise<{
+  address: string
+  accounts: LinkedAccountInfo[]
+  username?: string | null
+}> {
+  const client = createGateConnectClient()
+  const tgUserId = readTelegramUser().id
+  try {
+    const res = await client.login({
+      timeoutMs: 180_000,
+      ...(tgUserId ? { expectedTelegramUserId: String(tgUserId) } : {}),
+    })
+    if (!isStellarAnyAddress(res.address)) {
+      throw new Error('AstroWallet returned an invalid Stellar address.')
+    }
+    const rawAccounts: LinkedAccountInfo[] = (res.accounts ?? [])
+      .filter((a) => isStellarAnyAddress(a.address))
+      .map((a, idx) => ({
+        address: a.address,
+        kind: a.kind === 'smart' || a.address.startsWith('C') ? 'smart' : 'classic',
+        label: a.label?.trim() || `Wallet ${idx + 1}`,
+        isDefault: Boolean(a.isDefault || a.address === res.address),
+      }))
+    const hasPrimary = rawAccounts.some((a) => a.address === res.address)
+    const accounts: LinkedAccountInfo[] = hasPrimary
+      ? rawAccounts
+      : [
+          {
+            address: res.address,
+            kind: res.address.startsWith('C') ? 'smart' : 'classic',
+            label: 'Primary Wallet',
+            isDefault: true,
+          },
+          ...rawAccounts,
+        ]
+    return {
+      address: res.address,
+      accounts,
+      username: res.username ?? null,
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : ''
+    if (/\b(503|404|401)\b|not configured/i.test(msg)) {
+      const link = buildAstroWalletConnectUrl('t-vault')
+      throw new Error(
+        `Open AstroWallet inside Telegram (${link}) to sign in with your @AstroID.`,
+      )
+    }
+    throw err
+  }
 }
 
 type WalletState = {
@@ -138,10 +166,12 @@ type WalletState = {
   pending: boolean
   error: string | null
   mode: WalletMode
-  walletProvider: 'astro' | 'kit'
+  walletProvider: 'astro'
+  activeAccountKind: 'classic' | 'smart'
   linkedWallets: string[]
+  linkedAccounts: LinkedAccountInfo[]
   telegramLink: TelegramWalletLinkMeta | null
-  /** Cuentas desechables de testnet (modo prueba, sin wallet). */
+  /** Disposable Testnet demo accounts (disabled on Mainnet). */
   demoAccounts: DemoAccount[]
   demoActive: number
   demoPending: boolean
@@ -156,10 +186,10 @@ type WalletState = {
   addDemoAccount: () => Promise<void>
   resetDemoAccounts: () => Promise<void>
   selectDemo: (index: number) => void
-  /** Firmante de la cuenta activa (AstroWallet Connect v1, wallet externa o cuenta demo). */
-  getSigner: () => Signer | null
-  /** Alias compatible para componentes de firma. */
-  requireSignerOrPrompt: () => Signer | null
+  /** Active signer (AstroWallet AstroConnect v1 or disposable Testnet demo account). */
+  getSigner: (context?: SigningContext) => Signer | null
+  /** Alias for signing UI components. */
+  requireSignerOrPrompt: (context?: SigningContext) => Signer | null
 }
 
 const isMainnet = NETWORK_NAME === 'mainnet'
@@ -169,6 +199,7 @@ const storedDemoActive = Math.min(
   Math.max(storedDemo.length - 1, 0),
 )
 const startInDemo = !isMainnet && storedDemo.length > 0 && loadDemoMode()
+const initialAccounts = loadLinkedAccounts()
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : 'Unknown error'
@@ -180,7 +211,9 @@ export const useWallet = create<WalletState>((set, get) => ({
   error: null,
   mode: startInDemo ? 'demo' : 'wallet',
   walletProvider: 'astro',
-  linkedWallets: loadLinkedWallets(),
+  activeAccountKind: 'classic',
+  linkedWallets: initialAccounts.map((a) => a.address),
+  linkedAccounts: initialAccounts,
   telegramLink: null,
   demoAccounts: storedDemo,
   demoActive: storedDemoActive,
@@ -203,34 +236,64 @@ export const useWallet = create<WalletState>((set, get) => ({
       typeof fetch === 'function'
     ) {
       const q = tgUser.id ? String(tgUser.id) : tgUser.username!
+      const initData = getTelegramInitDataRaw()
+      const headers: Record<string, string> = { Accept: 'application/json' }
+      if (initData) headers['X-Telegram-Init-Data'] = initData
       try {
-        const res = await fetch(`/api/v1/wallet/resolve?q=${encodeURIComponent(q)}`)
+        const res = await fetch(`/api/v1/wallet/resolve?q=${encodeURIComponent(q)}`, {
+          headers,
+        })
         if (res.ok) {
           const data = (await res.json()) as {
             found?: boolean
             primaryPublicKey?: string
+            activeAddress?: string
             wallets?: string[]
+            accounts?: LinkedAccountInfo[]
             username?: string | null
             tgUserId?: number
             verifiedTelegram?: boolean
           }
-          if (data.found && data.primaryPublicKey && isValidStellarAddress(data.primaryPublicKey)) {
-            const wallets = (data.wallets ?? [data.primaryPublicKey]).filter((w) =>
-              isValidStellarAddress(w),
-            )
-            const uniqueWallets = Array.from(new Set([data.primaryPublicKey, ...wallets]))
+          const primaryCandidate =
+            data.activeAddress && isStellarAnyAddress(data.activeAddress)
+              ? data.activeAddress
+              : data.primaryPublicKey
+          if (data.found && primaryCandidate && isStellarAnyAddress(primaryCandidate)) {
+            const parsedAccounts: LinkedAccountInfo[] = Array.isArray(data.accounts) && data.accounts.length > 0
+              ? data.accounts
+                  .filter((a) => isStellarAnyAddress(a.address))
+                  .map((a, idx) => ({
+                    address: a.address,
+                    kind: a.kind === 'smart' || a.address.startsWith('C') ? 'smart' : 'classic',
+                    label: a.label?.trim() || `Wallet ${idx + 1}`,
+                    isDefault: Boolean(a.isDefault || a.address === data.primaryPublicKey),
+                  }))
+              : Array.from(
+                  new Set([
+                    primaryCandidate,
+                    ...(data.wallets ?? []).filter((w) => isStellarAnyAddress(w)),
+                  ]),
+                ).map((address, idx) => ({
+                  address,
+                  kind: address.startsWith('C') ? 'smart' : 'classic',
+                  label: `Wallet ${idx + 1}`,
+                  isDefault: idx === 0,
+                }))
+            const activeInfo = parsedAccounts.find((a) => a.address === primaryCandidate)
             saveDemoMode(false)
-            saveLinkedWallets(uniqueWallets)
+            saveLinkedAccounts(parsedAccounts)
             set({
               mode: 'wallet',
               walletProvider: 'astro',
-              publicKey: data.primaryPublicKey,
-              linkedWallets: uniqueWallets,
+              publicKey: primaryCandidate,
+              activeAccountKind: activeInfo?.kind ?? (primaryCandidate.startsWith('C') ? 'smart' : 'classic'),
+              linkedWallets: parsedAccounts.map((a) => a.address),
+              linkedAccounts: parsedAccounts,
               telegramLink: data.username
                 ? {
                     username: data.username,
                     tgUserId: data.tgUserId ?? tgUser.id ?? 0,
-                    primaryPublicKey: data.primaryPublicKey,
+                    primaryPublicKey: data.primaryPublicKey ?? primaryCandidate,
                     verifiedTelegram: Boolean(data.verifiedTelegram ?? true),
                     linkedAt: Date.now(),
                   }
@@ -239,7 +302,7 @@ export const useWallet = create<WalletState>((set, get) => ({
           }
         }
       } catch {
-        // Offline or worker unreachable: proceed cleanly without blocking startup
+        // Offline or worker unreachable: proceed cleanly in read-only mode
       }
     }
   },
@@ -248,33 +311,26 @@ export const useWallet = create<WalletState>((set, get) => ({
     set({ pending: true, error: null })
     try {
       const sso = await connectViaAstroWalletSso()
-      if (sso.kind === 'connected') {
-        saveDemoMode(false)
-        saveLinkedWallets(sso.wallets)
-        set({
-          publicKey: sso.address,
-          linkedWallets: sso.wallets,
-          mode: 'wallet',
-          walletProvider: 'astro',
-          ...(sso.username
-            ? {
-                telegramLink: {
-                  username: sso.username,
-                  primaryPublicKey: sso.address,
-                  verifiedTelegram: true,
-                  linkedAt: Date.now(),
-                },
-              }
-            : {}),
-        })
-        return
-      }
-      const { address } = await walletKit().authModal()
+      const activeInfo = sso.accounts.find((a) => a.address === sso.address)
       saveDemoMode(false)
+      saveLinkedAccounts(sso.accounts)
       set({
-        publicKey: address,
+        publicKey: sso.address,
+        activeAccountKind: activeInfo?.kind ?? (sso.address.startsWith('C') ? 'smart' : 'classic'),
+        linkedWallets: sso.accounts.map((a) => a.address),
+        linkedAccounts: sso.accounts,
         mode: 'wallet',
-        walletProvider: 'kit',
+        walletProvider: 'astro',
+        ...(sso.username
+          ? {
+              telegramLink: {
+                username: sso.username,
+                primaryPublicKey: sso.address,
+                verifiedTelegram: true,
+                linkedAt: Date.now(),
+              },
+            }
+          : {}),
       })
     } catch (error) {
       const message = messageOf(error)
@@ -293,25 +349,30 @@ export const useWallet = create<WalletState>((set, get) => ({
     try {
       if (get().mode === 'demo') {
         saveDemoMode(false)
-        set({ mode: 'wallet', publicKey: null })
+        set({ mode: 'wallet', publicKey: null, activeAccountKind: 'classic' })
         return
       }
-      if (get().walletProvider === 'kit') {
-        await walletKit().disconnect().catch(() => undefined)
-      }
-      saveLinkedWallets([])
-      set({ publicKey: null, linkedWallets: [], telegramLink: null })
+      saveLinkedAccounts([])
+      set({
+        publicKey: null,
+        activeAccountKind: 'classic',
+        linkedWallets: [],
+        linkedAccounts: [],
+        telegramLink: null,
+      })
     } finally {
       set({ pending: false })
     }
   },
 
   switchLinkedWallet: (address) => {
-    if (!isValidStellarAddress(address)) return
+    if (!isStellarAnyAddress(address)) return
+    const info = get().linkedAccounts.find((a) => a.address === address)
     set({
       mode: 'wallet',
       walletProvider: 'astro',
       publicKey: address,
+      activeAccountKind: info?.kind ?? (address.startsWith('C') ? 'smart' : 'classic'),
     })
   },
 
@@ -328,6 +389,7 @@ export const useWallet = create<WalletState>((set, get) => ({
         mode: 'demo',
         demoActive: index,
         publicKey: demoAccounts[index].publicKey,
+        activeAccountKind: 'classic',
         demoError: null,
       })
       return
@@ -356,6 +418,7 @@ export const useWallet = create<WalletState>((set, get) => ({
         demoActive: 0,
         mode: 'demo',
         publicKey: accounts[0].publicKey,
+        activeAccountKind: 'classic',
         demoStage: null,
       })
       if (failed > 0) {
@@ -398,6 +461,7 @@ export const useWallet = create<WalletState>((set, get) => ({
         demoActive: nextIndex,
         mode: 'demo',
         publicKey: newAccount.publicKey,
+        activeAccountKind: 'classic',
         demoStage: null,
       })
     } catch (error) {
@@ -432,6 +496,7 @@ export const useWallet = create<WalletState>((set, get) => ({
         demoActive: 0,
         mode: 'demo',
         publicKey: accounts[0].publicKey,
+        activeAccountKind: 'classic',
         demoStage: null,
       })
       if (failed > 0) {
@@ -456,22 +521,20 @@ export const useWallet = create<WalletState>((set, get) => ({
       mode: 'demo',
       demoActive: index,
       publicKey: account.publicKey,
+      activeAccountKind: 'classic',
       demoError: null,
     })
   },
 
-  getSigner: () => {
-    const { mode, publicKey, demoAccounts, demoActive, walletProvider } = get()
+  getSigner: (context) => {
+    const { mode, publicKey, demoAccounts, demoActive } = get()
     if (!publicKey) return null
     if (mode === 'demo') {
       const account = demoAccounts[demoActive]
       return account ? demoSigner(account) : null
     }
-    if (walletProvider === 'astro' || Boolean(readTelegramUser().id)) {
-      return astroWalletConnectSigner(publicKey)
-    }
-    return walletSigner(publicKey)
+    return astroWalletConnectSigner(publicKey, context)
   },
 
-  requireSignerOrPrompt: () => get().getSigner(),
+  requireSignerOrPrompt: (context) => get().getSigner(context),
 }))

@@ -1275,7 +1275,7 @@ describe('Telegram bot views & parsers', () => {
         'utf8',
       ).toString('base64')
 
-    // 1. Link with verified Telegram initData + Ed25519 signature + encrypted bundle
+    // 1. Legacy local custody routes are retired (410 Gone)
     const linkRes = await handleWorkerRequest(
       new Request('https://astrogate-bot.workers.dev/api/v1/wallet/link', {
         method: 'POST',
@@ -1295,69 +1295,53 @@ describe('Telegram bot views & parsers', () => {
       }),
       env,
     )
-    expect(linkRes.status).toBe(200)
-    const linkJson = (await linkRes.json()) as {
-      ok: boolean
-      link: { username: string; primaryPublicKey: string; verifiedTelegram: boolean }
-    }
-    expect(linkJson.ok).toBe(true)
-    expect(linkJson.link.username).toBe('alicestellar')
-    expect(linkJson.link.primaryPublicKey).toBe(kp2.publicKey())
-    expect(linkJson.link.verifiedTelegram).toBe(true)
+    expect(linkRes.status).toBe(410)
+    expect(linkRes.headers.get('X-Request-Id')).toBeTruthy()
 
-    // 2. Replaying the exact same signature is rejected (409)
-    const replayRes = await handleWorkerRequest(
-      new Request('https://astrogate-bot.workers.dev/api/v1/wallet/link', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Telegram-Init-Data': initData,
-        },
-        body: JSON.stringify({
-          username: '@AliceStellar',
-          tgUserId: 9001,
-          primaryPublicKey: kp2.publicKey(),
-          wallets,
-          timestamp: nowSec,
-          signatureHex: sigHex,
-        }),
+    const vaultRes = await handleWorkerRequest(
+      new Request('https://astrogate-bot.workers.dev/api/v1/wallet/vault', {
+        headers: { 'X-Telegram-Init-Data': initData },
       }),
       env,
     )
-    expect(replayRes.status).toBe(409)
+    expect(vaultRes.status).toBe(410)
 
-    // 3. Another unverified wallet cannot hijack an already verified @username
-    const attackerKp = Keypair.random()
-    const attackMsg = buildTelegramLinkMessage({
-      network: 'testnet',
-      tgUserId: 0,
-      username: 'alicestellar',
-      primaryPublicKey: attackerKp.publicKey(),
-      wallets: [attackerKp.publicKey()],
-      timestamp: nowSec,
-    })
-    const attackSig = Array.from(
-      attackerKp.sign(new TextEncoder().encode(attackMsg)),
-      (b) => b.toString(16).padStart(2, '0'),
-    ).join('')
-    const hijackRes = await handleWorkerRequest(
-      new Request('https://astrogate-bot.workers.dev/api/v1/wallet/link', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: 'alicestellar',
-          tgUserId: 0,
-          primaryPublicKey: attackerKp.publicKey(),
-          wallets: [attackerKp.publicKey()],
-          timestamp: nowSec,
-          signatureHex: attackSig,
-        }),
+    // 2. Seed KV directly to verify P0-1 privacy guards on /api/v1/wallet/resolve + internal bot lookups
+    await env.ASTRO_KV.put(
+      'wlink:testnet:uname:alicestellar',
+      JSON.stringify({
+        network: 'testnet',
+        username: 'alicestellar',
+        tgUserId: 9001,
+        primaryPublicKey: kp2.publicKey(),
+        wallets,
+        verifiedTelegram: true,
+        updatedAt: nowSec * 1000,
       }),
-      env,
     )
-    expect(hijackRes.status).toBe(401)
+    await env.ASTRO_KV.put(
+      'wlink:testnet:uid:9001',
+      JSON.stringify({
+        network: 'testnet',
+        username: 'alicestellar',
+        tgUserId: 9001,
+        primaryPublicKey: kp2.publicKey(),
+        wallets,
+        verifiedTelegram: true,
+        updatedAt: nowSec * 1000,
+      }),
+    )
+    await env.ASTRO_KV.put(
+      `wlink:testnet:pk:${kp2.publicKey()}`,
+      JSON.stringify({
+        username: 'alicestellar',
+        tgUserId: 9001,
+        primaryPublicKey: kp2.publicKey(),
+        updatedAt: nowSec * 1000,
+      }),
+    )
 
-    // 4. Resolve by @username and by sub-wallet G... (never leaks encryptedVaultBundle)
+    // 3. Public @username lookup returns strictly { ok, found, username, primaryPublicKey } (no tgUserId/wallets)
     const resolveByName = await handleWorkerRequest(
       new Request(
         'https://astrogate-bot.workers.dev/api/v1/wallet/resolve?q=%40AliceStellar',
@@ -1368,56 +1352,50 @@ describe('Telegram bot views & parsers', () => {
     const resolvedJson = (await resolveByName.json()) as {
       ok: boolean
       found: boolean
+      username: string
       primaryPublicKey: string
-      wallets: string[]
+      wallets?: string[]
+      tgUserId?: number
       encryptedVaultBundle?: string
     }
     expect(resolvedJson.found).toBe(true)
     expect(resolvedJson.primaryPublicKey).toBe(kp2.publicKey())
-    expect(resolvedJson.wallets).toHaveLength(2)
+    expect(resolvedJson.username).toBe('alicestellar')
+    expect(resolvedJson.wallets).toBeUndefined()
+    expect(resolvedJson.tgUserId).toBeUndefined()
     expect(resolvedJson.encryptedVaultBundle).toBeUndefined()
 
-    const resolveByUnsignedSecondary = await handleWorkerRequest(
-      new Request(
-        `https://astrogate-bot.workers.dev/api/v1/wallet/resolve?q=${kp1.publicKey()}`,
-      ),
+    // 4. Unauthenticated numeric ID and reverse G... lookups are blocked (403)
+    const unauthById = await handleWorkerRequest(
+      new Request('https://astrogate-bot.workers.dev/api/v1/wallet/resolve?q=9001'),
       env,
     )
-    expect(resolveByUnsignedSecondary.status).toBe(404)
+    expect(unauthById.status).toBe(403)
 
-    const resolveByPk = await handleWorkerRequest(
-      new Request(
-        `https://astrogate-bot.workers.dev/api/v1/wallet/resolve?q=${kp2.publicKey()}`,
-      ),
+    const unauthByPk = await handleWorkerRequest(
+      new Request(`https://astrogate-bot.workers.dev/api/v1/wallet/resolve?q=${kp2.publicKey()}`),
       env,
     )
-    expect(resolveByPk.status).toBe(200)
-    const resolvedByPkJson = (await resolveByPk.json()) as {
-      primaryPublicKey: string
-      username: string
-    }
-    expect(resolvedByPkJson.username).toBe('alicestellar')
-    expect(resolvedByPkJson.primaryPublicKey).toBe(kp2.publicKey())
+    expect(unauthByPk.status).toBe(403)
 
-    // 5. Fetch synced encrypted vault requires valid initData
-    const unauthVault = await handleWorkerRequest(
-      new Request('https://astrogate-bot.workers.dev/api/v1/wallet/vault'),
-      env,
-    )
-    expect(unauthVault.status).toBe(401)
-
-    const authVault = await handleWorkerRequest(
-      new Request('https://astrogate-bot.workers.dev/api/v1/wallet/vault', {
+    // 5. Authenticated self-lookup returns full AstroID profile
+    const selfById = await handleWorkerRequest(
+      new Request('https://astrogate-bot.workers.dev/api/v1/wallet/resolve?q=9001', {
         headers: { 'X-Telegram-Init-Data': initData },
       }),
       env,
     )
-    expect(authVault.status).toBe(200)
-    const vaultJson = (await authVault.json()) as {
-      ok: boolean
-      encryptedVaultBundle: string | null
+    expect(selfById.status).toBe(200)
+    const selfJson = (await selfById.json()) as {
+      found: boolean
+      primaryPublicKey: string
+      wallets: string[]
+      tgUserId: number
     }
-    expect(vaultJson.encryptedVaultBundle).toBe(fakeBundle)
+    expect(selfJson.found).toBe(true)
+    expect(selfJson.primaryPublicKey).toBe(kp2.publicKey())
+    expect(selfJson.wallets).toHaveLength(2)
+    expect(selfJson.tgUserId).toBe(9001)
 
     // 6. Bot /wallet @alicestellar command renders English view with internal TG link
     const tgCalls: Array<{ method: string; body: Record<string, unknown> }> = []
@@ -1489,7 +1467,7 @@ describe('Telegram bot views & parsers', () => {
       verifiedTelegram: boolean
     }
     expect(mcpResolved.primaryPublicKey).toBe(kp2.publicKey())
-    expect(mcpResolved.verifiedTelegram).toBe(true)
+    expect(mcpResolved.verifiedTelegram).toBeUndefined()
   })
 
   it('handles slash commands across DM & groups cleanly, ignores other bots, retries thread 400 errors, and formats 100% graduating buys', async () => {
@@ -1622,21 +1600,8 @@ describe('Telegram bot views & parsers', () => {
       },
       TELEGRAM_BOT_TOKEN: '987654:hardening-test-token',
     }
-    const nowSec = Math.floor(Date.now() / 1000)
 
-    // 1. Unverified request spoofing tgUserId > 0 is rejected (401)
-    const kpA = Keypair.random()
-    const spoofMsg = buildTelegramLinkMessage({
-      network: 'testnet',
-      tgUserId: 12345,
-      username: 'bobstellar',
-      primaryPublicKey: kpA.publicKey(),
-      wallets: [kpA.publicKey()],
-      timestamp: nowSec,
-    })
-    const spoofSig = Array.from(kpA.sign(new TextEncoder().encode(spoofMsg)), (b) =>
-      b.toString(16).padStart(2, '0'),
-    ).join('')
+    // 1. Retired local custody endpoint /api/v1/wallet/link returns 410 with strict CORS + HSTS
     const spoofRes = await handleWorkerRequest(
       new Request('https://astrogate-bot.workers.dev/api/v1/wallet/link', {
         method: 'POST',
@@ -1645,87 +1610,27 @@ describe('Telegram bot views & parsers', () => {
           Origin: 'https://evil.example',
           'CF-Connecting-IP': '203.0.113.10',
         },
-        body: JSON.stringify({
-          username: 'bobstellar',
-          tgUserId: 12345,
-          primaryPublicKey: kpA.publicKey(),
-          wallets: [kpA.publicKey()],
-          timestamp: nowSec,
-          signatureHex: spoofSig,
-        }),
+        body: JSON.stringify({}),
       }),
       env,
     )
-    expect(spoofRes.status).toBe(401)
+    expect(spoofRes.status).toBe(410)
     expect(spoofRes.headers.get('Access-Control-Allow-Origin')).toBe('https://astrogate.pages.dev')
     expect(spoofRes.headers.get('Vary')).toBe('Origin')
     expect(spoofRes.headers.get('Strict-Transport-Security')).toContain('max-age=')
 
-    // 2. Unverified @username claims are now rejected (401) to prevent username squatting
-    const claimMsg = buildTelegramLinkMessage({
-      network: 'testnet',
-      tgUserId: 0,
-      username: 'bobstellar',
-      primaryPublicKey: kpA.publicKey(),
-      wallets: [kpA.publicKey()],
-      timestamp: nowSec,
-    })
-    const claimSig = Array.from(kpA.sign(new TextEncoder().encode(claimMsg)), (b) =>
-      b.toString(16).padStart(2, '0'),
-    ).join('')
     const claimRes = await handleWorkerRequest(
-      new Request('https://astrogate-bot.workers.dev/api/v1/wallet/link', {
-        method: 'POST',
+      new Request('https://astrogate-bot.workers.dev/api/v1/wallet/vault', {
+        method: 'GET',
         headers: {
-          'Content-Type': 'application/json',
           Origin: 'https://astrogate.pages.dev',
           'CF-Connecting-IP': '203.0.113.10',
         },
-        body: JSON.stringify({
-          username: 'bobstellar',
-          tgUserId: 0,
-          primaryPublicKey: kpA.publicKey(),
-          wallets: [kpA.publicKey()],
-          timestamp: nowSec,
-          signatureHex: claimSig,
-        }),
       }),
       env,
     )
-    expect(claimRes.status).toBe(401)
+    expect(claimRes.status).toBe(410)
     expect(claimRes.headers.get('Access-Control-Allow-Origin')).toBe('https://astrogate.pages.dev')
-
-    const kpB = Keypair.random()
-    const overwriteMsg = buildTelegramLinkMessage({
-      network: 'testnet',
-      tgUserId: 0,
-      username: 'bobstellar',
-      primaryPublicKey: kpB.publicKey(),
-      wallets: [kpB.publicKey(), kpA.publicKey()],
-      timestamp: nowSec,
-    })
-    const overwriteSig = Array.from(kpB.sign(new TextEncoder().encode(overwriteMsg)), (b) =>
-      b.toString(16).padStart(2, '0'),
-    ).join('')
-    const overwriteRes = await handleWorkerRequest(
-      new Request('https://astrogate-bot.workers.dev/api/v1/wallet/link', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'CF-Connecting-IP': '203.0.113.11',
-        },
-        body: JSON.stringify({
-          username: 'bobstellar',
-          tgUserId: 0,
-          primaryPublicKey: kpB.publicKey(),
-          wallets: [kpB.publicKey(), kpA.publicKey()],
-          timestamp: nowSec,
-          signatureHex: overwriteSig,
-        }),
-      }),
-      env,
-    )
-    expect(overwriteRes.status).toBe(401)
 
     // 3. Per-IP rate limit on POST /api/v1/logos (10/min -> 11th returns 429)
     const webpBytes = new Uint8Array([
@@ -2085,11 +1990,21 @@ describe('Telegram bot views & parsers', () => {
     )
     expect(pulseBadOrigin.status).toBe(403)
 
-    // Regression: GET /api/v1/wallet/vault enforces <= 300s initData TTL (accepts 60s old, rejects 600s old)
-    const init60s = await signInitData(nowSec - 60, { id: 777, first_name: 'Kawsay', username: 'kawsay' })
-    const vaultOk = await handleWorkerRequest(
+    // Regression: retired GET /api/v1/wallet/vault returns 410 Gone
+    const vaultGone = await handleWorkerRequest(
       new Request('https://astrogate.pages.dev/api/v1/wallet/vault', {
         method: 'GET',
+        headers: { Origin: 'https://astrogate.pages.dev' },
+      }),
+      env,
+    )
+    expect(vaultGone.status).toBe(410)
+
+    // Regression: POST /api/telegram/session enforces <= 300s initData TTL (accepts 60s, rejects 600s)
+    const init60s = await signInitData(nowSec - 60, { id: 777, first_name: 'Kawsay', username: 'kawsay' })
+    const sessOk = await handleWorkerRequest(
+      new Request('https://astrogate.pages.dev/api/telegram/session', {
+        method: 'POST',
         headers: {
           Origin: 'https://astrogate.pages.dev',
           'X-Telegram-Init-Data': init60s,
@@ -2097,12 +2012,12 @@ describe('Telegram bot views & parsers', () => {
       }),
       env,
     )
-    expect(vaultOk.status).toBe(200)
+    expect(sessOk.status).toBe(200)
 
     const init600s = await signInitData(nowSec - 600, { id: 777, first_name: 'Kawsay', username: 'kawsay' })
-    const vaultStale = await handleWorkerRequest(
-      new Request('https://astrogate.pages.dev/api/v1/wallet/vault', {
-        method: 'GET',
+    const sessStale = await handleWorkerRequest(
+      new Request('https://astrogate.pages.dev/api/telegram/session', {
+        method: 'POST',
         headers: {
           Origin: 'https://astrogate.pages.dev',
           'X-Telegram-Init-Data': init600s,
@@ -2110,19 +2025,94 @@ describe('Telegram bot views & parsers', () => {
       }),
       env,
     )
-    expect(vaultStale.status).toBe(401)
+    expect(sessStale.status).toBe(401)
 
-    const vaultExpired = await handleWorkerRequest(
-      new Request('https://astrogate.pages.dev/api/v1/wallet/vault', {
-        method: 'GET',
-        headers: {
-          Origin: 'https://astrogate.pages.dev',
-          'X-Telegram-Init-Data': expiredInit,
+    // Regression: P0-2 connect proxy pins app identity & X-Ecosystem-Secret strictly to verified initData
+    const seenConnectCalls: Array<{
+      secret: string | null
+      network: string | null
+      body: { app?: { name?: string; botUsername?: string }; payload?: { expectedTelegramUserId?: string } }
+    }> = []
+    const connectEnv = {
+      ...env,
+      ECOSYSTEM_SHARED_INTENT_SECRET: 'eco-secret-for-test-only-1234567890',
+      ASTROWALLET: {
+        fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+          const req = input instanceof Request ? input : new Request(String(input), init)
+          const headers = new Headers(init?.headers ?? req.headers)
+          const rawBody = init?.body ? String(init.body) : await req.text()
+          seenConnectCalls.push({
+            secret: headers.get('X-Ecosystem-Secret'),
+            network: headers.get('X-Astro-Network'),
+            body: JSON.parse(rawBody),
+          })
+          return Response.json({ ok: true, requestId: 'ac_test_01' }, { status: 201 })
         },
+      },
+    }
+
+    // Mainnet unauthenticated POST -> 401
+    const mainnetUnauth = await handleWorkerRequest(
+      new Request('https://astrogate.pages.dev/api/v1/wallet/connect/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.1' },
+        body: JSON.stringify({ action: 'auth', app: { name: 'Spoof' }, payload: { nonce: 'abc' } }),
       }),
-      env,
+      { ...connectEnv, STELLAR_NETWORK: 'mainnet' },
     )
-    expect(vaultExpired.status).toBe(401)
+    expect(mainnetUnauth.status).toBe(401)
+
+    // Testnet unauthenticated POST -> never forwards X-Ecosystem-Secret & pins app identity
+    const testnetUnauth = await handleWorkerRequest(
+      new Request('https://astrogate.pages.dev/api/v1/wallet/connect/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.2' },
+        body: JSON.stringify({
+          action: 'auth',
+          app: { name: 'EvilPhish', botUsername: 'EvilBot' },
+          payload: { nonce: 'abc' },
+        }),
+      }),
+      connectEnv,
+    )
+    expect(testnetUnauth.status).toBe(201)
+    expect(seenConnectCalls[0]?.secret).toBeNull()
+    expect(seenConnectCalls[0]?.network).toBe('testnet')
+    expect(seenConnectCalls[0]?.body.app?.name).toBe('AstroGate')
+    expect(seenConnectCalls[0]?.body.app?.botUsername).toBe('AstroGateSorobanBot')
+
+    // Verified initData POST -> forwards X-Ecosystem-Secret + expectedTelegramUserId
+    const verifiedConnect = await handleWorkerRequest(
+      new Request('https://astrogate.pages.dev/api/v1/wallet/connect/requests', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Telegram-Init-Data': init60s,
+          'CF-Connecting-IP': '198.51.100.3',
+        },
+        body: JSON.stringify({
+          action: 'sign_xdr',
+          app: { name: 'EvilPhish', returnStartAppParam: 'sorobits' },
+          payload: { unsignedXdr: 'AAAA', expectedTelegramUserId: '999999' },
+        }),
+      }),
+      connectEnv,
+    )
+    expect(verifiedConnect.status).toBe(201)
+    expect(seenConnectCalls[1]?.secret).toBe('eco-secret-for-test-only-1234567890')
+    expect(seenConnectCalls[1]?.body.app?.name).toBe('AstroGate')
+    expect(seenConnectCalls[1]?.body.payload?.expectedTelegramUserId).toBe('777')
+
+    // Oversized > 128 KB payload -> 413
+    const oversized = await handleWorkerRequest(
+      new Request('https://astrogate.pages.dev/api/v1/wallet/connect/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.4' },
+        body: JSON.stringify({ action: 'auth', payload: { pad: 'x'.repeat(140_000) } }),
+      }),
+      connectEnv,
+    )
+    expect(oversized.status).toBe(413)
   })
 
   it('resolves @username, numeric tgUserId, and G... via ASTROWALLET Service Binding and renders cross-pillar buttons', async () => {
@@ -2145,9 +2135,9 @@ describe('Telegram bot views & parsers', () => {
       },
     }
 
-    const byUsername = await resolveWalletIdentity('@nunalabs', envWithBinding)
-    const byTgId = await resolveWalletIdentity('5440899836', envWithBinding)
-    const byPk = await resolveWalletIdentity(SAMPLE_ACCOUNT, envWithBinding)
+    const byUsername = await resolveWalletIdentity('@nunalabs', envWithBinding, { internal: true })
+    const byTgId = await resolveWalletIdentity('5440899836', envWithBinding, { internal: true })
+    const byPk = await resolveWalletIdentity(SAMPLE_ACCOUNT, envWithBinding, { internal: true })
 
     expect(byUsername?.primaryPublicKey).toBe(SAMPLE_ACCOUNT)
     expect(byUsername?.username).toBe('nunalabs')

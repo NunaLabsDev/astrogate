@@ -27,7 +27,7 @@ export function HomePage() {
 
         <Link
           to="/create"
-          className="inline-flex min-h-[40px] sm:min-h-[44px] shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-500 px-3.5 sm:px-5 py-2 text-xs sm:text-sm font-black text-slate-950 shadow-lg shadow-sky-500/20 hover:from-sky-400 hover:to-cyan-400 transition-all active:scale-[0.99] whitespace-nowrap"
+          className="astro-cta-primary shrink-0 px-4 sm:px-5 text-xs sm:text-sm whitespace-nowrap"
         >
           🚀 Launch Coin
         </Link>

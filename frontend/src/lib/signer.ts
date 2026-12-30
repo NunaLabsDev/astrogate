@@ -1,11 +1,27 @@
 import { createAstroConnectClient } from '@astrowallet/connect'
-import { StellarWalletsKit } from '@creit.tech/stellar-wallets-kit'
 import type { Signer } from '@stellar/stellar-sdk/contract'
 import { isValidStellarAddress } from './address'
 import { BRAND } from './brand'
 import { getAstroGateBotUsername } from './ecosystem'
-import { NETWORK_PASSPHRASE } from './network'
-import { getTelegramWebApp, openTelegramDeepLink } from './telegram'
+import { NETWORK_NAME, NETWORK_PASSPHRASE } from './network'
+import {
+  getTelegramInitDataRaw,
+  getTelegramWebApp,
+  openTelegramDeepLink,
+  readTelegramUser,
+} from './telegram'
+
+export interface SigningContext {
+  humanSummary?: string
+  subAction?: string
+  fromAsset?: string
+  toAsset?: string
+  returnStartAppParam?: string
+}
+
+function isStellarAnyAddress(address: string): boolean {
+  return isValidStellarAddress(address) || /^C[A-Z2-7]{55}$/.test(address)
+}
 
 function assertNetworkPassphrase(provided?: string): string {
   if (provided && provided !== NETWORK_PASSPHRASE) {
@@ -16,35 +32,6 @@ function assertNetworkPassphrase(provided?: string): string {
   return NETWORK_PASSPHRASE
 }
 
-/**
- * Envoltorio de la wallet (SEP-43) como `Signer` del SDK de Stellar.
- * `StellarWalletsKit` firma con la cuenta activa, por eso fijamos `address`.
- */
-export function walletSigner(address: string): Signer {
-  if (!isValidStellarAddress(address)) {
-    throw new Error(`Invalid Stellar wallet address: ${address}`)
-  }
-
-  return {
-    address,
-    signTransaction: (xdr, opts) =>
-      StellarWalletsKit.signTransaction(xdr, {
-        networkPassphrase: assertNetworkPassphrase(opts?.networkPassphrase),
-        address: signerAddress(address, opts?.address),
-      }),
-    signAuthEntry: (authEntry, opts) =>
-      StellarWalletsKit.signAuthEntry(authEntry, {
-        networkPassphrase: assertNetworkPassphrase(opts?.networkPassphrase),
-        address: signerAddress(address, opts?.address),
-      }),
-  }
-}
-
-/**
- * El SDK puede pedir firmar con otra cuenta si el usuario cambió de wallet a
- * mitad de una transacción. Firmar con una cuenta distinta a la esperada
- * produciría auths inválidas; fallamos explícitamente y el usuario reconecta.
- */
 function signerAddress(expected: string, provided?: string): string {
   if (provided && provided !== expected) {
     throw new Error(
@@ -54,9 +41,31 @@ function signerAddress(expected: string, provided?: string): string {
   return expected
 }
 
-function createGateConnectClient() {
+export function inferReturnStartAppParam(): string {
+  if (typeof window === 'undefined') return 'market'
+  const clean = window.location.pathname.trim().replace(/\/+$/, '') || '/'
+  const tokenMatch = /^\/token\/(C[A-Z2-7]{55})$/.exec(clean)
+  if (tokenMatch?.[1]) return tokenMatch[1]
+  if (clean === '/sorobits') return 'sorobits'
+  if (clean === '/dex') return 'dex'
+  if (clean === '/create') return 'create'
+  if (clean === '/portfolio') return 'portfolio'
+  return 'market'
+}
+
+function openConnectLink(url: string): void {
+  if (getTelegramWebApp()?.openTelegramLink && url.startsWith('https://t.me/')) {
+    openTelegramDeepLink(url)
+    return
+  }
+  if (typeof window !== 'undefined') {
+    window.open(url, '_blank', 'noopener,noreferrer')
+  }
+}
+
+export function createGateConnectClient() {
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
-  const initData = getTelegramWebApp()?.initData?.trim()
+  const initData = getTelegramInitDataRaw() || getTelegramWebApp()?.initData?.trim() || ''
   const fetchWithTelegramAuth: typeof fetch = (input, init) => {
     const headers = new Headers(init?.headers)
     if (initData) headers.set('X-Telegram-Init-Data', initData)
@@ -64,23 +73,29 @@ function createGateConnectClient() {
   }
   return createAstroConnectClient({
     apiBaseUrl: origin,
+    network: NETWORK_NAME,
     requestsPathPrefix: '/api/v1/wallet/connect/requests',
     app: {
       name: BRAND.name,
       botUsername: getAstroGateBotUsername(),
+      miniAppShortName: 'app',
       ...(origin ? { origin } : {}),
     },
     fetchFn: fetchWithTelegramAuth,
-    openLinkFn: openTelegramDeepLink,
+    openLinkFn: openConnectLink,
   })
 }
 
 /**
- * Universal Clear-Sign delegator backed by AstroWallet (Pillar 1 AstroConnect v1).
- * Routes signing requests via AstroGate Worker proxy -> ASTROWALLET binding -> Clear-Sign sheet.
+ * Universal Clear-Sign delegator backed exclusively by AstroWallet (Pillar 1 AstroConnect v1).
+ * Keeps `submit: false` because `@stellar/stellar-sdk/contract`'s `AssembledTransaction.signAndSend()`
+ * broadcasts the returned `signedTxXdr` itself.
  */
-export function astroWalletConnectSigner(address: string): Signer {
-  if (!isValidStellarAddress(address)) {
+export function astroWalletConnectSigner(
+  address: string,
+  context?: SigningContext,
+): Signer {
+  if (!isStellarAnyAddress(address)) {
     throw new Error(`Invalid Stellar wallet address: ${address}`)
   }
 
@@ -90,10 +105,18 @@ export function astroWalletConnectSigner(address: string): Signer {
       assertNetworkPassphrase(opts?.networkPassphrase)
       signerAddress(address, opts?.address)
       const client = createGateConnectClient()
+      const tgUserId = readTelegramUser().id
       const result = await client.signTransaction(xdr, {
         submit: false,
         sourceAddress: address,
-        humanSummary: `Sign ${BRAND.name} Soroban transaction`,
+        humanSummary:
+          context?.humanSummary ?? `Sign ${BRAND.name} Soroban transaction`,
+        ...(context?.subAction ? { subAction: context.subAction } : {}),
+        ...(context?.fromAsset ? { fromAsset: context.fromAsset } : {}),
+        ...(context?.toAsset ? { toAsset: context.toAsset } : {}),
+        ...(tgUserId ? { expectedTelegramUserId: String(tgUserId) } : {}),
+        returnStartAppParam:
+          context?.returnStartAppParam ?? inferReturnStartAppParam(),
         timeoutMs: 180_000,
       })
       if (!result.signedXdr) {
@@ -108,9 +131,13 @@ export function astroWalletConnectSigner(address: string): Signer {
       assertNetworkPassphrase(opts?.networkPassphrase)
       signerAddress(address, opts?.address)
       const client = createGateConnectClient()
+      const tgUserId = readTelegramUser().id
       const result = await client.signAuthEntry(authEntry, {
         sourceAddress: address,
-        humanSummary: `Authorize ${BRAND.name} Soroban entry`,
+        humanSummary:
+          context?.humanSummary ?? `Authorize ${BRAND.name} Soroban entry`,
+        ...(context?.subAction ? { subAction: context.subAction } : {}),
+        ...(tgUserId ? { expectedTelegramUserId: String(tgUserId) } : {}),
         timeoutMs: 180_000,
       })
       return {

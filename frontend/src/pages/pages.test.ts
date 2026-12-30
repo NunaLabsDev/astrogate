@@ -99,7 +99,7 @@ describe('Page Components and Lifecycle', () => {
     it('renders WalletButton with Demo and Wallet buttons', () => {
       const html = renderWithProviders(createElement(WalletButton))
       expect(html).toContain('Demo')
-      expect(html).toContain('Wallet')
+      expect(html).toContain('Connect')
     })
 
     it('renders SorobitsPage with top 3-step onboarding, Sync XP explanation, and 7 Cosmic Realms lore', () => {

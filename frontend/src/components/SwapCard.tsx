@@ -32,14 +32,17 @@ import {
   GRADUATION_JACKPOT_TOKENS,
   GRADUATION_TARGET_XLM,
   graduationProgressForListing,
+  JACKPOT_MIN_BUY_XLM_STROOPS,
   localCurveQuoteBuy,
   localCurveQuoteSell,
+  MIN_BUY_XLM_STROOPS,
   SOROSWAP_SWAP_FEE_PERCENT,
   SPARK_JACKPOT_TOKENS,
   STAGE_1_XLM_STROOPS,
   STAGE_2_XLM_STROOPS,
   whaleThresholdBase,
 } from '../lib/tokenomics'
+import { buildAstroWalletBridgeUrl } from '../lib/ecosystem'
 import { notifySwapAlert } from '../lib/alerts'
 import { AMOUNT_PERCENTS, FORM_INPUT_CLASS, UNSUPPORTED_SIGNER_MESSAGE } from '../lib/constants'
 import { explorerTxUrl } from '../lib/explorer'
@@ -49,7 +52,7 @@ import { buyCurveToken, sellCurveToken, type LaunchpadToken } from '../lib/token
 import { useWallet } from '../store/wallet'
 import { recordActivity } from '../store/activity'
 import { toast } from '../lib/toast'
-import { notifyTelegramPulse, triggerTelegramHaptic } from '../lib/telegram'
+import { notifyTelegramPulse, openTelegramDeepLink, triggerTelegramHaptic } from '../lib/telegram'
 import { TxProgress } from './TxProgress'
 import type { CurveRewardCelebration } from './RewardCelebrationModal'
 
@@ -275,13 +278,27 @@ export function SwapCard({
       setError('Connect your wallet or activate demo mode to execute a swap.')
       return
     }
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: `${isBuy ? 'Buy' : 'Sell'} ${tokenSymbol} on ${isBondingCurve ? 'AstroGate Bonding Curve' : 'Soroswap AMM'}`,
+      subAction: isBondingCurve
+        ? isBuy
+          ? 'astrogate_curve_buy'
+          : 'astrogate_curve_sell'
+        : 'dex_swap',
+      fromAsset: inputSymbol,
+      toAsset: outputSymbol,
+      returnStartAppParam: token.id,
+    })
     if (!signer) {
       setError(UNSUPPORTED_SIGNER_MESSAGE)
       return
     }
     if (amountIn <= 0n) {
       setError('Please enter an amount greater than 0.')
+      return
+    }
+    if (isBondingCurve && isBuy && amountIn < MIN_BUY_XLM_STROOPS) {
+      setError('Minimum curve buy is 0.01 XLM (anti-dust protection).')
       return
     }
     const MAX_SAFE_SWAP_AMOUNT = 10n ** 30n
@@ -883,7 +900,9 @@ export function SwapCard({
                     if (!isBondingCurve || !curve.data || !curveBuyQuote) return null
                     const postNetXlm =
                       curve.data.curve_xlm_net + curveBuyQuote.net_xlm_to_curve
-                    const eligibleCheckpoints = curve.data.burn_vault_remaining === 0n
+                    const eligibleCheckpoints =
+                      curve.data.burn_vault_remaining === 0n &&
+                      effectiveAmountIn >= JACKPOT_MIN_BUY_XLM_STROOPS
                     const wonSpark =
                       eligibleCheckpoints &&
                       curve.data.burn_milestone_stage < 1 &&
@@ -904,12 +923,13 @@ export function SwapCard({
                           <div>
                             🎓 This buy graduates ${tokenSymbol} to Soroswap DEX &amp; wins{' '}
                             <span className="text-amber-300">
-                              +{totalBonus.toLocaleString('en-US')} ${tokenSymbol} Jackpot!
-                            </span>
+                              +{totalBonus.toLocaleString('en-US')} ${tokenSymbol} Jackpot
+                            </span>{' '}
+                            (24h post-grad lock)!
                           </div>
                         ) : (
                           <div>
-                            🎯 Checkpoint unlocked! This buy wins{' '}
+                            🎯 Checkpoint unlocked! This buy (&ge; 10 XLM) escrows{' '}
                             <span className="text-amber-300">
                               +{totalBonus.toLocaleString('en-US')} ${tokenSymbol} bonus
                             </span>{' '}
@@ -933,6 +953,28 @@ export function SwapCard({
         ) : null}
 
         <div>
+          {isBondingCurve && !isBuy ? (
+            <p className="mb-2 rounded-xl border border-[#F5C928]/35 bg-[#F5C928]/10 px-3 py-2 text-xs text-[#F8FAFF]">
+              ⚠️ Selling on the bonding curve forfeits any unclaimed pre-graduation checkpoint jackpot (F3-2B rule).
+            </p>
+          ) : null}
+          {isBuy && publicKey && xlmBase !== undefined && effectiveAmountIn > xlmBase ? (
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#A58BE0]/35 bg-[#8050C8]/15 px-3 py-2 text-xs text-[#F8FAFF]">
+              <span>Need more XLM to buy {tokenSymbol}?</span>
+              <a
+                href={buildAstroWalletBridgeUrl()}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(e) => {
+                  e.preventDefault()
+                  openTelegramDeepLink(buildAstroWalletBridgeUrl())
+                }}
+                className="inline-flex min-h-[36px] items-center rounded-lg bg-[#F5C928] px-3 text-[11px] font-extrabold text-[#101D47] hover:brightness-105"
+              >
+                🌉 Bridge USDC via AstroWallet ↗
+              </a>
+            </div>
+          ) : null}
           {confirmHighRisk ? (
             <p className="mb-2 rounded-lg border border-amber-500/40 bg-amber-950/30 px-3 py-2 text-xs font-medium text-amber-200">
               {slippage >= 10
@@ -1041,8 +1083,7 @@ export function SwapCard({
                   alt="Reward Mascot"
                   width={34}
                   height={34}
-                  className="h-8 w-8 rounded-lg border border-amber-400/60 bg-slate-950"
-                  style={{ imageRendering: 'pixelated' }}
+                  className="pixel-art h-8 w-8 rounded-lg border border-amber-400/60 bg-slate-950"
                 />
                 <span aria-hidden="true" className="animate-flag-flutter -ml-1.5 text-sm">
                   🏁

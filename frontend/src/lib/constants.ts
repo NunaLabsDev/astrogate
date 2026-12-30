@@ -1,16 +1,15 @@
 /**
- * Constantes de UI compartidas por varios formularios de AstroGate.
- * Nada de cifras económico-criticas: las vivas viven en lib/tokenomics.ts
- * y las de red en lib/network.ts. Aquí solo configuración de interfaz.
+ * Shared UI constants for AstroGate forms and cards.
+ * Economic parameters live in `lib/tokenomics.ts` and network configs in `lib/network.ts`.
  */
 
-/** Incrementos de porcentaje del saldo que ofrece la UI en todas las cards. */
+/** Standard percentage quick-fill buttons offered across swap/liquidity cards. */
 export const AMOUNT_PERCENTS = [25, 50, 75, 100] as const
 
-/** Mensaje estándar cuando no se puede preparar el firmante activo. */
+/** Standard error copy when the active signer cannot be constructed. */
 export const UNSUPPORTED_SIGNER_MESSAGE =
   'Unable to prepare signer for the active account.'
 
-/** Clase base de inputs de formulario (design token de las cards). */
+/** Base form input class aligned with the ASTRO 5-color orbital palette (>=16px, >=44px target). */
 export const FORM_INPUT_CLASS =
-  'w-full rounded-lg border border-slate-800 bg-slate-950 px-3.5 py-3 text-base text-slate-100 outline-none focus:border-emerald-500'
+  'min-h-[44px] w-full rounded-xl border border-[#A58BE0]/25 bg-[#0B1433]/80 px-3.5 py-2.5 text-base tabular-nums text-[#F8FAFF] placeholder:text-[#C8CBE8]/50 outline-none transition-colors focus:border-[#A58BE0]/65'

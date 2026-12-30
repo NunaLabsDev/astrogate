@@ -1,16 +1,12 @@
 /**
- * AstroGate Service Worker.
+ * AstroGate Service Worker with MIME/HTML self-healing.
  *
- * Deliberately conservative caching strategy:
  * - Pre-caches application shell (index + hashed assets + manifest/icons).
  * - Navigation: network-first, falling back to cached index.
- * - Static assets: cache-first.
+ * - Static assets: cache-first with HTML-poisoning detection and reload recovery.
  * - NEVER caches RPC, Horizon, wallet relays, or live blockchain data.
- *
- * No offline transactions: app clearly indicates when network connectivity is required.
  */
-// Build ID injected by scripts/stamp-sw.mjs at build time: each deploy
-// gets a fresh cache, and activate handler evicts previous versions.
+// Build ID injected by scripts/stamp-sw.mjs at build time.
 const CACHE = 'astrogate-shell-__BUILD_ID__'
 const SHELL = [
   '/manifest.webmanifest',
@@ -18,6 +14,20 @@ const SHELL = [
   '/icon-192.png',
   '/icon-512.png',
 ]
+
+function isValidAssetResponse(pathname, res) {
+  if (!res || !res.ok) return false
+  const ct = (res.headers.get('Content-Type') || '').toLowerCase()
+  if (ct.includes('text/html')) return false
+  if (pathname.endsWith('.css')) return ct.includes('text/css')
+  if (pathname.endsWith('.js') || pathname.endsWith('.mjs')) return ct.includes('javascript')
+  if (pathname.endsWith('.wasm')) return ct.includes('wasm')
+  if (pathname.endsWith('.webmanifest') || pathname.endsWith('.json')) {
+    return ct.includes('json') || ct.includes('manifest')
+  }
+  if (/\.(png|jpe?g|webp|svg|ico|gif)$/i.test(pathname)) return ct.startsWith('image/')
+  return true
+}
 
 async function precache() {
   const cache = await caches.open(CACHE)
@@ -36,7 +46,7 @@ async function precache() {
     [...assets].map(async (url) => {
       try {
         const response = await fetch(url, { cache: 'no-cache' })
-        if (response.ok) await cache.put(url, response)
+        if (isValidAssetResponse(url, response)) await cache.put(url, response)
       } catch {
         // Failing asset does not invalidate cached shell.
       }
@@ -47,7 +57,7 @@ async function precache() {
     SHELL.map(async (url) => {
       try {
         const response = await fetch(url, { cache: 'no-cache' })
-        if (response.ok) await cache.put(url, response)
+        if (isValidAssetResponse(url, response)) await cache.put(url, response)
       } catch {
         // Non-critical icons / manifest assets.
       }
@@ -123,9 +133,19 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       (async () => {
         const cached = await caches.match(request)
-        if (cached) return cached
-        const response = await fetch(request)
-        if (response.ok) {
+        if (cached && isValidAssetResponse(url.pathname, cached)) {
+          return cached
+        }
+        if (cached) {
+          const cache = await caches.open(CACHE)
+          await cache.delete(request)
+        }
+        let response = await fetch(request, cached ? { cache: 'reload' } : undefined)
+        if (!isValidAssetResponse(url.pathname, response)) {
+          // Retry bypassing & overwriting any poisoned browser HTTP disk-cache entry
+          response = await fetch(request, { cache: 'reload' })
+        }
+        if (isValidAssetResponse(url.pathname, response)) {
           const cache = await caches.open(CACHE)
           await cache.put(request, response.clone())
         }

@@ -12,18 +12,10 @@ import { fileURLToPath } from 'node:url'
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..')
 
-/** Orígenes que la app usa de verdad (lib/xlm.ts, wallet kit, friendbot, reown fonts). */
+/** Orígenes que la app usa de verdad (lib/xlm.ts, Stellar RPC/Horizon, Friendbot, Telegram). */
 const REQUIRED_ORIGINS = [
   'https://*.stellar.org',
   'wss://*.stellar.org',
-  'https://*.walletconnect.com',
-  'https://*.walletconnect.org',
-  'wss://*.walletconnect.com',
-  'wss://*.walletconnect.org',
-  'https://*.reown.com',
-  'https://*.web3modal.org',
-  'https://*.web3modal.com',
-  'https://fonts.reown.com',
   'https://api.coinbase.com',
   'https://api.binance.com',
   'https://api.coingecko.com',
@@ -32,8 +24,17 @@ const REQUIRED_ORIGINS = [
   'https://web.telegram.org',
 ]
 
-/** Orígenes eliminados del código (lib/xlm.ts ya no consulta CryptoCompare; Pinata sustituido por logos SHA-256 en Worker; API/MCP via Pages Functions same-origin). */
-const RETIRED_ORIGINS = ['cryptocompare', 'pinata', 'api.telegram.org', 'workers.dev']
+/** Orígenes y directivas eliminados del código (Reown/WalletConnect/Web3Modal retirados; cero unsafe-inline). */
+const RETIRED_ORIGINS = [
+  'cryptocompare',
+  'pinata',
+  'api.telegram.org',
+  'workers.dev',
+  'walletconnect',
+  'reown',
+  'web3modal',
+  'unsafe-inline',
+]
 
 /** Cabeceras de seguridad compartidas que deben coincidir en todos los entornos. */
 const SHARED_SECURITY_HEADERS = [

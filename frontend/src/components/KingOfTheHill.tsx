@@ -192,12 +192,12 @@ export function KingOfTheHill({
                 {grad.percent.toFixed(1)}%
               </span>
             </div>
-            <div className="mt-1 h-2 w-full overflow-hidden rounded-full border border-amber-500/30 bg-slate-950">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-amber-400 via-emerald-400 to-teal-300 transition-all duration-500"
-                style={{ width: `${Math.min(100, Math.max(5, grad.percent))}%` }}
-              />
-            </div>
+            <progress
+              max={100}
+              value={Math.min(100, Math.max(5, grad.percent))}
+              aria-label={`King graduation progress ${grad.percent.toFixed(1)}%`}
+              className="astro-progress mt-1 astro-progress--gold border border-[#F5C928]/35"
+            />
           </div>
 
           {onSelect ? (

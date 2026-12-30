@@ -61,7 +61,13 @@ export function LiquidityPosition({ token }: { token: LaunchpadToken }) {
       setError(xlmReserveError)
       return
     }
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: `Remove Soroswap LP liquidity for $${token.symbol ?? 'TOKEN'}`,
+      subAction: 'soroswap_remove_liquidity',
+      fromAsset: `${token.symbol ?? 'TOKEN'}-XLM LP`,
+      toAsset: 'XLM',
+      returnStartAppParam: token.id,
+    })
     if (!signer) {
       setError(UNSUPPORTED_SIGNER_MESSAGE)
       return

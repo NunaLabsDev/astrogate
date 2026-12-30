@@ -9,12 +9,22 @@ const LINK_TIMESTAMP_WINDOW_SECONDS = 300
 const NONCE_TTL_SECONDS = 600
 const SECRET_SEED_PATTERN = /\bS[A-Z2-7]{55}\b/
 
+export interface LinkedAccountProfile {
+  address: string
+  kind: 'classic' | 'smart'
+  label: string
+  isDefault: boolean
+}
+
 export interface StoredWalletLink {
   network: 'testnet' | 'mainnet'
   username: string
   tgUserId: number
   primaryPublicKey: string
   wallets: string[]
+  accounts?: LinkedAccountProfile[]
+  preferredNetwork?: 'testnet' | 'mainnet'
+  activeAddress?: string
   verifiedTelegram: boolean
   updatedAt: number
 }
@@ -395,13 +405,19 @@ export async function linkWalletIdentity(
   return record
 }
 
+function isStellarAnyAddress(addr: string): boolean {
+  return Boolean(decodeStellarPublicKey(addr)) || /^C[A-Z2-7]{55}$/.test(addr)
+}
+
 async function resolveFromAstroWalletDirectory(
   rawQuery: string,
   network: 'testnet' | 'mainnet',
   env: Env,
+  opts?: { internal?: boolean },
 ): Promise<StoredWalletLink | null> {
   const cleanQuery = rawQuery.trim().replace(/^@/, '')
   if (!cleanQuery) return null
+  const isInternal = opts?.internal === true
   const astroWalletBase = env.ASTROWALLET_API_BASE_URL?.trim().replace(/\/+$/, '')
   if (!env.ASTROWALLET && !astroWalletBase) return null
 
@@ -411,9 +427,10 @@ async function resolveFromAstroWalletDirectory(
         ? AbortSignal.timeout(3_500)
         : undefined
     const path = `/v1/identity/resolve?q=${encodeURIComponent(cleanQuery)}`
-    const ecoSecret = env.ECOSYSTEM_SHARED_INTENT_SECRET?.trim()
+    const ecoSecret = isInternal ? env.ECOSYSTEM_SHARED_INTENT_SECRET?.trim() : ''
     const headers: Record<string, string> = {
       Accept: 'application/json',
+      'X-Astro-Network': network,
       ...(ecoSecret ? { 'X-Ecosystem-Secret': ecoSecret } : {}),
     }
     let res: Response
@@ -440,17 +457,45 @@ async function resolveFromAstroWalletDirectory(
       telegramUserId?: string
       username?: string
       primaryAddress?: string
-      accounts?: Array<{ address?: string }>
+      preferredNetwork?: string
+      activeAddress?: string
+      accounts?: Array<{
+        address?: string
+        kind?: string
+        label?: string
+        isDefault?: boolean
+      }>
     } | null
     if (
       json?.ok &&
       json.found &&
       typeof json.primaryAddress === 'string' &&
-      decodeStellarPublicKey(json.primaryAddress)
+      isStellarAnyAddress(json.primaryAddress)
     ) {
-      const wallets = (json.accounts ?? [])
-        .map((a) => a.address?.trim() ?? '')
-        .filter((addr) => Boolean(decodeStellarPublicKey(addr)))
+      const parsedAccounts: LinkedAccountProfile[] = (json.accounts ?? [])
+        .map((a, idx) => {
+          const address = a.address?.trim() ?? ''
+          if (!isStellarAnyAddress(address)) return null
+          return {
+            address,
+            kind: a.kind === 'smart' ? ('smart' as const) : ('classic' as const),
+            label:
+              typeof a.label === 'string' && a.label.trim()
+                ? a.label.trim().slice(0, 48)
+                : `Wallet ${idx + 1}`,
+            isDefault: Boolean(a.isDefault || address === json.primaryAddress),
+          }
+        })
+        .filter((item): item is LinkedAccountProfile => item !== null)
+      const wallets = parsedAccounts.map((a) => a.address)
+      const preferredNetwork =
+        json.preferredNetwork === 'mainnet' || json.preferredNetwork === 'testnet'
+          ? json.preferredNetwork
+          : undefined
+      const activeAddress =
+        typeof json.activeAddress === 'string' && isStellarAnyAddress(json.activeAddress)
+          ? json.activeAddress
+          : undefined
       const fallbackUname = /^[a-z0-9_]{3,32}$/i.test(cleanQuery)
         ? cleanQuery.toLowerCase()
         : ''
@@ -462,6 +507,9 @@ async function resolveFromAstroWalletDirectory(
           : 0,
         primaryPublicKey: json.primaryAddress,
         wallets: wallets.length > 0 ? wallets : [json.primaryAddress],
+        ...(parsedAccounts.length > 0 ? { accounts: parsedAccounts } : {}),
+        ...(preferredNetwork ? { preferredNetwork } : {}),
+        ...(activeAddress ? { activeAddress } : {}),
         verifiedTelegram: true,
         updatedAt: Date.now(),
       }
@@ -476,21 +524,31 @@ async function resolveFromAstroWalletDirectory(
 export async function resolveWalletIdentity(
   rawQuery: string,
   env: Env,
+  opts?: { internal?: boolean },
 ): Promise<StoredWalletLink | null> {
   const query = rawQuery.trim()
   if (!query) return null
+  const isInternal = opts?.internal === true
   const { network } = resolveWorkerNetwork(env)
 
+  const isStellar = isStellarAnyAddress(query)
+  const isNumeric = /^\d+$/.test(query)
+
+  // Public lookups allow @username handles only (never numeric tgUserId or reverse G.../C... lookup)
+  if (!isInternal && (isStellar || isNumeric)) {
+    return null
+  }
+
   // Priorizar AstroWallet (AstroID SSO — Pillar 1) sobre caché local KV de AstroGate
-  const cleanOrRaw = decodeStellarPublicKey(query) || /^\d+$/.test(query)
+  const cleanOrRaw = isStellar || isNumeric
     ? query
     : normalizeTelegramUsername(query)
   const astroId = cleanOrRaw
-    ? await resolveFromAstroWalletDirectory(cleanOrRaw, network, env)
+    ? await resolveFromAstroWalletDirectory(cleanOrRaw, network, env, { internal: isInternal })
     : null
   if (astroId) return astroId
 
-  if (decodeStellarPublicKey(query)) {
+  if (isInternal && isStellar) {
     const pkRaw = await kvGet(`wlink:${network}:pk:${query}`, env)
     if (pkRaw) {
       try {
@@ -517,7 +575,7 @@ export async function resolveWalletIdentity(
     return null
   }
 
-  if (/^\d+$/.test(query)) {
+  if (isInternal && isNumeric) {
     const raw = await kvGet(`wlink:${network}:uid:${query}`, env)
     if (raw) {
       try {

@@ -70,8 +70,7 @@ export function SplashScreen() {
                 alt={nft.label}
                 width={56}
                 height={56}
-                className="h-14 w-14 rounded-xl"
-                style={{ imageRendering: 'pixelated' }}
+                className="pixel-art h-14 w-14 rounded-xl"
               />
             </div>
           ))}

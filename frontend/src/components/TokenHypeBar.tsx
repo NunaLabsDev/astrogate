@@ -81,7 +81,11 @@ export function TokenHypeBar({
       openWalletModal('connect')
       return
     }
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: `Burn ${burnAmountInput} $${symbol} to post on-chain shout`,
+      subAction: 'astrogate_burn_shout',
+      fromAsset: symbol,
+    })
     if (!signer) {
       setError(UNSUPPORTED_SIGNER_MESSAGE)
       return

@@ -18,15 +18,16 @@ import {
   sanitizeTwitterUrl,
   shortAddress,
 } from '../lib/format'
-import { explorerContractUrl, explorerAccountUrl, explorerTxUrl } from '../lib/explorer'
+import { explorerContractUrl, explorerAccountUrl } from '../lib/explorer'
 import { classifyTokenEvent } from '../lib/token-events'
 import {
   tokenPriceInXlmNumber,
   formatTokenPrice,
   formatUsdPrice,
-  SOROSWAP_MINIMUM_LIQUIDITY,
 } from '../lib/soroswap'
 import { TokenArt } from '../components/TokenArt'
+import { TokenEcosystemBar } from '../components/token/TokenEcosystemBar'
+import { TokenSupplyAuditSection } from '../components/token/TokenSupplyAuditSection'
 import { SwapCard } from '../components/SwapCard'
 import {
   RewardCelebrationModal,
@@ -57,8 +58,6 @@ import {
   graduationProgressForListing,
   MILESTONE_2_PAIR_XLM,
   rugProofStatus,
-  SOROSWAP_SWAP_FEE_PERCENT,
-  STELLAR_BURN_ADDRESS,
   STROOPS_PER_UNIT,
   whaleThresholdBase,
   type RugProofStatus,
@@ -73,7 +72,6 @@ import {
   triggerMilestoneBurn,
   type LaunchpadToken,
 } from '../lib/token'
-import { LAUNCHPAD_CONTRACT_ID } from '../lib/network'
 import { getTelegramWebApp, telegramMiniAppUrl } from '../lib/telegram'
 import { DEFAULT_XLM_USD_PRICE, validateXlmReserve, XLM_DECIMALS } from '../lib/xlm'
 import { useXlmBalance } from '../hooks/useXlmBalance'
@@ -258,7 +256,12 @@ export function TokenPage() {
       toast.error('Insufficient XLM reserve', { message: xlmReserveError })
       return
     }
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: `Extend 90-day Soroban TTL for $${token.symbol ?? 'TOKEN'}`,
+      subAction: 'soroban_extend_ttl',
+      fromAsset: token.symbol ?? 'TOKEN',
+      returnStartAppParam: id,
+    })
     if (!signer) {
       toast.error('Active wallet does not support signing')
       return
@@ -284,7 +287,12 @@ export function TokenPage() {
       toast.error('Insufficient XLM reserve', { message: xlmReserveError })
       return
     }
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: `Trigger milestone Proof-of-Burn for $${token.symbol ?? 'TOKEN'}`,
+      subAction: 'astrogate_milestone_burn',
+      toAsset: token.symbol ?? 'TOKEN',
+      returnStartAppParam: id,
+    })
     if (!signer) {
       toast.error('Active wallet does not support signing')
       return
@@ -320,7 +328,12 @@ export function TokenPage() {
       toast.error('Insufficient XLM reserve', { message: xlmReserveError })
       return
     }
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: `Claim vested creator tokens for $${token.symbol}`,
+      subAction: 'astrogate_claim_vesting',
+      toAsset: token.symbol,
+      returnStartAppParam: id,
+    })
     if (!signer) {
       toast.error('Active wallet does not support signing')
       return
@@ -356,7 +369,12 @@ export function TokenPage() {
       toast.error('Insufficient XLM reserve', { message: xlmReserveError })
       return
     }
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: `Trigger anti-MEV buyback & burn for $${token.symbol} (+2% XLM rebate)`,
+      subAction: 'astrogate_buyback_burn',
+      toAsset: token.symbol,
+      returnStartAppParam: id,
+    })
     if (!signer) {
       toast.error('Active wallet does not support signing')
       return
@@ -394,7 +412,12 @@ export function TokenPage() {
       toast.error('Insufficient XLM reserve', { message: xlmReserveError })
       return
     }
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: `Claim escrowed jackpot for $${token.symbol}`,
+      subAction: 'astrogate_claim_jackpot',
+      toAsset: token.symbol,
+      returnStartAppParam: id,
+    })
     if (!signer) {
       toast.error('Active wallet does not support signing')
       return
@@ -435,7 +458,12 @@ export function TokenPage() {
       return
     }
     setConfirmRefund(false)
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: `Refund stalled launch XLM for $${token.symbol}`,
+      subAction: 'astrogate_refund_stalled',
+      toAsset: 'XLM',
+      returnStartAppParam: id,
+    })
     if (!signer) {
       toast.error('Active wallet does not support signing')
       return
@@ -663,8 +691,7 @@ export function TokenPage() {
                 alt="Sorobits Pioneer Mascot"
                 width={44}
                 height={44}
-                className="h-11 w-11 rounded-xl border border-amber-400/70 bg-slate-950"
-                style={{ imageRendering: 'pixelated' }}
+                className="pixel-art h-11 w-11 rounded-xl border border-amber-400/70 bg-slate-950"
               />
               <span aria-hidden="true" className="animate-flag-flutter -ml-2 text-lg">
                 🏁
@@ -749,6 +776,12 @@ export function TokenPage() {
         </div>
 
         {/* Middle Row: Static action pills first (so async badges never shift Copy/Watch/Share) */}
+        <TokenEcosystemBar
+          tokenId={id}
+          symbol={token.symbol}
+          pairId={pool.data?.pairId ?? null}
+          isGraduated={!isBondingCurve}
+        />
         <div className="min-h-[60px] sm:min-h-[28px] flex flex-wrap items-center gap-1.5 text-xs">
           <button
             type="button"
@@ -864,16 +897,14 @@ export function TokenPage() {
               {graduationPercent}% · {grad.currentXlm.toFixed(0)}/{GRADUATION_TARGET_XLM.toLocaleString('en-US')} XLM
             </span>
           </div>
-          <div className="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden border border-slate-800">
-            <div
-              className={`h-full rounded-full transition-all duration-500 ${
-                grad.graduated
-                  ? 'bg-gradient-to-r from-emerald-400 to-teal-300'
-                  : 'bg-gradient-to-r from-sky-400 via-indigo-400 to-amber-400'
-              }`}
-              style={{ width: `${Math.max(2, graduationPercent)}%` }}
-            />
-          </div>
+          <progress
+            max={100}
+            value={Math.max(2, graduationPercent)}
+            aria-label={`Graduation progress ${graduationPercent}%`}
+            className={`astro-progress astro-progress--sm border border-[#A58BE0]/25 ${
+              grad.graduated ? 'astro-progress--emerald' : ''
+            }`}
+          />
         </div>
       </div>
 
@@ -1262,404 +1293,37 @@ export function TokenPage() {
                     ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
                 }}
               />
-            ) : activeTab === 'holders' ? (
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 shadow-sm space-y-4 text-xs">
-                <div
-                  className={`rounded-xl border p-3.5 space-y-1.5 ${
-                    holderAnalysis.riskLevel === 'low'
-                      ? 'border-emerald-500/30 bg-emerald-950/20 text-emerald-200'
-                      : holderAnalysis.riskLevel === 'medium'
-                        ? 'border-amber-500/30 bg-amber-950/20 text-amber-200'
-                        : 'border-rose-500/40 bg-rose-950/25 text-rose-200'
-                  }`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-bold text-sm">
-                      {holderAnalysis.riskLevel === 'low'
-                        ? '🟢'
-                        : holderAnalysis.riskLevel === 'medium'
-                          ? '🟡'
-                          : '🔴'}{' '}
-                      {holderAnalysis.riskLabel}
-                    </span>
-                    <span className="font-mono text-[11px] opacity-90">
-                      Top Wallet: {holderAnalysis.topSingleWalletPercent.toFixed(2)}% · Top 10: {holderAnalysis.top10WalletsPercent.toFixed(2)}%
-                    </span>
-                  </div>
-                  <p className="text-[11px] opacity-90 leading-relaxed">
-                    {holderAnalysis.riskSummary}
-                  </p>
-                </div>
-
-                {/* Supply Distribution Bar */}
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-300">
-                    <span>
-                      🟩 {isBondingCurve ? 'Launchpad Vault' : 'Pool AMM'}:{' '}
-                      <strong>{poolSupplyPct.toFixed(1)}%</strong>
-                    </span>
-                    <span>
-                      🟨 Creator: <strong>{holderAnalysis.creatorSharePercent.toFixed(2)}%</strong>
-                    </span>
-                    <span>
-                      🟦 Traders / Outside:{' '}
-                      <strong>
-                        {Math.max(
-                          0,
-                          walletsSupplyPct - holderAnalysis.creatorSharePercent,
-                        ).toFixed(2)}
-                        %
-                      </strong>
-                    </span>
-                  </div>
-                  <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-900 border border-slate-800">
-                    <div
-                      className="bg-emerald-500"
-                      style={{ width: `${Math.max(0, Math.min(100, poolSupplyPct))}%` }}
-                      title={`AMM Pool: ${poolSupplyPct.toFixed(2)}%`}
-                    />
-                    <div
-                      className="bg-amber-400"
-                      style={{
-                        width: `${Math.max(0, Math.min(100 - poolSupplyPct, holderAnalysis.creatorSharePercent))}%`,
-                      }}
-                      title={`Creator: ${holderAnalysis.creatorSharePercent.toFixed(2)}%`}
-                    />
-                    <div
-                      className="bg-sky-400"
-                      style={{
-                        width: `${Math.max(
-                          0,
-                          Math.min(
-                            100,
-                            walletsSupplyPct - holderAnalysis.creatorSharePercent,
-                          ),
-                        )}%`,
-                      }}
-                      title="External Trader Wallets"
-                    />
-                  </div>
-                </div>
-
-                {/* Top Observed Addresses */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 border-b border-slate-800/80 pb-1.5">
-                    <span>Observed Custody &amp; Top Wallets</span>
-                    <span>Balance · Supply %</span>
-                  </div>
-                  {holderAnalysis.holders.length === 0 ? (
-                    <p className="py-4 text-center text-slate-500">
-                      No holder movements observed in recent ledger window.
-                    </p>
-                  ) : (
-                    <div className="divide-y divide-slate-800/50 max-h-64 overflow-y-auto font-mono">
-                      {holderAnalysis.holders.slice(0, 15).map((entry) => {
-                        const tagBadge =
-                          entry.tag === 'pool'
-                            ? { text: 'AMM Pool', cls: 'bg-emerald-500/20 text-emerald-300' }
-                            : entry.tag === 'creator'
-                              ? { text: 'Creator', cls: 'bg-amber-500/20 text-amber-300' }
-                              : entry.tag === 'burn'
-                                ? { text: 'Burned', cls: 'bg-slate-700/40 text-slate-300' }
-                                : { text: 'Wallet', cls: 'bg-sky-500/20 text-sky-300' }
-                        const url = entry.address.startsWith('C')
-                          ? explorerContractUrl(entry.address)
-                          : explorerAccountUrl(entry.address)
-                        return (
-                          <div
-                            key={entry.address}
-                            className="py-2 flex items-center justify-between gap-2 text-[11px]"
-                          >
-                            <div className="flex items-center gap-2 min-w-0">
-                              <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold shrink-0 ${tagBadge.cls}`}>
-                                {tagBadge.text}
-                              </span>
-                              <a
-                                href={url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="truncate text-slate-300 hover:text-sky-300 hover:underline"
-                              >
-                                {shortAddress(entry.address)} ↗
-                              </a>
-                            </div>
-                            <div className="shrink-0 text-right">
-                              <span className="text-white font-semibold">
-                                {formatGroupedAmount(entry.balance, token.decimals)}
-                              </span>{' '}
-                              <span className="text-slate-400">
-                                ({entry.sharePercent.toFixed(2)}%)
-                              </span>
-                            </div>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                <p className="text-[10px] text-slate-500">
-                  Live estimate built directly from Soroswap pool reserves, creator balance, and recent RPC SEP-41 transfer events without a centralized indexer.
-                </p>
-              </div>
-            ) : activeTab === 'audit' ? (
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 shadow-sm space-y-4 text-xs">
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-3">
-                    <p className="text-slate-400">Launchpad Registry</p>
-                    <p className="mt-1 font-semibold text-white">
-                      {info.data.verifiedLaunchpad
-                        ? '✓ AstroGate Fair Launch (On-Chain)'
-                        : 'Soroswap External Discovery'}
-                    </p>
-                    {info.data.creator ? (
-                      <a
-                        href={explorerAccountUrl(info.data.creator)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-1 inline-block font-mono text-[11px] text-sky-400 hover:underline"
-                      >
-                        Creator {shortAddress(info.data.creator)} ↗
-                      </a>
-                    ) : null}
-                  </div>
-
-                  <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-3">
-                    <p className="text-slate-400">Mint Ownership</p>
-                    <p className="mt-1 font-semibold text-white">
-                      {!info.data.ownerSupported
-                        ? 'Unknown (no get_owner)'
-                        : info.data.owner === null ||
-                            info.data.owner === STELLAR_BURN_ADDRESS
-                          ? '✓ Renounced Forever (0 supply inflation)'
-                          : `⚠️ Active: ${shortAddress(info.data.owner)}`}
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-3">
-                    <p className="text-slate-400">Soroswap LP Lock</p>
-                    <p className="mt-1 font-semibold text-white">
-                      {lpBurn.isPending
-                        ? 'Verifying LP lock…'
-                        : lpBurn.data?.lpProtection === 'locked-7y'
-                          ? '✓ 100% Initial LP Locked 7 Years (Launchpad)'
-                          : lpBurn.data?.fullyBurned
-                            ? '✓ 100% Withdrawable LP Burned'
-                            : lpBurn.data
-                              ? `${lpBurn.data.burnedPercent.toFixed(1)}% LP protected`
-                              : 'No AMM pair'}
-                    </p>
-                    {lpBurn.data ? (
-                      <div className="mt-1.5 space-y-1">
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-900">
-                          <div
-                            className={`h-full rounded-full ${
-                              lpBurn.data.fullyBurned
-                                ? 'bg-emerald-400'
-                                : 'bg-amber-400'
-                            }`}
-                            style={{
-                              width: `${Math.min(100, Math.max(0, lpBurn.data.burnedPercent))}%`,
-                            }}
-                          />
-                        </div>
-                        <p className="font-mono text-[10px] text-slate-400">
-                          {formatAmount(lpBurn.data.burnedLp, XLM_DECIMALS)} /{' '}
-                          {formatAmount(lpBurn.data.totalSupply, XLM_DECIMALS)} LP @{' '}
-                          {lpBurn.data.lpProtection === 'locked-7y' ? (
-                            <a
-                              href={explorerContractUrl(LAUNCHPAD_CONTRACT_ID)}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-sky-400 hover:underline"
-                            >
-                              {shortAddress(LAUNCHPAD_CONTRACT_ID)} ↗
-                            </a>
-                          ) : (
-                            <a
-                              href={explorerAccountUrl(STELLAR_BURN_ADDRESS)}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-sky-400 hover:underline"
-                            >
-                              {shortAddress(STELLAR_BURN_ADDRESS)} ↗
-                            </a>
-                          )}
-                        </p>
-                        <p className="font-mono text-[10px] text-slate-500">
-                          + {SOROSWAP_MINIMUM_LIQUIDITY.toString()} stroops locked permanently in Pair
-                        </p>
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-3">
-                    <p className="text-slate-400">Live Supply & Contracts</p>
-                    <p className="mt-1 font-mono font-semibold text-white">
-                      {formatGroupedAmount(info.data.totalSupply, info.data.decimals)} ${token.symbol}
-                    </p>
-                    {burnedSupplyBase > 0n ? (
-                      <p className="mt-0.5 font-mono text-[10px] text-amber-300">
-                        🔥 {formatGroupedAmount(burnedSupplyBase, info.data.decimals)} burned permanently
-                      </p>
-                    ) : null}
-                    {pool.data?.pairId ? (
-                      <a
-                        href={explorerContractUrl(pool.data.pairId)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-1 inline-block font-mono text-[11px] text-sky-400 hover:underline"
-                      >
-                        Pair {shortAddress(pool.data.pairId)} ↗
-                      </a>
-                    ) : null}
-                  </div>
-                </div>
-
-                {/* Where Tokens & XLM Live Breakdown */}
-                <div className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-3.5 space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-semibold text-slate-200">
-                      📊 Token & XLM Custody Breakdown
-                    </p>
-                    {info.data.initialSupply ? (
-                      <span className="font-mono text-[11px] text-slate-400">
-                        Initial Cap:{' '}
-                        {formatGroupedAmount(info.data.initialSupply, info.data.decimals)}
-                      </span>
-                    ) : null}
-                  </div>
-
-                  <div className="space-y-1.5 font-mono text-[11px]">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-slate-400">
-                        {isBondingCurve
-                          ? 'Launchpad Curve + DEX/Burn Custody'
-                          : 'Soroswap AMM Pool (Tradable)'}
-                      </span>
-                      <span className="text-emerald-300 font-semibold">
-                        {formatGroupedAmount(
-                          isBondingCurve ? launchpadCustodyBase : reserveToken,
-                          token.decimals,
-                        )}{' '}
-                        ${token.symbol} ({poolSupplyPct.toFixed(2)}%) +{' '}
-                        {formatGroupedAmount(liquidity, XLM_DECIMALS)} XLM
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-slate-400">Holder Wallets (Creator + Buyers)</span>
-                      <span className="text-sky-300 font-semibold">
-                        {formatGroupedAmount(circulatingWalletsBase, token.decimals)} ${token.symbol} (
-                        {walletsSupplyPct.toFixed(2)}%)
-                      </span>
-                    </div>
-                    {info.data.xlmLpAmount !== undefined && info.data.tokenLpAmount !== undefined ? (
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-slate-400">Genesis Pool Seed</span>
-                        <span className="text-slate-300">
-                          {formatGroupedAmount(info.data.tokenLpAmount, info.data.decimals)} ${token.symbol} +{' '}
-                          {formatAmount(info.data.xlmLpAmount, XLM_DECIMALS)} XLM
-                        </span>
-                      </div>
-                    ) : null}
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-slate-400">Swap Fee Flow</span>
-                      <span className="text-slate-300">
-                        {isBondingCurve
-                          ? '0.30% / 0.50% / 0.25% Buy · 1.20%–1.80% Sell · 40K Jackpot Ladder'
-                          : `${SOROSWAP_SWAP_FEE_PERCENT.toFixed(2)}% LP → Pool · 0% Protocol Fee · 0% Transfer Tax`}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-slate-400">Developer Treasury</span>
-                      <a
-                        href={explorerAccountUrl(DEVELOPER_TREASURY_ADDRESS)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="font-mono text-sky-400 hover:text-sky-300"
-                      >
-                        {shortAddress(DEVELOPER_TREASURY_ADDRESS)} ↗
-                      </a>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-                  <span className="text-[11px] text-slate-400">
-                    Keep Soroban token & registry state alive for 90 days.
-                  </span>
-                  <button
-                    type="button"
-                    disabled={extendingTtl}
-                    onClick={() => void onExtendTtl()}
-                    className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-sky-500 hover:text-sky-300 disabled:opacity-50"
-                  >
-                    {extendingTtl ? 'Extending TTL…' : '⏳ Refresh 90-Day TTL'}
-                  </button>
-                </div>
-              </div>
             ) : (
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 shadow-sm space-y-2">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-800/80 text-[11px] font-mono text-slate-400">
-                  <span>Action · Amount</span>
-                  <span>Trader · Ledger · Tx</span>
-                </div>
-                {trades.length === 0 ? (
-                  <p className="text-xs text-slate-500 text-center py-6">
-                    No on-chain swaps recorded yet. Trade to initiate the curve!
-                  </p>
-                ) : (
-                  <div className="divide-y divide-slate-800/50 max-h-72 overflow-y-auto">
-                    {trades.map((ev) => {
-                      const isBuy = classifyTokenEvent(ev, tradePairScope) === 'buy'
-                      const isWhale = ev.amount >= whaleThreshold
-                      return (
-                        <div
-                          key={ev.id}
-                          className="py-2 flex items-center justify-between gap-2 text-xs font-mono"
-                        >
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span
-                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                                isBuy
-                                  ? 'bg-emerald-500/20 text-emerald-300'
-                                  : 'bg-rose-500/20 text-rose-300'
-                              }`}
-                            >
-                              {isBuy ? '🟢 BUY' : '🔴 SELL'}
-                            </span>
-                            <span className="text-white font-bold">
-                              {formatAmount(ev.amount, token.decimals)} ${token.symbol}
-                            </span>
-                            {isWhale ? (
-                              <span
-                                className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300"
-                                title="Trade ≥ 1% of fair-launch supply"
-                              >
-                                🐋 Whale
-                              </span>
-                            ) : null}
-                          </div>
-                          <div className="flex items-center gap-2 text-slate-400 text-[11px] shrink-0">
-                            <span>by {shortAddress((isBuy ? ev.to : ev.from) ?? '')}</span>
-                            <span className="text-slate-500">#{ev.ledger}</span>
-                            {ev.txHash ? (
-                              <a
-                                href={explorerTxUrl(ev.txHash)}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="text-sky-400 hover:text-sky-300 underline"
-                              >
-                                tx ↗
-                              </a>
-                            ) : null}
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
-                )}
-              </div>
+              <TokenSupplyAuditSection
+                activeTab={activeTab}
+                tokenSymbol={token.symbol ?? 'TOKEN'}
+                tokenDecimals={token.decimals}
+                isBondingCurve={isBondingCurve}
+                holderAnalysis={holderAnalysis}
+                poolSupplyPct={poolSupplyPct}
+                walletsSupplyPct={walletsSupplyPct}
+                launchpadCustodyBase={launchpadCustodyBase}
+                reserveToken={reserveToken}
+                liquidity={liquidity}
+                circulatingWalletsBase={circulatingWalletsBase}
+                burnedSupplyBase={burnedSupplyBase}
+                verifiedLaunchpad={Boolean(info.data.verifiedLaunchpad)}
+                creator={info.data.creator}
+                ownerSupported={info.data.ownerSupported}
+                owner={info.data.owner}
+                totalSupply={info.data.totalSupply}
+                initialSupply={info.data.initialSupply}
+                xlmLpAmount={info.data.xlmLpAmount}
+                tokenLpAmount={info.data.tokenLpAmount}
+                pairId={pool.data?.pairId}
+                lpBurnPending={lpBurn.isPending}
+                lpBurnData={lpBurn.data}
+                extendingTtl={extendingTtl}
+                onExtendTtl={() => void onExtendTtl()}
+                trades={trades}
+                tradePairScope={tradePairScope}
+                whaleThreshold={whaleThreshold}
+              />
             )}
           </div>
         </div>

@@ -2,11 +2,17 @@
 
 > **Live Testnet IDs (`v4.5`):** [`docs/CONTRACTS_AND_NETWORK.md`](./docs/CONTRACTS_AND_NETWORK.md) · **Docs Index:** [`docs/INDEX.md`](./docs/INDEX.md)
 
-## Verified State (`main`, 2026-12-04)
-- **Exclusive `AstroWallet` Custody (`@AstroID` SSO & `AstroConnect v1`):** Fully removed legacy `<HotWalletModal />`, `src/lib/hot-wallet/`, and Reown connectors; `MiniAppShell` uses 0-click `AstroID` auto-resolution, `@astrowallet/connect@1.0.0` (`astroWalletConnectSigner` supporting both `signTransaction` and `signAuthEntry`), `@astrowallet/ui-tokens@1.0.0`, 1-tap multi-key switching, and `ASTROWALLET` Service Binding (`env.ASTROWALLET` before `ASTRO_KV`), keeping disposable Testnet `Demo` accounts only. Dedicated Mainnet KV namespace (`ca8b049fffe34e84882b4bea199b8783`) provisioned in `wrangler.jsonc`.
-- **Fair-Flywheel v4.5 + Sorobits Pillar 4 Decoupling:** Live Testnet Launchpad (`CB5VMD...FAPK`, 48h timelock, 7Y LP lock, escrowed Spark/Crown jackpots, `trigger_buyback_burn_with_bounty`), `$ASTRO` SEP-41 token (`CAI637...SXRE`), and decoupled Sorobits SEP-50 (`CBVETC...7G3I3`, `set_launchpad_optional(Option<Address>)`).
-- **Verification Passed:**
-  - Rust (`cargo test --workspace`): **69/69** (`19` launchpad + `23` sorobits + `27` token).
-  - Worker & Frontend (`tsc -p tsconfig.worker.json && npm run check`): `oxlint` `0` errors/warnings, **29 Vitest files / 236 tests**, `smoke:render`, `verify:pwa`, `check:csp`.
-- **Live Cloudflare Testnet:** Worker `astrogate-stellar` (`e6e480ab-039f-44a8-ac9c-4024d394cfa2`, cron `*/5 * * * *`) · Pages `https://astrogate.pages.dev` (`@AstroGateSorobanBot`, `@AstroSoroban`, `@AstroGateFeed`).
-- **Next Gate:** Prepare Gate 3 Mainnet contracts (using dedicated Mainnet KV `ca8b049fffe34e84882b4bea199b8783`) & standalone Pillar 4 `Sorobits NFT Marketplace` while Gate 1 (`AstroWallet`) and Gate 2 (`AstroDex`) run live dual-network execution.
+## Verified State (`main`, 2026-12-30)
+- **Hardened `AstroWallet` Integration (`@AstroID` SSO & `AstroConnect v1`):**
+  - Closed **P0-1** (`GET /api/v1/wallet/resolve` enforces `403` on unauthenticated numeric ID / reverse `G...`/`C...` lookups, strips private fields on public `@username` lookups, adds IP rate limit `60/min`).
+  - Closed **P0-2** (`POST /api/v1/wallet/connect/requests` enforces `X-Telegram-Init-Data` verification, `401` unauth on Mainnet, zero `X-Ecosystem-Secret` on unauth Testnet sandbox, server-side canonical `app` & `expectedTelegramUserId` pinning, `128 KB` body cap, `X-Request-Id`, and `X-Astro-Network` routing).
+  - Retired legacy local custody endpoints (`/api/v1/wallet/link`, `/api/v1/wallet/vault` → `410 Gone`).
+  - Synced refreshed `@astrowallet/connect@1.0.0` & `@astrowallet/ui-tokens@1.0.0` vendor tarballs and **removed `@creit.tech/stellar-wallets-kit` v2** (-355 packages, zero Reown/WalletConnect/Web3Modal origins).
+- **Orbital Glass UX & Strict CSP:**
+  - Adopted genuine 5-color orbital palette (`#0B1433`, `#172C69`, `#8050C8`, `#A58BE0`, `#F5C928`, `#F15A24`), mobile GPU blur budget, `>= 44px` touch targets, `tabular-nums`, and self-healing `sw.js`.
+  - Removed hard login wall (instant read-only browsing + Connect Strip), added `AccountSwitcherDrawer` (`G... Classic` / `C... Smart` + Friendbot + Astro Nuna quick links), Testnet Web-Audit Sandbox, and ecosystem CTAs (`AstroDex` Forensic X-Ray / Pro Chart, `AstroWallet` Drop & ClearRail Bridge, Sorobits Collectibles).
+  - Eliminated all inline `style={{}}` across TSX/HTML and enforced strict CSP (`style-src 'self'`, zero `'unsafe-inline'`, zero Reown/WalletConnect) across `_headers`, `vercel.json`, and `nginx.conf`.
+- **Fair-Flywheel v4.5 + `F3-2B` Bindings:**
+  - Live Testnet contracts (`CB5VMD...FAPK`, `CBVETC...7G3I3`, `CAI637...SXRE`) remain active with zero pending upgrade; `F3-2B` WASMs (`9175f58e...55f1`, `3e952520...a4dd`) are built locally with regenerated TS bindings (`frontend/src/contracts/`), `MIN_BUY_XLM_STROOPS` (`0.01 XLM`), `JACKPOT_MIN_BUY_XLM_STROOPS` (`10 XLM`), sell-forfeit & 24h lock UI guards, and `finalize_expired_*` recovery bindings ready for Testnet/Gate 3 upgrade.
+- **Live Cloudflare Testnet:** Worker `astrogate-stellar` (cron `*/5 * * * *`) · Pages `https://astrogate.pages.dev` (`@AstroGateSorobanBot`, `@AstroNunaCommunity`, `@AstroGateFeed`).
+- **Next Gate:** Testnet `F3-2B` contract upgrade + Gate 3 Mainnet rollout (explicit owner approval required), plus `divCeil` parity sync in `ASTROdex/packages/dex-aggregator/src/astrogate-curve/curve-math.ts`.

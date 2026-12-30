@@ -1,5 +1,7 @@
 import { Link } from 'react-router'
+import { buildAstroDexMarketUrl } from '../lib/ecosystem'
 import { explorerTxUrl } from '../lib/explorer'
+import { openTelegramDeepLink } from '../lib/telegram'
 import {
   CROWN_JACKPOT_TOKENS,
   GRADUATION_JACKPOT_TOKENS,
@@ -80,8 +82,7 @@ export function RewardCelebrationModal({
                 alt="Sorobits Pioneer Mascot"
                 width={76}
                 height={76}
-                className="h-18 w-18 rounded-xl"
-                style={{ imageRendering: 'pixelated' }}
+                className="pixel-art h-18 w-18 rounded-xl"
               />
             </div>
 
@@ -101,8 +102,7 @@ export function RewardCelebrationModal({
               alt="Graduate Badge"
               width={40}
               height={40}
-              className="animate-bounce absolute right-2 bottom-2 h-10 w-10 rounded-xl border border-emerald-400/70 bg-slate-950 shadow-md"
-              style={{ imageRendering: 'pixelated' }}
+              className="pixel-art animate-bounce absolute right-2 bottom-2 h-10 w-10 rounded-xl border border-emerald-400/70 bg-slate-950 shadow-md"
             />
           ) : null}
         </div>
@@ -170,13 +170,27 @@ export function RewardCelebrationModal({
             🎉 Awesome! Continue
           </button>
           {celebration.graduated ? (
-            <Link
-              to="/dex"
-              onClick={onClose}
-              className="min-h-[42px] inline-flex items-center justify-center rounded-xl border border-emerald-400/50 bg-emerald-500/20 px-3.5 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/30 transition"
-            >
-              🎓 Soroswap DEX →
-            </Link>
+            <>
+              <Link
+                to="/dex"
+                onClick={onClose}
+                className="min-h-[44px] inline-flex items-center justify-center rounded-xl border border-emerald-400/50 bg-emerald-500/20 px-3.5 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/30 transition"
+              >
+                🎓 Soroswap DEX →
+              </Link>
+              <a
+                href={buildAstroDexMarketUrl()}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(e) => {
+                  e.preventDefault()
+                  openTelegramDeepLink(buildAstroDexMarketUrl())
+                }}
+                className="min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#F15A24] px-3.5 py-2 text-xs font-extrabold text-white hover:brightness-110 transition"
+              >
+                📈 Trade on AstroDex ↗
+              </a>
+            </>
           ) : null}
         </div>
 

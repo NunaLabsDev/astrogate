@@ -9,7 +9,10 @@ import {
   type QuestProgressSummary,
 } from '../../worker/quests'
 import { explorerAccountUrl, explorerContractUrl } from '../lib/explorer'
-import { buildSorobitsMarketplaceUrl } from '../lib/ecosystem'
+import {
+  buildAstroWalletCollectiblesUrl,
+  buildSorobitsMarketplaceUrl,
+} from '../lib/ecosystem'
 import { errorMessage, shortAddress } from '../lib/format'
 import { formatUsdPrice } from '../lib/soroswap'
 import { DEFAULT_XLM_USD_PRICE, validateXlmReserve } from '../lib/xlm'
@@ -18,7 +21,6 @@ import { useXlmUsdPrice } from '../hooks/useXlmUsdPrice'
 import {
   NETWORK_NAME,
   SOROBITS_CONTRACT_ID,
-  SOROBITS_WASM_HASH,
 } from '../lib/network'
 import {
   COSMIC_REALMS,
@@ -57,6 +59,12 @@ import {
   SorobitEvolutionModal,
   type SorobitEvolutionReveal,
 } from '../components/SorobitEvolutionModal'
+import { SorobitsForgeCard } from '../components/sorobits/SorobitsForgeCard'
+import {
+  SorobitsPendingCommitBanner,
+  SorobitsQuestsSection,
+  SorobitsRealmsSection,
+} from '../components/sorobits/SorobitsQuestsSection'
 import { toast } from '../lib/toast'
 import { useActivity } from '../store/activity'
 import { useCreatedTokens } from '../store/creations'
@@ -359,7 +367,11 @@ export function SorobitsPage() {
       toast.error(xlmErr)
       return
     }
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: 'Claim free Starter Sorobit (Pioneer)',
+      subAction: 'sorobits_claim_pioneer',
+      returnStartAppParam: 'sorobits',
+    })
     if (!signer) return
     setClaimingPioneer(true)
     try {
@@ -382,7 +394,12 @@ export function SorobitsPage() {
       toast.error(xlmErr)
       return
     }
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: 'Mint Sorobits Mystery Capsule (7 XLM)',
+      subAction: 'sorobits_mint_capsule',
+      fromAsset: 'XLM',
+      returnStartAppParam: 'sorobits',
+    })
     if (!signer) return
     setMintingCapsule(true)
     try {
@@ -405,7 +422,11 @@ export function SorobitsPage() {
       toast.error(xlmErr)
       return
     }
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: `Claim Sorobits Quest Badge: ${title}`,
+      subAction: 'sorobits_claim_quest',
+      returnStartAppParam: 'sorobits',
+    })
     if (!signer) return
     setClaimingArchetype(archetypeId)
     try {
@@ -431,7 +452,11 @@ export function SorobitsPage() {
       toast.error(xlmErr)
       return
     }
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: `Sync on-chain XP & rank tier for Sorobit #${tokenId}`,
+      subAction: 'sorobits_sync_epigenetics',
+      returnStartAppParam: 'sorobits',
+    })
     if (!signer) return
     setSyncingTokenId(tokenId)
     try {
@@ -503,7 +528,11 @@ export function SorobitsPage() {
       return
     }
     setConfirmForgePair(null)
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: `Forge Ascended Sorobit from #${burnIdA} & #${burnIdB}`,
+      subAction: 'sorobits_forge_ascend',
+      returnStartAppParam: 'sorobits',
+    })
     if (!signer) return
     setForging(true)
     try {
@@ -587,7 +616,11 @@ export function SorobitsPage() {
 
   async function onFinalizeExpiredCommit(kind: 'capsule' | 'forge') {
     if (anyBusy) return
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: `Finalize expired Sorobits ${kind} commit`,
+      subAction: 'sorobits_finalize_expired',
+      returnStartAppParam: 'sorobits',
+    })
     if (!signer) return
     if (kind === 'capsule') setMintingCapsule(true)
     else setForging(true)
@@ -618,48 +651,16 @@ export function SorobitsPage() {
 
   return (
     <div className="space-y-5">
-      {isOwnerSession && (pendingCapsuleCommit.data || pendingForgeCommit.data) && (
-        <section
-          role="status"
-          className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 space-y-2.5"
-        >
-          <p className="text-sm font-bold text-amber-200">
-            Pending Sorobits Commit Detected
-          </p>
-          <p className="text-xs text-amber-100/90 leading-relaxed">
-            An interrupted {pendingCapsuleCommit.data ? 'Capsule' : 'Forge'} commit is active on-chain.
-            Finalize it after expiry (or resume from the same device if local entropy is saved) so nothing stays locked.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {pendingCapsuleCommit.data && (
-              <button
-                type="button"
-                disabled={anyBusy}
-                onClick={() =>
-                  void onFinalizeExpiredCommit('capsule')
-                }
-                className="min-h-[44px] rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
-              >
-                {loadPendingCommitEntropy(publicKey ?? '', 'capsule')
-                  ? 'Finalize / Recover Capsule Commit'
-                  : 'Finalize Expired Capsule Commit'}
-              </button>
-            )}
-            {pendingForgeCommit.data && (
-              <button
-                type="button"
-                disabled={anyBusy}
-                onClick={() => void onFinalizeExpiredCommit('forge')}
-                className="min-h-[44px] rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
-              >
-                {loadPendingCommitEntropy(publicKey ?? '', 'forge')
-                  ? 'Finalize / Recover Forge Commit'
-                  : 'Finalize Expired Forge Commit'}
-              </button>
-            )}
-          </div>
-        </section>
-      )}
+      {isOwnerSession ? (
+        <SorobitsPendingCommitBanner
+          hasCapsule={Boolean(pendingCapsuleCommit.data)}
+          hasForge={Boolean(pendingForgeCommit.data)}
+          hasCapsuleEntropy={Boolean(loadPendingCommitEntropy(publicKey ?? '', 'capsule'))}
+          hasForgeEntropy={Boolean(loadPendingCommitEntropy(publicKey ?? '', 'forge'))}
+          anyBusy={anyBusy}
+          onFinalize={(kind) => void onFinalizeExpiredCommit(kind)}
+        />
+      ) : null}
       {/* Hero + Immediate 3-Step Mint & Evolve Journey */}
       <section className="relative overflow-hidden rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-slate-900 via-indigo-950/50 to-slate-950 p-5 sm:p-7 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -716,6 +717,14 @@ export function SorobitsPage() {
             >
               👛 Portfolio
             </Link>
+            <a
+              href={buildAstroWalletCollectiblesUrl()}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#A58BE0]/40 bg-[#8050C8]/20 px-3.5 text-xs font-bold text-[#F8FAFF] hover:bg-[#8050C8]/35 transition"
+            >
+              👀 View in AstroWallet ↗
+            </a>
             {(() => {
               const marketUrl = buildSorobitsMarketplaceUrl()
               return marketUrl ? (
@@ -723,7 +732,7 @@ export function SorobitsPage() {
                   href={marketUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-violet-500/40 bg-violet-500/15 px-3.5 py-2.5 text-xs font-semibold text-violet-200 hover:bg-violet-500/25 transition"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-violet-500/40 bg-violet-500/15 px-3.5 text-xs font-semibold text-violet-200 hover:bg-violet-500/25 transition"
                 >
                   🏛️ Pillar 4 NFT Market
                 </a>
@@ -1034,8 +1043,7 @@ export function SorobitsPage() {
                         <img
                           src={item.animatedDataUrl}
                           alt={item.name}
-                          className="h-16 w-16 shrink-0 rounded-xl border border-slate-700 bg-slate-950 group-hover:scale-105 transition"
-                          style={{ imageRendering: 'pixelated' }}
+                          className="pixel-art h-16 w-16 shrink-0 rounded-xl border border-slate-700 bg-slate-950 group-hover:scale-105 transition"
                         />
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -1117,214 +1125,37 @@ export function SorobitsPage() {
             )}
 
             {/* Astral Forge (2 -> 1 Gen+1) */}
-            {isOwnerSession && tradeableOwned.length >= 2 ? (
-              <div
-                id="astral-forge"
-                className="rounded-xl border border-amber-500/35 bg-amber-950/15 p-4 space-y-3"
-              >
-                <div>
-                  <p className="text-sm font-bold text-amber-200">
-                    ⚒️ Astral Forge (2 → 1 Ascended Gen+1)
-                  </p>
-                  <p className="text-xs text-slate-400">
-                    Combine any 2 tradeable Sorobits to forge 1 higher-generation
-                    pilot (+500 bonus XP, +1 Shield Tier, and 1 freed Capsule
-                    slot).
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <select
-                    aria-label="First Sorobit to burn"
-                    disabled={anyBusy}
-                    value={String(resolvedForgeIds[0] ?? '')}
-                    onChange={(e) => {
-                      setForgeSelection([e.target.value, forgeSelection[1]])
-                      setConfirmForgePair(null)
-                    }}
-                    className="min-w-[160px] flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 disabled:opacity-50"
-                  >
-                    {tradeableOwned.map((t) => (
-                      <option
-                        key={t.tokenId}
-                        value={String(t.tokenId)}
-                        disabled={t.tokenId === resolvedForgeIds[1]}
-                      >
-                        #{t.tokenId} · {getRealmForItem(t).name} (Gen{' '}
-                        {t.generation} · {t.xpScore} XP)
-                      </option>
-                    ))}
-                  </select>
-                  <span className="font-mono text-xs font-bold text-amber-300">
-                    +
-                  </span>
-                  <select
-                    aria-label="Second Sorobit to burn"
-                    disabled={anyBusy}
-                    value={String(resolvedForgeIds[1] ?? '')}
-                    onChange={(e) => {
-                      setForgeSelection([forgeSelection[0], e.target.value])
-                      setConfirmForgePair(null)
-                    }}
-                    className="min-w-[160px] flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 disabled:opacity-50"
-                  >
-                    {tradeableOwned.map((t) => (
-                      <option
-                        key={t.tokenId}
-                        value={String(t.tokenId)}
-                        disabled={t.tokenId === resolvedForgeIds[0]}
-                      >
-                        #{t.tokenId} · {getRealmForItem(t).name} (Gen{' '}
-                        {t.generation} · {t.xpScore} XP)
-                      </option>
-                    ))}
-                  </select>
-                  {confirmForgePair ===
-                    `${resolvedForgeIds[0]}:${resolvedForgeIds[1]}` &&
-                  resolvedForgeIds[0] !== null &&
-                  resolvedForgeIds[1] !== null ? (
-                    <>
-                      <button
-                        type="button"
-                        disabled={anyBusy}
-                        onClick={() => void onForgeAscend()}
-                        className="rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-400 disabled:opacity-50 transition"
-                      >
-                        {forging
-                          ? 'Forging…'
-                          : `⚠️ Confirm Burn #${resolvedForgeIds[0]} & #${resolvedForgeIds[1]}`}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={anyBusy}
-                        onClick={() => setConfirmForgePair(null)}
-                        className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800 disabled:opacity-50 transition"
-                      >
-                        Cancel
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={
-                        anyBusy ||
-                        resolvedForgeIds[0] === null ||
-                        resolvedForgeIds[1] === null ||
-                        resolvedForgeIds[0] === resolvedForgeIds[1]
-                      }
-                      onClick={() => void onForgeAscend()}
-                      className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 disabled:opacity-50 transition"
-                    >
-                      {forging ? 'Forging…' : '🔥 Burn 2 & Forge Gen+1'}
-                    </button>
-                  )}
-                </div>
-              </div>
+            {isOwnerSession ? (
+              <SorobitsForgeCard
+                tradeableOwned={tradeableOwned}
+                resolvedForgeIds={resolvedForgeIds}
+                forgeSelection={forgeSelection}
+                confirmForgePair={confirmForgePair}
+                anyBusy={anyBusy}
+                forging={forging}
+                onChangeSelection={setForgeSelection}
+                onClearConfirm={() => setConfirmForgePair(null)}
+                onForgeAscend={() => void onForgeAscend()}
+              />
             ) : null}
           </div>
         ) : null}
 
-        {/* Compact Bonus Milestone Unlocks (without duplicate old badge cards) */}
-        <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="text-sm font-semibold text-white">
-                ✨ Bonus Milestone Sorobits
-              </h3>
-              <p className="text-xs text-slate-400">
-                Earn extra free on-chain Sorobits automatically as you launch
-                and trade on AstroGate.
-              </p>
-            </div>
-            <Link
-              to="/market"
-              className="text-xs font-semibold text-sky-400 hover:underline"
-            >
-              Explore Market →
-            </Link>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {bonusBadges.map((badge, idx) => {
-              const archetypeId = idx + 2
-              const unlocked = Boolean(
-                inspectedAddress && questProgress.unlocked[badge.id],
-              )
-              const claimedOnChain = claimedSet.has(archetypeId)
-              const canClaim = unlocked && !claimedOnChain && isOwnerSession
-              return (
-                <div
-                  key={badge.id}
-                  className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-xs ${
-                    claimedOnChain || unlocked
-                      ? 'border-emerald-500/35 bg-emerald-950/15'
-                      : 'border-slate-800 bg-slate-950/60'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-white">
-                      {badge.emoji} {badge.title}
-                    </p>
-                    <p className="truncate text-[11px] text-slate-400">
-                      {badge.criteria}
-                    </p>
-                  </div>
-                  {claimedOnChain ? (
-                    <span className="shrink-0 font-mono text-[10px] font-bold text-emerald-300">
-                      ✓ Claimed
-                    </span>
-                  ) : canClaim ? (
-                    <button
-                      type="button"
-                      disabled={anyBusy}
-                      onClick={() =>
-                        void onClaimQuestBadge(archetypeId, badge.title)
-                      }
-                      className="shrink-0 rounded-lg bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50 transition"
-                    >
-                      {claimingArchetype === archetypeId ? '…' : 'Claim'}
-                    </button>
-                  ) : (
-                    <span className="shrink-0 text-[10px] text-slate-500">
-                      {unlocked ? 'Ready' : 'Locked'}
-                    </span>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </div>
+        <SorobitsQuestsSection
+          bonusBadges={bonusBadges}
+          inspectedAddress={inspectedAddress}
+          questProgress={questProgress}
+          claimedSet={claimedSet}
+          isOwnerSession={isOwnerSession}
+          anyBusy={anyBusy}
+          claimingArchetype={claimingArchetype}
+          onClaimQuestBadge={(archetypeId, title) =>
+            void onClaimQuestBadge(archetypeId, title)
+          }
+        />
       </section>
 
-      {/* 7 Cosmic Realms (Collector Lore) */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 sm:p-6">
-        <h2 className="text-lg font-semibold text-white">
-          ✨ 7 Cosmic Realms (Collector Lore)
-        </h2>
-        <p className="mt-1 text-xs text-slate-400">
-          Every Sorobit belongs to one of seven timeless Stellar realms —
-          shaping its starlight palette, rare gear, and destiny in the cosmos.
-        </p>
-
-        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
-          {COSMIC_REALMS.map((realm) => (
-            <div
-              key={realm.name}
-              className={`rounded-xl border bg-gradient-to-br p-3 ${realm.accent}`}
-            >
-              <p className={`text-xs font-bold ${realm.badge}`}>{realm.name}</p>
-              <p className="mt-0.5 text-[11px] font-medium text-white/90">
-                {realm.tagline}
-              </p>
-              <p className="mt-1.5 text-[11px] text-slate-300/80 leading-snug">
-                {realm.description}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        <p className="mt-4 font-mono text-[11px] text-slate-500 break-all">
-          Sorobits Contract: {SOROBITS_CONTRACT_ID} · WASM: {SOROBITS_WASM_HASH}
-        </p>
-      </section>
+      <SorobitsRealmsSection />
 
       {/* Interactive NFT Detail Modal */}
       {modalTokenId !== null ? (
@@ -1487,8 +1318,7 @@ function SorobitDetailModal({
                 <img
                   src={animatedMode ? item.animatedDataUrl : item.imageDataUrl}
                   alt={item.name}
-                  className="h-44 w-44 rounded-xl border border-slate-700 bg-slate-950"
-                  style={{ imageRendering: 'pixelated' }}
+                  className="pixel-art h-44 w-44 rounded-xl border border-slate-700 bg-slate-950"
                 />
                 <button
                   type="button"
@@ -1514,12 +1344,12 @@ function SorobitDetailModal({
                       {item.xpScore} XP
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all"
-                      style={{ width: `${tierInfo.progressPct}%` }}
-                    />
-                  </div>
+                  <progress
+                    max={100}
+                    value={Math.max(0, Math.min(100, tierInfo.progressPct))}
+                    aria-label={`XP evolution progress ${tierInfo.progressPct}%`}
+                    className="astro-progress astro-progress--cosmic"
+                  />
                   <p className="text-[11px] text-slate-400">
                     {tierInfo.nextTierName
                       ? `${tierInfo.xpToNext} XP to unlock ${tierInfo.nextTierName} (${tierInfo.nextThreshold} XP) and upgrade this NFT's on-chain pixel frame.`

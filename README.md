@@ -12,7 +12,7 @@ AstroGate is a decentralized, zero-backend Fair-Launchpad, AMM interface, and on
   - **0.30% (`30,000`)** Developer / Protocol Ecosystem allocation transferred to `treasury` on graduation.
   - **Anti-MEV Deflation & 48h Governance**: chunked DEX Buyback & Burn (`trigger_buyback_burn` / `trigger_buyback_burn_with_bounty` capped at `min(0.25% pool, 0.8000000 XLM)` per `300s` with `+2%` XLM keeper rebate), 3-tier Burn-to-Chat (`burn_shout`), and 48h contract upgrade timelock (`propose_upgrade`/`execute_upgrade`/`cancel_upgrade`).
 - **Sorobits (SEP-50) On-Chain Pixel Collectibles**: `32×32` deterministic & generative pixel avatars rendered natively on-chain via RLE + SVG (`render_svg`, `animated_svg`) with 256-bit genomes (`BytesN<32>`), commit-reveal RNG (`commit_capsule`/`reveal_capsule`, `commit_forge`/`reveal_forge`), epigenetic XP/rank evolution, free Soulbound `AGQ01` Pioneer badge, and 48h upgrade timelock.
-- **Telegram-Only Mini App & Live Feed Bot (`@AstroGateSorobanBot`)**: External browsers receive a clean presentation landing page redirecting into Telegram; the `MiniAppShell` loads strictly after Worker-side HMAC-SHA256 `initData` session verification (`POST /api/telegram/session`, 24h TTL). Community commands run in `@AstroSoroban` while automated on-chain alerts & digests stream strictly to `@AstroGateFeed`.
+- **Telegram-Only Mini App & Live Feed Bot (`@AstroGateSorobanBot`)**: External browsers receive a clean presentation landing page redirecting into Telegram (with Testnet-only sandbox exploration); the `MiniAppShell` loads strictly after Worker-side HMAC-SHA256 `initData` session verification (`POST /api/telegram/session`, `<= 300s` TTL). Community commands run in `@AstroNunaCommunity` while automated on-chain alerts & digests stream strictly to `@AstroGateFeed`.
 
 ---
 
@@ -46,7 +46,7 @@ flowchart TD
     Launchpad -. "7Y LP Lock & Legacy Burn" .-> Blackhole["Contract Vault / Legacy Blackhole"]
     Worker["Cloudflare Pages Functions + astrogate-stellar Worker (@AstroGateSorobanBot)"] <--> RPC
     Worker -- "Automated Alerts Only" --> Feed["@AstroGateFeed"]
-    Worker <--> Community["@AstroSoroban (Commands Only)"]
+    Worker <--> Community["@AstroNunaCommunity (Commands Only)"]
 ```
 
 ---

@@ -2,7 +2,11 @@ import { Keypair } from '@stellar/stellar-sdk'
 import { describe, expect, it, vi } from 'vitest'
 import {
   buildAstroDexMarketUrl,
+  buildAstroDexXrayUrl,
+  buildAstroWalletBridgeUrl,
+  buildAstroWalletCollectiblesUrl,
   buildAstroWalletConnectUrl,
+  buildAstroWalletDropUrl,
   buildSorobitsMarketplaceUrl,
   getAstroWalletApiBaseUrl,
   resolveAstroWalletIdentity,
@@ -10,6 +14,28 @@ import {
 import { astroWalletConnectSigner } from './signer'
 
 describe('ecosystem helpers (AstroWallet SSO & AstroDex)', () => {
+  it('provides canonical AstroNuna ecosystem defaults when env vars are omitted', () => {
+    expect(buildAstroWalletConnectUrl('t-vault')).toBe(
+      'https://t.me/AstroNunaWalletBot/wallet?startapp=t-vault',
+    )
+    expect(buildAstroWalletDropUrl()).toBe(
+      'https://t.me/AstroNunaWalletBot/wallet?startapp=t-activity',
+    )
+    expect(buildAstroWalletBridgeUrl()).toBe(
+      'https://t.me/AstroNunaWalletBot/wallet?startapp=t-wallet',
+    )
+    expect(buildAstroWalletCollectiblesUrl()).toBe(
+      'https://t.me/AstroNunaWalletBot/wallet?startapp=t-nfts',
+    )
+    expect(buildAstroDexMarketUrl()).toBe(
+      'https://t.me/AstroNunaDexBot/dex?startapp=tab_radar',
+    )
+    expect(buildAstroDexXrayUrl('CAI637WCEILQF3ZYOV6BRUCX532XQIVOOJ4CRWFPWHQRJHOH5OKHSXRE')).toBe(
+      'https://t.me/AstroNunaDexBot/dex?startapp=scan_CAI637WCEILQF3ZYOV6BRUCX532XQIVOOJ4CRWFPWHQRJHOH5OKHSXRE',
+    )
+    expect(getAstroWalletApiBaseUrl()).toBe('https://wallet.astronuna.com')
+  })
+
   it('builds Telegram deep links when bot usernames are provided', () => {
     expect(
       buildAstroWalletConnectUrl('t-vault', {
@@ -99,11 +125,17 @@ describe('ecosystem helpers (AstroWallet SSO & AstroDex)', () => {
 
   it('routes astroWalletConnectSigner through @astrowallet/connect with botUsername, sourceAddress, and xdrSha256', async () => {
     const pub = Keypair.random().publicKey()
-    const captured: { app?: { botUsername?: string }; payload?: { sourceAddress?: string; xdrSha256?: string } } = {}
+    const captured: {
+      networkHeader?: string | null
+      app?: { botUsername?: string; returnStartAppParam?: string }
+      payload?: { sourceAddress?: string; xdrSha256?: string; subAction?: string; fromAsset?: string; toAsset?: string }
+    } = {}
     const originalFetch = globalThis.fetch
     globalThis.fetch = vi.fn(async (input, init) => {
       const url = String(input)
       if (url.endsWith('/api/v1/wallet/connect/requests') && init?.method === 'POST') {
+        const headers = new Headers(init.headers)
+        captured.networkHeader = headers.get('X-Astro-Network')
         const parsed = JSON.parse(String(init.body)) as typeof captured
         captured.app = parsed.app
         captured.payload = parsed.payload
@@ -146,12 +178,25 @@ describe('ecosystem helpers (AstroWallet SSO & AstroDex)', () => {
     }) as typeof fetch
 
     try {
-      const signer = astroWalletConnectSigner(pub)
+      const signer = astroWalletConnectSigner(pub, {
+        humanSummary: 'Buy ASTRO on AstroGate Bonding Curve',
+        subAction: 'astrogate_curve_buy',
+        fromAsset: 'XLM',
+        toAsset: 'ASTRO',
+        returnStartAppParam: 'CAI637WCEILQF3ZYOV6BRUCX532XQIVOOJ4CRWFPWHQRJHOH5OKHSXRE',
+      })
       const res = await signer.signTransaction('UNSIGNED_XDR_BASE64', {})
       expect(res.signedTxXdr).toBe('SIGNED_XDR_BASE64')
       expect(res.signerAddress).toBe(pub)
+      expect(captured.networkHeader).toBe('testnet')
       expect(captured.app?.botUsername).toBe('AstroGateSorobanBot')
+      expect(captured.app?.returnStartAppParam).toBe(
+        'CAI637WCEILQF3ZYOV6BRUCX532XQIVOOJ4CRWFPWHQRJHOH5OKHSXRE',
+      )
       expect(captured.payload?.sourceAddress).toBe(pub)
+      expect(captured.payload?.subAction).toBe('astrogate_curve_buy')
+      expect(captured.payload?.fromAsset).toBe('XLM')
+      expect(captured.payload?.toAsset).toBe('ASTRO')
       expect(captured.payload?.xdrSha256).toMatch(/^[a-f0-9]{64}$/)
     } finally {
       globalThis.fetch = originalFetch

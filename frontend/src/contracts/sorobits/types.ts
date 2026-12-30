@@ -93,7 +93,9 @@ export const SorobitsError = {
   320 : { message: "CommitMissing" },
   321 : { message: "CommitNotReady" },
   322 : { message: "CommitMismatch" },
-  323 : { message: "DirectMintDisabled" }
+  323 : { message: "DirectMintDisabled" },
+  324 : { message: "CommitExpired" },
+  325 : { message: "CommitNotExpired" }
 }
 
 /**

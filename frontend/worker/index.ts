@@ -293,13 +293,13 @@ async function resolveAccountArgOrSender(
     const cleanAcct = trimmed.toUpperCase().replace(/[^A-Z2-7]/g, '')
     if (isAccountAddr(cleanAcct)) return cleanAcct
     if (/^@?[a-zA-Z0-9_]{3,32}$/.test(trimmed)) {
-      const resolved = await resolveWalletIdentity(trimmed, env)
+      const resolved = await resolveWalletIdentity(trimmed, env, { internal: true })
       if (resolved?.primaryPublicKey) return resolved.primaryPublicKey
     }
     return null
   }
   if (typeof senderTgId === 'number' && senderTgId > 0) {
-    const resolved = await resolveWalletIdentity(String(senderTgId), env)
+    const resolved = await resolveWalletIdentity(String(senderTgId), env, { internal: true })
     if (resolved?.primaryPublicKey) return resolved.primaryPublicKey
   }
   return null
@@ -661,7 +661,7 @@ async function handleTextMessage(
       sendTypingNonBlocking(token, chatId, threadId)
       const lookupQuery = cleanArg || (msg.from?.id ? String(msg.from.id) : '')
       const upperAcct = lookupQuery.toUpperCase().replace(/[^A-Z2-7]/g, '')
-      const resolved = lookupQuery ? await resolveWalletIdentity(lookupQuery, env) : null
+      const resolved = lookupQuery ? await resolveWalletIdentity(lookupQuery, env, { internal: true }) : null
       if (!resolved && isAccountAddr(upperAcct)) {
         const account = await fetchHorizonAccountSummary(upperAcct, env)
         await sendRenderedView(
@@ -1245,7 +1245,10 @@ export function pulseCorsHeaders(
   appBaseUrl?: string,
   requestOrigin?: string,
 ): Record<string, string> {
-  const allowedOrigins = new Set<string>(['https://astrogate.pages.dev'])
+  const allowedOrigins = new Set<string>([
+    'https://astrogate.pages.dev',
+    'https://gate.astronuna.com',
+  ])
   if (appBaseUrl && appBaseUrl.startsWith('https://')) {
     allowedOrigins.add(appBaseUrl.replace(/\/+$/, ''))
   }
@@ -1386,8 +1389,15 @@ export async function handleWorkerRequest(
 
     let initData = request.headers.get('X-Telegram-Init-Data')?.trim() ?? ''
     if (!initData) {
+      const sessionBodyText = await request.text().catch(() => '')
+      if (new TextEncoder().encode(sessionBodyText).byteLength > 65_536) {
+        return Response.json(
+          { ok: false, error: 'Payload exceeds 64 KB limit' },
+          { status: 413, headers: cors },
+        )
+      }
       try {
-        const body = (await request.json()) as { initData?: string }
+        const body = JSON.parse(sessionBodyText) as { initData?: string }
         initData = typeof body.initData === 'string' ? body.initData.trim() : ''
       } catch {
         // Ignore empty or non-JSON body
@@ -1443,6 +1453,7 @@ export async function handleWorkerRequest(
     if (origin) {
       const allowedOrigin =
         origin === 'https://astrogate.pages.dev' ||
+        origin === 'https://gate.astronuna.com' ||
         origin === url.origin ||
         /^https:\/\/[a-z0-9-]+\.astrogate\.pages\.dev$/.test(origin) ||
         (env.APP_BASE_URL && origin === env.APP_BASE_URL.replace(/\/+$/, ''))
@@ -1479,7 +1490,14 @@ export async function handleWorkerRequest(
 
     let body: { txHash?: string }
     try {
-      body = (await request.json()) as { txHash?: string }
+      const pulseBodyText = await request.text()
+      if (new TextEncoder().encode(pulseBodyText).byteLength > 65_536) {
+        return Response.json(
+          { ok: false, error: 'Payload exceeds 64 KB limit' },
+          { status: 413, headers: cors },
+        )
+      }
+      body = JSON.parse(pulseBodyText) as { txHash?: string }
     } catch {
       return Response.json({ ok: false }, { status: 400, headers: cors })
     }

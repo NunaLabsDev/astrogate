@@ -42,7 +42,12 @@ export function BurnCard({ token }: { token: LaunchpadToken }) {
       setError('Connect your wallet or activate demo mode to burn tokens.')
       return
     }
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: `Permanently burn ${amount} $${token.symbol ?? 'TOKEN'}`,
+      subAction: 'token_burn',
+      fromAsset: token.symbol ?? 'TOKEN',
+      returnStartAppParam: token.id,
+    })
     if (!signer) {
       setError(UNSUPPORTED_SIGNER_MESSAGE)
       return

@@ -39,7 +39,7 @@ export interface ModerationVerdict {
 }
 
 /**
- * Fast deterministic anti-phishing guard for `@AstroGateCommunity`.
+ * Fast deterministic anti-phishing guard for `@AstroNunaCommunity`.
  * Blocks classic wallet-drainer / fake airdrop lures without touching legitimate Stellar or AstroGate links.
  */
 export function detectScamOrPhishing(text: string): ModerationVerdict {

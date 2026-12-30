@@ -468,8 +468,7 @@ export function PortfolioPage() {
                       <img
                         src={item.animatedDataUrl}
                         alt={item.name}
-                        className="h-16 w-16 shrink-0 rounded-lg border border-slate-700 bg-slate-950"
-                        style={{ imageRendering: 'pixelated' }}
+                        className="pixel-art h-16 w-16 shrink-0 rounded-lg border border-slate-700 bg-slate-950"
                       />
                       <div className="min-w-0 flex-1 text-xs">
                         <p className="truncate font-semibold text-white">

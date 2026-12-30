@@ -227,8 +227,7 @@ export function SorobitEvolutionModal({
                     alt={p.name}
                     width={64}
                     height={64}
-                    className="h-16 w-16 rounded-xl"
-                    style={{ imageRendering: 'pixelated' }}
+                    className="pixel-art h-16 w-16 rounded-xl"
                   />
                 </div>
               ))}
@@ -248,8 +247,7 @@ export function SorobitEvolutionModal({
                 alt={after.name}
                 width={96}
                 height={96}
-                className="h-24 w-24 rounded-xl"
-                style={{ imageRendering: 'pixelated' }}
+                className="pixel-art h-24 w-24 rounded-xl"
               />
             </div>
           )}
@@ -285,8 +283,7 @@ export function SorobitEvolutionModal({
                     alt={`Before #${syncBefore.tokenId}`}
                     width={40}
                     height={40}
-                    className="h-10 w-10 rounded-lg border border-slate-700 opacity-80"
-                    style={{ imageRendering: 'pixelated' }}
+                    className="pixel-art h-10 w-10 rounded-lg border border-slate-700 opacity-80"
                   />
                   <div>
                     <p className="text-[10px] uppercase text-slate-500">
@@ -306,8 +303,7 @@ export function SorobitEvolutionModal({
                       alt={`Parent #${p.tokenId}`}
                       width={34}
                       height={34}
-                      className="h-8 w-8 rounded-lg border border-slate-700 opacity-75"
-                      style={{ imageRendering: 'pixelated' }}
+                      className="pixel-art h-8 w-8 rounded-lg border border-slate-700 opacity-75"
                     />
                   ))}
                   <span className="font-mono text-[10px] text-slate-400">
@@ -334,8 +330,7 @@ export function SorobitEvolutionModal({
                   alt={`After #${after.tokenId}`}
                   width={40}
                   height={40}
-                  className="h-10 w-10 rounded-lg border border-amber-400/70"
-                  style={{ imageRendering: 'pixelated' }}
+                  className="pixel-art h-10 w-10 rounded-lg border border-amber-400/70"
                 />
               </div>
             </div>

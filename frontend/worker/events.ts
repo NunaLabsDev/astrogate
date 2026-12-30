@@ -274,7 +274,7 @@ const E2E_SMOKE_SHOUT_PREFIXES = ['[Testnet E2E]', 'Live v4.1 E2E shout']
 
 /**
  * Routes automated protocol broadcasts strictly to `@AstroGateFeed` (`feed`)
- * and NEVER to `@AstroGateCommunity` (`community: false`), keeping the community
+ * and NEVER to `@AstroNunaCommunity` (`community: false`), keeping the community
  * chat spam-free for human conversations and explicit bot commands.
  */
 export function routeLaunchpadEventTargets(ev: LaunchpadParsedEvent): {

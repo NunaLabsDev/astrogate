@@ -397,6 +397,18 @@ export interface UpgradeProposedEventEvent {
 }
 
 /**
+ * Event: JackpotForfeitedEvent
+ */
+export interface JackpotForfeitedEventEvent {
+  name: "JackpotForfeitedEvent";
+  data: {
+    token: string;
+    seller: string;
+    amount?: bigint;
+  };
+}
+
+/**
  * Event: UpgradeCancelledEvent
  */
 export interface UpgradeCancelledEventEvent {
@@ -405,7 +417,7 @@ export interface UpgradeCancelledEventEvent {
     wasm_hash?: Uint8Array;
   };
 }
-    export type ContractEvent = ShoutEventEvent | ReclaimLpEventEvent | CurveTradeEventEvent | BuybackBurnEventEvent | MilestoneBurnEventEvent | TokenLaunchedEventEvent | JackpotAwardedEventEvent | JackpotClaimedEventEvent | TokenGraduatedEventEvent | TreasuryUpdatedEventEvent | UpgradeExecutedEventEvent | UpgradeProposedEventEvent | UpgradeCancelledEventEvent;
+    export type ContractEvent = ShoutEventEvent | ReclaimLpEventEvent | CurveTradeEventEvent | BuybackBurnEventEvent | MilestoneBurnEventEvent | TokenLaunchedEventEvent | JackpotAwardedEventEvent | JackpotClaimedEventEvent | TokenGraduatedEventEvent | TreasuryUpdatedEventEvent | UpgradeExecutedEventEvent | UpgradeProposedEventEvent | JackpotForfeitedEventEvent | UpgradeCancelledEventEvent;
 
 // Alias de tipo para los enums de error (usados como tipo en las firmas).
 export type LaunchpadError = { message: string }

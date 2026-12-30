@@ -172,9 +172,12 @@ async function runTool(
   }
   if (name === 'resolve_wallet') {
     const query = typeof args.query === 'string' ? args.query.trim() : ''
-    const link = await resolveWalletIdentity(query, env)
+    const link = await resolveWalletIdentity(query, env, { internal: false })
     if (!link) throw new Error('Wallet link not found')
-    return link
+    return {
+      username: link.username,
+      primaryPublicKey: link.primaryPublicKey,
+    }
   }
   if (name === 'get_token_details') {
     const tokenId = typeof args.tokenId === 'string' ? args.tokenId.trim() : ''

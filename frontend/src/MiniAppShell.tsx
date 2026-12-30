@@ -15,9 +15,11 @@ import { CreatePage } from './pages/CreatePage'
 import { DocsPage } from './pages/DocsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { BRAND } from './lib/brand'
+import { buildAstroWalletConnectUrl } from './lib/ecosystem'
 import { NETWORK_NAME } from './lib/network'
 import {
   initTelegramMiniApp,
+  openTelegramDeepLink,
   readTelegramStartParam,
   syncTelegramBackButton,
   triggerTelegramHaptic,
@@ -38,18 +40,18 @@ const DESKTOP_NAV_ITEMS = [
 ] as const
 
 function navLinkClass(active: boolean) {
-  return `inline-flex min-h-[36px] items-center whitespace-nowrap rounded-xl px-3 text-xs sm:text-sm font-semibold transition-all ${
+  return `inline-flex min-h-[44px] items-center whitespace-nowrap rounded-xl px-3.5 text-xs sm:text-sm font-semibold transition-all border ${
     active
-      ? 'bg-sky-500/20 text-sky-300 shadow-sm shadow-sky-500/10 border border-sky-400/30'
-      : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.04]'
+      ? 'bg-[#8050C8]/30 text-[#F8FAFF] border-[#A58BE0]/50'
+      : 'text-[#C8CBE8] border-transparent hover:text-[#F8FAFF] hover:bg-white/[0.05]'
   }`
 }
 
 function mobileTabClass(active: boolean) {
-  return `flex flex-1 min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-[11px] font-semibold transition-colors ${
+  return `flex flex-1 min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-[11px] font-semibold transition-colors border ${
     active
-      ? 'bg-sky-500/15 text-sky-300 border border-sky-400/30'
-      : 'text-slate-400 hover:text-slate-200 border border-transparent'
+      ? 'bg-[#8050C8]/30 text-[#F8FAFF] border-[#A58BE0]/50'
+      : 'text-[#C8CBE8]/80 hover:text-[#F8FAFF] border-transparent'
   }`
 }
 
@@ -91,8 +93,10 @@ function NavItems({ mobile = false }: { mobile?: boolean }) {
 
 export default function MiniAppShell({
   ssrPublicKey,
+  sandboxMode = false,
 }: {
   ssrPublicKey?: string
+  sandboxMode?: boolean
 } = {}) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
@@ -145,11 +149,13 @@ export default function MiniAppShell({
     })
   }, [pathname, navigate])
 
+  const astroWalletUrl = buildAstroWalletConnectUrl('t-vault')
+
   return (
-    <div className="min-h-[calc(var(--app-vh,1vh)*100)] text-slate-100 w-full max-w-full overflow-x-hidden">
+    <div className="min-h-[100dvh] text-[#F8FAFF] w-full max-w-full overflow-x-clip">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-lg focus:bg-sky-500 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-slate-950"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-lg focus:bg-[#F5C928] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[#101D47]"
       >
         Skip to content
       </a>
@@ -157,27 +163,31 @@ export default function MiniAppShell({
       <OfflineBanner />
 
       <header className="sticky top-0 z-40 mx-auto max-w-5xl px-3 sm:px-4 tg-safe-top">
-        <div className="liquid-glass-pill rounded-2xl px-3 py-2 sm:px-5 sm:py-2.5">
+        <div className="liquid-glass-pill rounded-2xl px-3 py-1.5 sm:px-5 sm:py-2">
           <div className="flex items-center justify-between gap-2">
             <Link
               to="/"
               aria-label={`${BRAND.name} — Market`}
-              className="flex min-w-0 shrink items-center gap-2 text-sm sm:text-lg font-bold tracking-tight text-white hover:text-sky-300 transition-colors"
+              className="flex min-h-[44px] min-w-0 shrink items-center gap-2 text-sm sm:text-lg font-bold tracking-tight text-[#F8FAFF] hover:text-[#F5C928] transition-colors"
             >
               <img
                 src="/badges/pioneer.png"
                 alt=""
                 width={28}
                 height={28}
-                className="h-7 w-7 shrink-0 rounded-lg border border-sky-400/40 bg-slate-900/80 shadow-sm shadow-sky-500/20"
-                style={{ imageRendering: 'pixelated' }}
+                className="pixel-art h-7 w-7 shrink-0 rounded-lg border border-[#A58BE0]/40 bg-[#0B1433]/85"
               />
               <span className="truncate">{BRAND.name}</span>
+              {sandboxMode && NETWORK_NAME !== 'mainnet' && (
+                <span className="astro-pill-gold hidden sm:inline-flex px-2 py-0.5 text-[10px]">
+                  Sandbox
+                </span>
+              )}
             </Link>
 
             <nav
               aria-label="Main navigation"
-              className="hidden sm:flex items-center gap-1 rounded-2xl bg-white/[0.04] p-1 border border-white/[0.06]"
+              className="hidden sm:flex items-center gap-1 rounded-2xl bg-[#0B1433]/55 p-1 border border-[#A58BE0]/20"
             >
               <NavItems />
             </nav>
@@ -195,89 +205,88 @@ export default function MiniAppShell({
         className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-3.5 sm:gap-5 px-3 sm:px-4 pt-3 pb-24 sm:py-6"
       >
         <ScrollToTop />
-        {!publicKey ? (
+
+        {/* Read-only browsing enabled — compact Connect Strip instead of blocking Login Wall */}
+        {!publicKey && (
           <section
-            aria-label="AstroWallet Login Gate"
-            className="mx-auto mt-4 w-full max-w-md rounded-3xl border border-sky-400/25 bg-slate-950/75 p-5 sm:p-6 shadow-xl backdrop-blur-xl"
+            aria-label="Connect AstroWallet"
+            className="liquid-glass rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
           >
-            <div className="flex items-center gap-2.5 mb-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-                🛡️
-              </span>
-              <h1 className="text-base sm:text-lg font-extrabold text-white">
-                Sign In with AstroWallet (@AstroID)
-              </h1>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-[#F8FAFF]">
+                Browsing in Read-Only Mode
+              </p>
+              <p className="text-xs text-[#C8CBE8]">
+                Connect <strong>AstroWallet (@AstroID)</strong> to launch, trade, or mint Sorobits with Clear-Sign protection.
+              </p>
             </div>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
-              {BRAND.name} requires an active <strong>AstroWallet</strong> connection before
-              launching, trading, or managing tokens. All public keys derived from your seed phrase
-              or imported in AstroWallet sync automatically.
-            </p>
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
                 disabled={pending}
                 onClick={() => void connect()}
-                className="min-h-[44px] w-full rounded-2xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
+                className="astro-cta-primary px-4 text-xs"
               >
-                {pending ? 'Connecting AstroWallet…' : '🛡️ Sign In with AstroWallet'}
+                {pending ? 'Connecting…' : 'Connect AstroWallet'}
               </button>
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() => void hydrateFromTelegramCloud()}
-                className="min-h-[40px] w-full rounded-2xl border border-slate-700 bg-slate-900/70 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-200 hover:bg-slate-800"
+              <a
+                href={astroWalletUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(e) => {
+                  e.preventDefault()
+                  openTelegramDeepLink(astroWalletUrl)
+                }}
+                className="inline-flex min-h-[44px] items-center rounded-2xl border border-[#A58BE0]/35 bg-[#8050C8]/20 px-3.5 text-xs font-bold text-[#F8FAFF] hover:bg-[#8050C8]/35"
               >
-                🔄 Verify Connection
-              </button>
+                Get AstroWallet ↗
+              </a>
               {NETWORK_NAME !== 'mainnet' && (
                 <button
                   type="button"
                   disabled={demoPending || pending}
                   onClick={() => {
-                    void startDemo().catch(() => {
-                      // Error state is surfaced via useWallet.error banner above
-                    })
+                    void startDemo().catch(() => undefined)
                   }}
-                  className="min-h-[40px] w-full rounded-2xl border border-sky-500/35 bg-sky-500/10 px-4 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-500/20 disabled:opacity-60"
+                  className="inline-flex min-h-[44px] items-center rounded-2xl border border-[#F5C928]/45 bg-[#F5C928]/15 px-3.5 text-xs font-bold text-[#F5C928] hover:bg-[#F5C928]/25 disabled:opacity-60"
                 >
-                  {demoPending ? 'Creating Testnet Demo…' : '⚡ Use Disposable Testnet Demo'}
+                  {demoPending ? 'Funding…' : '⚡ Testnet Demo'}
                 </button>
               )}
-              {walletError && (
-                <p
-                  role="alert"
-                  className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-200"
-                >
-                  {walletError}
-                </p>
-              )}
             </div>
+            {walletError && (
+              <p
+                role="alert"
+                className="sm:basis-full rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-200"
+              >
+                {walletError}
+              </p>
+            )}
           </section>
-        ) : (
-          <ErrorBoundary fallback={(err, retry) => <PageErrorFallback error={err} onRetry={retry} />}>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/market" element={<MarketPage />} />
-              <Route path="/dex" element={<DexPage />} />
-              <Route path="/token/:id" element={<TokenPage />} />
-              <Route path="/sorobits" element={<SorobitsPage />} />
-              <Route path="/portfolio" element={<PortfolioPage />} />
-              <Route path="/create" element={<CreatePage />} />
-              <Route path="/docs" element={<DocsPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </ErrorBoundary>
         )}
+
+        <ErrorBoundary fallback={(err, retry) => <PageErrorFallback error={err} onRetry={retry} />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/market" element={<MarketPage />} />
+            <Route path="/dex" element={<DexPage />} />
+            <Route path="/token/:id" element={<TokenPage />} />
+            <Route path="/sorobits" element={<SorobitsPage />} />
+            <Route path="/portfolio" element={<PortfolioPage />} />
+            <Route path="/create" element={<CreatePage />} />
+            <Route path="/docs" element={<DocsPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </ErrorBoundary>
       </main>
 
-      <footer className="hidden sm:block mx-auto w-full max-w-5xl border-t border-slate-800/60 px-4 py-5 text-center text-xs text-slate-500">
+      <footer className="hidden sm:block mx-auto w-full max-w-5xl border-t border-[#A58BE0]/20 px-4 py-5 text-center text-xs text-[#C8CBE8]/75">
         <p className="flex flex-wrap items-center justify-center gap-3">
           <span>
             {BRAND.emoji} {BRAND.name} · Fair Memecoin Launchpad on Stellar Soroban
           </span>
           <span aria-hidden="true">·</span>
-          <Link to="/docs" className="text-sky-400 hover:underline">
+          <Link to="/docs" className="text-[#A58BE0] hover:text-[#F8FAFF] hover:underline">
             Docs, Audits &amp; API
           </Link>
           <span aria-hidden="true">·</span>
@@ -285,24 +294,22 @@ export default function MiniAppShell({
             href="https://github.com/NunaLabsDev/astrogate"
             target="_blank"
             rel="noreferrer"
-            className="text-slate-300 hover:text-white hover:underline"
+            className="text-[#F8FAFF] hover:underline"
           >
             GitHub ↗
           </a>
         </p>
       </footer>
 
-      {/* Native-style fixed mobile / Telegram Mini App bottom navigation */}
-      {publicKey && (
-        <nav
-          aria-label="Mobile navigation"
-          className="sm:hidden fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-slate-950/90 backdrop-blur-xl px-3 pt-1.5 tg-safe-bottom"
-        >
-          <div className="mx-auto flex max-w-md items-center gap-1.5">
-            <NavItems mobile />
-          </div>
-        </nav>
-      )}
+      {/* Always-accessible fixed mobile / Telegram Mini App bottom navigation */}
+      <nav
+        aria-label="Mobile navigation"
+        className="sm:hidden fixed inset-x-0 bottom-0 z-40 border-t border-[#A58BE0]/25 bg-[#0B1433]/92 backdrop-blur-md px-3 pt-1.5 tg-safe-bottom"
+      >
+        <div className="mx-auto flex max-w-md items-center gap-1.5">
+          <NavItems mobile />
+        </div>
+      </nav>
 
       <SplashScreen />
     </div>

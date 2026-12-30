@@ -234,7 +234,12 @@ export function CreateTokenForm({
       setError('Please connect your wallet first.')
       return
     }
-    const signer = requireSignerOrPrompt()
+    const signer = requireSignerOrPrompt({
+      humanSummary: `Launch fair-flywheel token $${symbol.trim().toUpperCase()} (${name.trim()})`,
+      subAction: 'astrogate_launch_fair',
+      fromAsset: 'XLM',
+      toAsset: symbol.trim().toUpperCase(),
+    })
     if (!signer) {
       setError(UNSUPPORTED_SIGNER_MESSAGE)
       return

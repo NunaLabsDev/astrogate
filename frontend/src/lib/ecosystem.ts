@@ -32,8 +32,17 @@ export function getAstroGateBotUsername(override?: string): string {
   )
 }
 
+export const DEFAULT_ASTROWALLET_BOT = 'AstroNunaWalletBot'
+export const DEFAULT_ASTROWALLET_SHORT_NAME = 'wallet'
+export const DEFAULT_ASTRODEX_BOT = 'AstroNunaDexBot'
+export const DEFAULT_ASTRODEX_SHORT_NAME = 'dex'
+export const DEFAULT_ASTROWALLET_API_BASE = 'https://wallet.astronuna.com'
+
 export function getAstroWalletApiBaseUrl(override?: string): string | null {
-  const raw = override?.trim() || readEnvString('VITE_ASTROWALLET_API_BASE_URL')
+  const raw =
+    override?.trim() ||
+    readEnvString('VITE_ASTROWALLET_API_BASE_URL') ||
+    DEFAULT_ASTROWALLET_API_BASE
   if (!raw) return null
   try {
     const parsed = new URL(raw)
@@ -52,17 +61,40 @@ export function getAstroWalletApiBaseUrl(override?: string): string | null {
 export function buildAstroWalletConnectUrl(
   startParam = 't-vault',
   opts?: { botUsername?: string; shortName?: string },
-): string | null {
-  const bot = cleanBotUsername(
-    opts?.botUsername ?? readEnvString('VITE_ASTROWALLET_BOT_USERNAME'),
-  )
-  if (!bot) return null
+): string {
+  const bot =
+    cleanBotUsername(
+      opts?.botUsername ?? readEnvString('VITE_ASTROWALLET_BOT_USERNAME'),
+    ) ?? DEFAULT_ASTROWALLET_BOT
   const short = cleanShortName(
-    opts?.shortName ?? readEnvString('VITE_ASTROWALLET_MINI_APP_SHORT_NAME'),
+    opts?.shortName ??
+      readEnvString('VITE_ASTROWALLET_MINI_APP_SHORT_NAME') ??
+      DEFAULT_ASTROWALLET_SHORT_NAME,
   )
   const base = short ? `https://t.me/${bot}/${short}` : `https://t.me/${bot}`
   const cleanStart = startParam.trim()
   return cleanStart ? `${base}?startapp=${encodeURIComponent(cleanStart)}` : base
+}
+
+export function buildAstroWalletDropUrl(opts?: {
+  botUsername?: string
+  shortName?: string
+}): string {
+  return buildAstroWalletConnectUrl('t-activity', opts)
+}
+
+export function buildAstroWalletBridgeUrl(opts?: {
+  botUsername?: string
+  shortName?: string
+}): string {
+  return buildAstroWalletConnectUrl('t-wallet', opts)
+}
+
+export function buildAstroWalletCollectiblesUrl(opts?: {
+  botUsername?: string
+  shortName?: string
+}): string {
+  return buildAstroWalletConnectUrl('t-nfts', opts)
 }
 
 export function buildAstroDexMarketUrl(params?: {
@@ -70,14 +102,19 @@ export function buildAstroDexMarketUrl(params?: {
   pairId?: string
   botUsername?: string
   shortName?: string
-}): string | null {
-  const bot = cleanBotUsername(
-    params?.botUsername ?? readEnvString('VITE_ASTRODEX_BOT_USERNAME'),
-  )
-  if (!bot) return null
-  const short = cleanShortName(
-    params?.shortName ?? readEnvString('VITE_ASTRODEX_MINI_APP_SHORT_NAME'),
-  )
+}): string {
+  const bot =
+    cleanBotUsername(
+      params?.botUsername ?? readEnvString('VITE_ASTRODEX_BOT_USERNAME'),
+    ) ?? DEFAULT_ASTRODEX_BOT
+  const short =
+    params?.botUsername && !params?.shortName
+      ? null
+      : cleanShortName(
+          params?.shortName ??
+            readEnvString('VITE_ASTRODEX_MINI_APP_SHORT_NAME') ??
+            DEFAULT_ASTRODEX_SHORT_NAME,
+        )
   const base = short ? `https://t.me/${bot}/${short}` : `https://t.me/${bot}`
   const startParam = params?.pairId?.trim()
     ? `pair_${params.pairId.trim()}`
@@ -85,6 +122,27 @@ export function buildAstroDexMarketUrl(params?: {
       ? `token_${params.tokenId.trim()}`
       : 'tab_radar'
   return `${base}?startapp=${encodeURIComponent(startParam)}`
+}
+
+export function buildAstroDexXrayUrl(
+  tokenId: string,
+  opts?: { botUsername?: string; shortName?: string },
+): string {
+  const bot =
+    cleanBotUsername(
+      opts?.botUsername ?? readEnvString('VITE_ASTRODEX_BOT_USERNAME'),
+    ) ?? DEFAULT_ASTRODEX_BOT
+  const short =
+    opts?.botUsername && !opts?.shortName
+      ? null
+      : cleanShortName(
+          opts?.shortName ??
+            readEnvString('VITE_ASTRODEX_MINI_APP_SHORT_NAME') ??
+            DEFAULT_ASTRODEX_SHORT_NAME,
+        )
+  const base = short ? `https://t.me/${bot}/${short}` : `https://t.me/${bot}`
+  const cleanId = tokenId.trim()
+  return `${base}?startapp=${encodeURIComponent(cleanId ? `scan_${cleanId}` : 'tab_radar')}`
 }
 
 export function buildSorobitsMarketplaceUrl(params?: {

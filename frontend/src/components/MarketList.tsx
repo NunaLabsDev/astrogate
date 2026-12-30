@@ -199,16 +199,14 @@ function MarketCard({
 
           {/* Bottom row: progress hairline + TVL/Arrow */}
           <div className="flex items-center gap-2.5">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-900/90">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${
-                  isGraduated
-                    ? 'bg-gradient-to-r from-emerald-400 to-teal-300'
-                    : 'bg-gradient-to-r from-sky-500 via-indigo-400 to-emerald-400'
-                }`}
-                style={{ width: `${Math.max(4, Math.min(100, grad.percent))}%` }}
-              />
-            </div>
+            <progress
+              max={100}
+              value={Math.max(4, Math.min(100, grad.percent))}
+              aria-label={`Graduation progress ${grad.percent.toFixed(1)}%`}
+              className={`astro-progress astro-progress--sm flex-1 ${
+                isGraduated ? 'astro-progress--emerald' : ''
+              }`}
+            />
             <span className="shrink-0 font-mono text-xs tabular-nums text-emerald-300">
               {displayLiquidity === 0n ? '0 XLM' : `${liquidityXlm.toFixed(1)} XLM`}
             </span>

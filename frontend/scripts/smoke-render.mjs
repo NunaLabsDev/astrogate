@@ -1,10 +1,6 @@
 /**
  * Smoke test de render: monta el árbol de componentes y lo serializa con
- * `react-dom/server`. No hace falta navegador (no hay ninguno disponible en
- * el entorno) y sirve para detectar errores de render en la UI.
- *
- * La wallet se sustituye por un stub: `@creit.tech/stellar-wallets-kit` solo
- * funciona en navegador y aquí solo queremos pintar el árbol.
+ * `react-dom/server` para detectar errores de render en la UI.
  *
  * Uso: npm run smoke:render
  */
@@ -13,28 +9,11 @@ import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fileURLToPath } from 'node:url'
-
-/**
- * La wallet se sustituye por un stub: `@creit.tech/stellar-wallets-kit` solo
- * funciona en navegador y aquí solo queremos pintar el árbol.
- */
-const walletsKitStub = fileURLToPath(
-  new URL('./fixtures/wallets-kit-stub.ts', import.meta.url),
-)
 
 const vite = await createServer({
   server: { middlewareMode: true },
   appType: 'custom',
   logLevel: 'error',
-  resolve: {
-    alias: [
-      {
-        find: /^@creit\.tech\/stellar-wallets-kit(\/.*)?$/,
-        replacement: walletsKitStub,
-      },
-    ],
-  },
 })
 
 let failed = false
@@ -99,20 +78,18 @@ try {
     )
   }
 
-  // Unauthenticated MiniAppShell must gate the app behind AstroWallet SSO login
+  // Unauthenticated MiniAppShell allows immediate read-only browsing with Connect Strip
   const unauthHtml = renderApp('/', false)
   for (const text of [
     'AstroGate',
-    'Sign In with AstroWallet',
-    'Verify Connection',
+    'Memecoin Market',
+    'Browsing in Read-Only Mode',
+    'Connect AstroWallet',
     'Demo',
   ]) {
     if (!unauthHtml.includes(text)) {
-      throw new Error(`el login gate no contiene "${text}"`)
+      throw new Error(`el shell solo lectura no contiene "${text}"`)
     }
-  }
-  if (unauthHtml.includes('Memecoin Market')) {
-    throw new Error('MiniAppShell expuso el mercado sin login de AstroWallet')
   }
 
   const html = renderApp('/', true)
@@ -120,8 +97,6 @@ try {
     'AstroGate',
     'Memecoin Market',
     'Launch Coin',
-    'Demo',
-    'Wallet',
   ]
   for (const text of checks) {
     if (!html.includes(text)) {

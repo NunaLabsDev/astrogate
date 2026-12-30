@@ -58,20 +58,18 @@ export function DexPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {astroDexUrl ? (
-              <a
-                href={astroDexUrl}
-                target="_blank"
-                rel="noreferrer"
-                onClick={(e) => {
-                  e.preventDefault()
-                  openTelegramDeepLink(astroDexUrl)
-                }}
-                className="inline-flex min-h-[40px] sm:min-h-[44px] shrink-0 items-center justify-center rounded-xl sm:rounded-2xl border border-cyan-400/45 bg-cyan-500/15 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-cyan-200 hover:bg-cyan-500/25 transition whitespace-nowrap"
-              >
-                📊 Pro Terminal on AstroDex
-              </a>
-            ) : null}
+            <a
+              href={astroDexUrl}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(e) => {
+                e.preventDefault()
+                openTelegramDeepLink(astroDexUrl)
+              }}
+              className="astro-cta-primary shrink-0 px-4 text-xs sm:text-sm whitespace-nowrap"
+            >
+              📊 Pro Terminal on AstroDex
+            </a>
             <Link
               to="/"
               className="inline-flex min-h-[40px] sm:min-h-[44px] shrink-0 items-center justify-center rounded-xl sm:rounded-2xl border border-amber-400/40 bg-amber-500/15 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-amber-200 hover:bg-amber-500/25 transition whitespace-nowrap"

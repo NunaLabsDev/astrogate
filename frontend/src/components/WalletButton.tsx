@@ -1,32 +1,23 @@
 import { useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import { useWallet } from '../store/wallet'
 import { useXlmBalance } from '../hooks/useXlmBalance'
-import { fundTestnetAddress, MAX_DEMO_ACCOUNTS } from '../lib/demo'
-import { buildAstroWalletConnectUrl } from '../lib/ecosystem'
 import { errorMessage, shortAddress } from '../lib/format'
 import { NETWORK_NAME } from '../lib/network'
-import { openTelegramDeepLink } from '../lib/telegram'
 import { toast } from '../lib/toast'
+import { AccountSwitcherDrawer } from './AccountSwitcherDrawer'
 
 export function WalletButton() {
-  const queryClient = useQueryClient()
-  const [fundingWallet, setFundingWallet] = useState(false)
+  const [drawerOpen, setDrawerOpen] = useState(false)
   const {
     publicKey,
     pending,
     mode,
-    linkedWallets,
     telegramLink,
     demoAccounts,
     demoActive,
     demoPending,
-    selectDemo,
-    switchLinkedWallet,
-    addDemoAccount,
     startDemo,
     openWalletModal,
-    disconnect,
   } = useWallet()
   const xlmBalance = useXlmBalance(publicKey)
 
@@ -43,155 +34,53 @@ export function WalletButton() {
     }
   }
 
-  async function onAddDemoAccount() {
-    try {
-      await addDemoAccount()
-      toast.success('Test account added', {
-        message: 'Funded with 10,000 XLM from Friendbot.',
-      })
-    } catch (err) {
-      toast.error('Failed to add test account', {
-        message: errorMessage(err),
-      })
-    }
-  }
-
-  function onOpenWallet() {
-    openWalletModal()
-  }
-
-  async function onDisconnect() {
-    try {
-      await disconnect()
-    } catch (err) {
-      toast.error('Failed to disconnect wallet', {
-        message: errorMessage(err),
-      })
-    }
-  }
-
-  async function onFundConnectedWallet() {
-    if (!publicKey) return
-    setFundingWallet(true)
-    try {
-      await fundTestnetAddress(publicKey)
-      toast.success('Wallet funded with 10,000 Testnet XLM')
-      await queryClient.invalidateQueries({ queryKey: ['xlm-balance'] })
-    } catch (err) {
-      toast.error('Testnet faucet failed', {
-        message: errorMessage(err),
-      })
-    } finally {
-      setFundingWallet(false)
-    }
-  }
-
   if (publicKey) {
+    const activeLabel =
+      mode === 'demo'
+        ? `Demo ${demoAccounts[demoActive]?.label ?? 'A'}`
+        : telegramLink?.username
+          ? `@${telegramLink.username}`
+          : shortAddress(publicKey)
+
     return (
-      <div className="flex flex-nowrap items-center gap-1 sm:gap-1.5">
-        {mode === 'demo' ? (
-          <div
-            role="group"
-            aria-label="Switch test account"
-            className="flex items-center gap-0.5 rounded-xl border border-emerald-800/70 bg-emerald-950/30 p-0.5"
-          >
-            <span className="hidden sm:inline px-1.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
-              demo
-            </span>
-            {demoAccounts.map((acc, idx) => (
-              <button
-                key={acc.publicKey}
-                type="button"
-                onClick={() => selectDemo(idx)}
-                aria-pressed={idx === demoActive}
-                aria-label={`Use test account ${acc.label} (${shortAddress(acc.publicKey)})`}
-                title={`Use account ${acc.label} (${shortAddress(acc.publicKey)})`}
-                className={`min-h-[34px] min-w-[30px] sm:min-w-[34px] rounded-lg px-1.5 sm:px-2 text-xs font-semibold tabular-nums transition-colors ${
-                  idx === demoActive
-                    ? 'bg-emerald-500 text-slate-950 font-bold'
-                    : 'text-emerald-200 hover:bg-emerald-500/20'
-                }`}
-              >
-                {acc.label}
-              </button>
-            ))}
-            {demoAccounts.length < MAX_DEMO_ACCOUNTS ? (
-              <button
-                type="button"
-                disabled={demoPending}
-                onClick={() => void onAddDemoAccount()}
-                aria-label="Add another test account (+10,000 XLM)"
-                title="Add another test account (+10,000 XLM)"
-                className="min-h-[34px] min-w-[28px] rounded-lg px-1.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-40"
-              >
-                {demoPending ? '…' : '+'}
-              </button>
-            ) : null}
-          </div>
-        ) : NETWORK_NAME !== 'mainnet' ? (
+      <>
+        <div className="flex flex-nowrap items-center gap-1.5">
           <span
-            title="Connected to Stellar Testnet"
-            className="hidden sm:inline-flex items-center rounded-md border border-sky-500/30 bg-sky-950/40 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-sky-300"
+            title={`Connected to Stellar ${NETWORK_NAME}`}
+            className={`hidden sm:inline-flex items-center px-2.5 py-1 text-[10px] uppercase tracking-wide ${
+              NETWORK_NAME === 'mainnet'
+                ? 'rounded-full border border-emerald-400/45 bg-emerald-500/15 font-bold text-emerald-200'
+                : 'astro-pill-gold'
+            }`}
           >
-            testnet
+            {NETWORK_NAME}
           </span>
-        ) : null}
-        <div className="flex items-center gap-1 rounded-xl border border-emerald-500/35 bg-emerald-950/35 px-2 py-1 text-xs">
-          <span className="text-emerald-300 font-semibold whitespace-nowrap">
-            ✓ {telegramLink?.username ? `@${telegramLink.username}` : 'AstroWallet'}
-          </span>
-          {xlmBalance.data !== undefined ? (
-            <span className="hidden sm:inline font-mono tabular-nums text-emerald-200 whitespace-nowrap">
-              · {xlmBalance.data.toLocaleString('en-US', { maximumFractionDigits: 1 })} XLM
-            </span>
-          ) : null}
-          {linkedWallets.length > 1 ? (
-            <select
-              aria-label="Switch AstroWallet public key"
-              value={publicKey}
-              onChange={(e) => switchLinkedWallet(e.target.value)}
-              className="bg-transparent font-mono text-slate-100 outline-none cursor-pointer"
-            >
-              {linkedWallets.map((addr, idx) => (
-                <option key={addr} value={addr} className="bg-slate-900 text-slate-100">
-                  #{idx + 1} {shortAddress(addr)}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <code className="hidden sm:inline text-slate-200">{shortAddress(publicKey)}</code>
-          )}
-        </div>
-        {NETWORK_NAME !== 'mainnet' &&
-        mode !== 'demo' &&
-        xlmBalance.data !== undefined &&
-        xlmBalance.data < 5 ? (
           <button
             type="button"
-            disabled={fundingWallet}
-            onClick={() => void onFundConnectedWallet()}
-            title="Request 10,000 free Testnet XLM from Stellar Friendbot"
-            className="min-h-[36px] whitespace-nowrap rounded-xl border border-amber-500/40 bg-amber-500/15 px-2 py-1 text-xs font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-50"
+            onClick={() => setDrawerOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={drawerOpen}
+            aria-label={`Active account ${activeLabel}. Tap to switch or manage wallets`}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-[#A58BE0]/35 bg-[#172C69]/75 px-3 text-xs font-bold text-[#F8FAFF] hover:border-[#A58BE0]/65 transition-colors"
           >
-            {fundingWallet ? '…' : '🚰 +10K'}
+            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" aria-hidden="true" />
+            <span className="max-w-[96px] sm:max-w-[140px] truncate">{activeLabel}</span>
+            {xlmBalance.data !== undefined ? (
+              <span className="hidden sm:inline text-[#F5C928] tabular-nums whitespace-nowrap">
+                · {xlmBalance.data.toLocaleString('en-US', { maximumFractionDigits: 1 })} XLM
+              </span>
+            ) : null}
+            <span aria-hidden="true" className="text-[11px] opacity-80">
+              ▾
+            </span>
           </button>
-        ) : null}
-        <button
-          type="button"
-          onClick={() => void onDisconnect()}
-          aria-label="Disconnect wallet"
-          title="Disconnect wallet"
-          className="min-h-[36px] whitespace-nowrap rounded-xl border border-slate-700 px-2.5 py-1 text-xs hover:bg-slate-800 sm:px-3"
-        >
-          <span className="sm:hidden">✕</span>
-          <span className="hidden sm:inline">Disconnect</span>
-        </button>
-      </div>
+        </div>
+        <AccountSwitcherDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+      </>
     )
   }
 
   const hasSavedDemo = (demoAccounts?.length ?? 0) > 0
-  const astroWalletSsoUrl = buildAstroWalletConnectUrl()
 
   return (
     <div className="flex flex-nowrap items-center gap-1.5">
@@ -205,33 +94,18 @@ export function WalletButton() {
               ? `Resume saved Testnet demo account(s) (${demoAccounts.length})`
               : 'Create a disposable Friendbot-funded Testnet wallet with 10,000 XLM'
           }
-          className="min-h-[36px] sm:min-h-[40px] whitespace-nowrap rounded-xl border border-sky-500/40 bg-sky-500/10 px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-sky-200 hover:bg-sky-500/20 disabled:opacity-60"
+          className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-2xl border border-[#A58BE0]/35 bg-[#8050C8]/20 px-3 text-xs font-bold text-[#F8FAFF] hover:bg-[#8050C8]/35 disabled:opacity-60"
         >
           {demoPending ? 'Funding…' : hasSavedDemo ? 'Resume Demo' : 'Demo'}
         </button>
       ) : null}
-      {astroWalletSsoUrl ? (
-        <a
-          href={astroWalletSsoUrl}
-          target="_blank"
-          rel="noreferrer"
-          onClick={(e) => {
-            e.preventDefault()
-            openTelegramDeepLink(astroWalletSsoUrl)
-          }}
-          title="Open AstroWallet AstroID SSO in Telegram"
-          className="inline-flex min-h-[36px] sm:min-h-[40px] items-center whitespace-nowrap rounded-xl border border-violet-400/45 bg-violet-500/15 px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold text-violet-200 hover:bg-violet-500/25"
-        >
-          AstroID
-        </a>
-      ) : null}
       <button
         type="button"
         disabled={pending}
-        onClick={onOpenWallet}
-        className="min-h-[36px] sm:min-h-[40px] whitespace-nowrap rounded-xl bg-emerald-500 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
+        onClick={() => openWalletModal('connect')}
+        className="astro-cta-primary px-3.5 text-xs sm:text-sm whitespace-nowrap"
       >
-        {pending ? 'Connecting…' : '⚡ Wallet'}
+        {pending ? 'Connecting…' : 'Connect'}
       </button>
     </div>
   )
