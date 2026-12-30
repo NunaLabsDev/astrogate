@@ -608,10 +608,14 @@ function resolvePulseUrl(): string {
 export async function notifyTelegramPulse(txHash: string): Promise<void> {
   const clean = txHash.trim().toLowerCase()
   if (!/^[0-9a-f]{64}$/.test(clean) || typeof fetch !== 'function') return
-  const pulseUrl = resolvePulseUrl()
   const initData = getTelegramInitDataRaw()
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-  if (initData) headers['X-Telegram-Init-Data'] = initData
+  // /api/telegram/pulse requires verified Telegram initData; skip in standalone web/sandbox mode.
+  if (!initData) return
+  const pulseUrl = resolvePulseUrl()
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'X-Telegram-Init-Data': initData,
+  }
   try {
     await fetch(pulseUrl, {
       method: 'POST',

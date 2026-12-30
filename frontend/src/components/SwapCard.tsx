@@ -888,9 +888,11 @@ export function SwapCard({
                   </div>
 
                   {impact !== null && impact >= 0.1 ? (
-                    <p className={`text-xs ${isBuy ? 'text-emerald-300' : impactClass(impact)}`}>
+                    <p className={`text-xs ${isBuy && isBondingCurve ? 'text-emerald-300' : impactClass(impact)}`}>
                       {isBuy
-                        ? `Curve lift: +${impact.toFixed(impact >= 1 ? 1 : 2)}% price boost from this buy.`
+                        ? isBondingCurve
+                          ? `Curve lift: +${impact.toFixed(impact >= 1 ? 1 : 2)}% price boost from this buy.`
+                          : `Price impact: ~${impact.toFixed(impact >= 1 ? 1 : 2)}% on pool price.`
                         : `Sell impact: ~${impact.toFixed(impact >= 1 ? 1 : 2)}% on pool price.`}
                     </p>
                   ) : null}

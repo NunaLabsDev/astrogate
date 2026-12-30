@@ -62,7 +62,14 @@ export function AccountSwitcherDrawer({
       toast.success('Funded with 10,000 Testnet XLM')
       await queryClient.invalidateQueries({ queryKey: ['xlm-balance'] })
     } catch (err) {
-      toast.error('Testnet faucet failed', { message: errorMessage(err) })
+      const msg = errorMessage(err)
+      if (/400|already\s*exist/i.test(msg)) {
+        toast.info('Account already funded on Testnet', {
+          message: 'Friendbot only funds newly created accounts once.',
+        })
+      } else {
+        toast.error('Testnet faucet failed', { message: msg })
+      }
     }
   }
 

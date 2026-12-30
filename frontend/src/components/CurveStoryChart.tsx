@@ -308,7 +308,7 @@ export function CurveStoryChart({
             fontWeight="bold"
             textAnchor="middle"
           >
-            🔥 0.25% Sprint · 🏆 +25K
+            🔥 0.25% Sprint
           </text>
 
           {/* Stage Dividers */}
@@ -399,8 +399,8 @@ export function CurveStoryChart({
             strokeWidth="2"
           />
           <text
-            x={goalPos.x - 6}
-            y={goalPos.y - 10}
+            x={goalPos.x - 4}
+            y={goalPos.y + 18}
             fill="#F5C928"
             fontSize="10"
             fontWeight="bold"

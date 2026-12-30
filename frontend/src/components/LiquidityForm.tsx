@@ -348,7 +348,11 @@ export function LiquidityForm({
             disabled={busy || !publicKey}
             className="astro-cta-primary w-full px-6 py-3 text-base sm:w-auto"
           >
-            {busy ? 'Adding liquidity…' : 'Create Pair + Deposit Liquidity'}
+            {busy
+              ? 'Adding liquidity…'
+              : hasExistingPool
+                ? 'Add Liquidity'
+                : 'Create Pair + Deposit Liquidity'}
           </button>
           <span className="text-xs text-slate-400">
             Protected by 2% deposit slippage tolerance.
